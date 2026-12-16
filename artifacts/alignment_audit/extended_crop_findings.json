@@ -1,0 +1,527 @@
+[
+  {
+    "kind": "base",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "Medium_Brown",
+    "direction": "up",
+    "frame": 2,
+    "source_component_bbox": [
+      355,
+      367,
+      486,
+      678
+    ],
+    "source_extract": [
+      320,
+      362,
+      518,
+      678
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      -35,
+      32
+    ],
+    "whole_frame_fit_dy_range": [
+      -5,
+      0
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "Light_Red",
+    "direction": "up",
+    "frame": 2,
+    "source_component_bbox": [
+      355,
+      366,
+      486,
+      678
+    ],
+    "source_extract": [
+      320,
+      362,
+      518,
+      678
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      -35,
+      32
+    ],
+    "whole_frame_fit_dy_range": [
+      -4,
+      0
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Female",
+    "layout": "diagonal",
+    "preset": "Dark_Black",
+    "direction": "down_right",
+    "frame": 1,
+    "source_component_bbox": [
+      140,
+      57,
+      294,
+      349
+    ],
+    "source_extract": [
+      144,
+      48,
+      320,
+      362
+    ],
+    "owned_opaque_pixels_outside_extract": 78,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      4,
+      26
+    ],
+    "whole_frame_fit_dy_range": [
+      -9,
+      13
+    ],
+    "minimal_individual_fit_translation_px": [
+      4,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Female",
+    "layout": "diagonal",
+    "preset": "Light_Blonde",
+    "direction": "up_right",
+    "frame": 1,
+    "source_component_bbox": [
+      139,
+      682,
+      288,
+      987
+    ],
+    "source_extract": [
+      144,
+      678,
+      320,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 78,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      5,
+      32
+    ],
+    "whole_frame_fit_dy_range": [
+      -4,
+      21
+    ],
+    "minimal_individual_fit_translation_px": [
+      5,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Female",
+    "layout": "diagonal",
+    "preset": "Light_Red",
+    "direction": "up_right",
+    "frame": 1,
+    "source_component_bbox": [
+      139,
+      682,
+      288,
+      991
+    ],
+    "source_extract": [
+      144,
+      678,
+      320,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 76,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      5,
+      32
+    ],
+    "whole_frame_fit_dy_range": [
+      -4,
+      17
+    ],
+    "minimal_individual_fit_translation_px": [
+      5,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Female",
+    "layout": "diagonal",
+    "preset": "Dark_Black",
+    "direction": "up_right",
+    "frame": 1,
+    "source_component_bbox": [
+      140,
+      683,
+      287,
+      988
+    ],
+    "source_extract": [
+      144,
+      678,
+      320,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 69,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      4,
+      33
+    ],
+    "whole_frame_fit_dy_range": [
+      -5,
+      20
+    ],
+    "minimal_individual_fit_translation_px": [
+      4,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Male",
+    "layout": "cardinal",
+    "preset": "Medium_Brown",
+    "direction": "left",
+    "frame": 1,
+    "source_component_bbox": [
+      144,
+      691,
+      270,
+      990
+    ],
+    "source_extract": [
+      144,
+      678,
+      320,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      0,
+      50
+    ],
+    "whole_frame_fit_dy_range": [
+      -13,
+      18
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Male",
+    "layout": "cardinal",
+    "preset": "Light_Blonde",
+    "direction": "left",
+    "frame": 1,
+    "source_component_bbox": [
+      144,
+      688,
+      274,
+      995
+    ],
+    "source_extract": [
+      144,
+      678,
+      320,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      0,
+      46
+    ],
+    "whole_frame_fit_dy_range": [
+      -10,
+      13
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "base",
+    "gender": "Male",
+    "layout": "cardinal",
+    "preset": "Light_Red",
+    "direction": "left",
+    "frame": 1,
+    "source_component_bbox": [
+      144,
+      688,
+      274,
+      994
+    ],
+    "source_extract": [
+      144,
+      678,
+      320,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      0,
+      46
+    ],
+    "whole_frame_fit_dy_range": [
+      -10,
+      14
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "clothing",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "default_female",
+    "direction": "up",
+    "frame": 1,
+    "source_component_bbox": [
+      169,
+      481,
+      283,
+      678
+    ],
+    "source_extract": [
+      144,
+      362,
+      320,
+      678
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      -25,
+      37
+    ],
+    "whole_frame_fit_dy_range": [
+      -119,
+      0
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "clothing",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "default_female",
+    "direction": "up",
+    "frame": 2,
+    "source_component_bbox": [
+      364,
+      480,
+      474,
+      681
+    ],
+    "source_extract": [
+      320,
+      362,
+      518,
+      678
+    ],
+    "owned_opaque_pixels_outside_extract": 51,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      -44,
+      44
+    ],
+    "whole_frame_fit_dy_range": [
+      -118,
+      -3
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      -3
+    ]
+  },
+  {
+    "kind": "clothing",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "default_female",
+    "direction": "up",
+    "frame": 3,
+    "source_component_bbox": [
+      567,
+      478,
+      670,
+      679
+    ],
+    "source_extract": [
+      518,
+      362,
+      716,
+      678
+    ],
+    "owned_opaque_pixels_outside_extract": 6,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      -49,
+      46
+    ],
+    "whole_frame_fit_dy_range": [
+      -116,
+      -1
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      -1
+    ]
+  },
+  {
+    "kind": "clothing",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "default_female",
+    "direction": "left",
+    "frame": 2,
+    "source_component_bbox": [
+      324,
+      771,
+      494,
+      995
+    ],
+    "source_extract": [
+      320,
+      678,
+      518,
+      1008
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 51,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      -4,
+      24
+    ],
+    "whole_frame_fit_dy_range": [
+      -93,
+      13
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "clothing",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "default_female",
+    "direction": "right",
+    "frame": 2,
+    "source_component_bbox": [
+      320,
+      1104,
+      507,
+      1325
+    ],
+    "source_extract": [
+      320,
+      1008,
+      518,
+      1336
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      0,
+      11
+    ],
+    "whole_frame_fit_dy_range": [
+      -96,
+      11
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  },
+  {
+    "kind": "clothing",
+    "gender": "Female",
+    "layout": "cardinal",
+    "preset": "default_female",
+    "direction": "right",
+    "frame": 4,
+    "source_component_bbox": [
+      716,
+      1105,
+      900,
+      1325
+    ],
+    "source_extract": [
+      716,
+      1008,
+      918,
+      1336
+    ],
+    "owned_opaque_pixels_outside_extract": 0,
+    "foreign_component_pixels_inside_extract": 0,
+    "component_touches_context_boundary": false,
+    "whole_frame_fit_dx_range": [
+      0,
+      18
+    ],
+    "whole_frame_fit_dy_range": [
+      -97,
+      11
+    ],
+    "minimal_individual_fit_translation_px": [
+      0,
+      0
+    ]
+  }
+]

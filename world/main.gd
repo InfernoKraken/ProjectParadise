@@ -75,6 +75,7 @@ const MapBorderLayout := preload("res://tools/map_editor/core/map_border_layout.
 const TerrainTransitionTextureCache := preload("res://world/terrain_transition_texture_cache.gd")
 const PlayerPalette := preload("res://world/player_palette.gd")
 const OutfitResource := preload("res://world/outfit_data.gd")
+const DEFAULT_FEMALE_OUTFIT := preload("res://data/outfits/default_female.tres")
 const PlayerSpriteFrames := preload("res://world/player_sprite_frames.gd")
 const SwimSpriteFrames := preload("res://world/swim_sprite_frames.gd")
 const NpcMovement := preload("res://world/npc_movement.gd")
@@ -269,6 +270,7 @@ var map_ui: CanvasLayer
 var party_panel: PanelContainer
 var party_list: VBoxContainer
 var settings_panel: PanelContainer
+var outfit_button: Button
 var bag_panel: PanelContainer
 var dex_panel: Control
 var door_warp_ready := true
@@ -3523,11 +3525,16 @@ func _build_party_menu() -> void:
 	fakemon_storage.transferred.connect(_on_fakemon_transferred)
 	var outfits_label := Label.new()
 	outfits_label.name = "OutfitsCategory"
-	outfits_label.text = "Outfits\n  Nothing here yet."
+	outfits_label.text = "Outfits"
 	bag_list.add_child(outfits_label)
+	outfit_button = Button.new()
+	outfit_button.name = "DefaultOutfitButton"
+	outfit_button.pressed.connect(_toggle_default_outfit)
+	bag_list.add_child(outfit_button)
+	_refresh_outfit_button()
 	bag_panel.hide()
 	map_ui.add_child(bag_panel)
-	_set_bottom_right_rect(bag_panel, Vector2(-326, -344), Vector2(302, 272))
+	_set_bottom_right_rect(bag_panel, Vector2(-326, -392), Vector2(302, 320))
 	party_panel = PanelContainer.new()
 	var party_margin := MarginContainer.new()
 	party_margin.add_theme_constant_override("margin_left", 12)
@@ -3782,6 +3789,7 @@ func _toggle_settings_menu() -> void:
 
 
 func _toggle_bag_menu() -> void:
+	_refresh_outfit_button()
 	if script_runner.running: return
 	party_panel.hide()
 	settings_panel.hide()
@@ -4236,6 +4244,14 @@ func _build_player_selection() -> void:
 		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(preview)
+		if String(choice["gender"]) == "Female":
+			var outfit_preview := TextureRect.new()
+			outfit_preview.name = "OutfitPreview"
+			outfit_preview.texture = DEFAULT_FEMALE_OUTFIT.frame("idle_down", 0)
+			outfit_preview.expand_mode = TextureRect.EXPAND_KEEP_SIZE
+			outfit_preview.stretch_mode = TextureRect.STRETCH_KEEP
+			outfit_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			preview.add_child(outfit_preview)
 	add_child(player_selection_panel)
 
 
@@ -4247,6 +4263,7 @@ func _on_player_choice_selected(index: int) -> void:
 	player_style = String(choice["style"])
 	player_palette_preset = String(choice["preset"])
 	player_color_name = player_style
+	equipped_outfit = DEFAULT_FEMALE_OUTFIT if player_gender == "Female" else null
 	_apply_player_appearance()
 	player_selection_panel.hide()
 	_begin_unpartnered_adventure()
@@ -4269,7 +4286,10 @@ func _apply_player_appearance() -> void:
 		visual.flip_h = false
 	if equipped_outfit != null and equipped_outfit.body_type != player_gender:
 		equipped_outfit = null
+	if equipped_outfit != null:
+		equipped_outfit.prepare_frames()
 	_sync_player_outfit()
+	_refresh_outfit_button()
 	player.name = "%s%sPlayer" % [player_style, player_gender]
 
 
@@ -4319,8 +4339,24 @@ func equip_player_outfit(outfit: OutfitResource) -> bool:
 	if outfit != null and (outfit.outfit_id.is_empty() or outfit.body_type != player_gender):
 		return false
 	equipped_outfit = outfit
+	if outfit != null:
+		outfit.prepare_frames()
 	_sync_player_outfit()
+	_refresh_outfit_button()
 	return true
+
+
+func _toggle_default_outfit() -> void:
+	if player_gender != "Female":
+		return
+	equip_player_outfit(null if equipped_outfit == DEFAULT_FEMALE_OUTFIT else DEFAULT_FEMALE_OUTFIT)
+
+
+func _refresh_outfit_button() -> void:
+	if outfit_button == null:
+		return
+	outfit_button.disabled = player_gender != "Female"
+	outfit_button.text = "No outfits available" if outfit_button.disabled else ("Remove Explorer Outfit" if equipped_outfit == DEFAULT_FEMALE_OUTFIT else "Wear Explorer Outfit")
 
 
 func _sync_player_outfit() -> void:

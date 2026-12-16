@@ -1,0 +1,37 @@
+{
+  "original_xcf_unchanged": true,
+  "base_rgba_pixels_and_metadata_unchanged": true,
+  "all_original_layers_retained_exactly": true,
+  "only_original_sandal_group_visibility_toggled": true,
+  "canvas": [
+    1106,
+    1422
+  ],
+  "resolution": [
+    72.0,
+    72.0
+  ],
+  "adjusted_sandal_indices": [
+    0,
+    4,
+    7,
+    8,
+    10,
+    13,
+    14,
+    15,
+    17,
+    18,
+    20,
+    21,
+    25,
+    29,
+    31,
+    33,
+    38,
+    39
+  ],
+  "adjusted_count": 18,
+  "unchanged_sandals": 22,
+  "base_rgba_sha256": "05535b06aba58969a960434f611e464c86a5cff0cfda7dc1d569605f562cb23c"
+}

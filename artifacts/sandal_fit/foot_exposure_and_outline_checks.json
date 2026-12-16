@@ -1,0 +1,565 @@
+{
+  "method": "Candidate pixels in a frozen 15-pixel toe/heel band at the bottom of the bare foot, assigned to the nearest original sandal footprint. Calf and upper-ankle exposure are excluded. Alpha holes inside the footprint are filled for analysis only. Expected skin within sandal openings is not counted. These heuristics do not prove an error and do not alter the base.",
+  "sandals": [
+    {
+      "index": 0,
+      "frame": "SE 1",
+      "name": "Screen-right sandal",
+      "before": {
+        "exterior_skin_candidate_pixels": 212,
+        "exterior_base_outline_candidate_pixels": 20
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 204,
+        "exterior_base_outline_candidate_pixels": 33
+      },
+      "needs_review": true
+    },
+    {
+      "index": 1,
+      "frame": "SE 1",
+      "name": "Screen-left sandal",
+      "before": {
+        "exterior_skin_candidate_pixels": 21,
+        "exterior_base_outline_candidate_pixels": 18
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 21,
+        "exterior_base_outline_candidate_pixels": 18
+      },
+      "needs_review": true
+    },
+    {
+      "index": 2,
+      "frame": "SE 2",
+      "name": "Sole sandal",
+      "before": {
+        "exterior_skin_candidate_pixels": 236,
+        "exterior_base_outline_candidate_pixels": 50
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 236,
+        "exterior_base_outline_candidate_pixels": 50
+      },
+      "needs_review": true
+    },
+    {
+      "index": 3,
+      "frame": "SE 2",
+      "name": "Standing sandal",
+      "before": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 26
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 26
+      },
+      "needs_review": true
+    },
+    {
+      "index": 4,
+      "frame": "SE 3",
+      "name": "Screen-right sandal #1",
+      "before": {
+        "exterior_skin_candidate_pixels": 235,
+        "exterior_base_outline_candidate_pixels": 26
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 232,
+        "exterior_base_outline_candidate_pixels": 20
+      },
+      "needs_review": true
+    },
+    {
+      "index": 5,
+      "frame": "SE 3",
+      "name": "Screen-left sandal #1",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 3
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 3
+      },
+      "needs_review": false
+    },
+    {
+      "index": 6,
+      "frame": "SE 4",
+      "name": "Sole sandal #1",
+      "before": {
+        "exterior_skin_candidate_pixels": 201,
+        "exterior_base_outline_candidate_pixels": 35
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 201,
+        "exterior_base_outline_candidate_pixels": 35
+      },
+      "needs_review": true
+    },
+    {
+      "index": 7,
+      "frame": "SE 4",
+      "name": "Bent sandal",
+      "before": {
+        "exterior_skin_candidate_pixels": 65,
+        "exterior_base_outline_candidate_pixels": 34
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 37
+      },
+      "needs_review": true
+    },
+    {
+      "index": 8,
+      "frame": "SE 5",
+      "name": "Screen-right sandal #2",
+      "before": {
+        "exterior_skin_candidate_pixels": 299,
+        "exterior_base_outline_candidate_pixels": 33
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 286,
+        "exterior_base_outline_candidate_pixels": 14
+      },
+      "needs_review": true
+    },
+    {
+      "index": 9,
+      "frame": "SE 5",
+      "name": "Screen-left sandal #2",
+      "before": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 36
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 36
+      },
+      "needs_review": true
+    },
+    {
+      "index": 10,
+      "frame": "SW 1",
+      "name": "Screen-left sandal #3",
+      "before": {
+        "exterior_skin_candidate_pixels": 185,
+        "exterior_base_outline_candidate_pixels": 38
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 165,
+        "exterior_base_outline_candidate_pixels": 38
+      },
+      "needs_review": true
+    },
+    {
+      "index": 11,
+      "frame": "SW 1",
+      "name": "Screen-right sandal #3",
+      "before": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 13
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 13
+      },
+      "needs_review": false
+    },
+    {
+      "index": 12,
+      "frame": "SW 2",
+      "name": "Sole sandal #2",
+      "before": {
+        "exterior_skin_candidate_pixels": 286,
+        "exterior_base_outline_candidate_pixels": 31
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 286,
+        "exterior_base_outline_candidate_pixels": 31
+      },
+      "needs_review": true
+    },
+    {
+      "index": 13,
+      "frame": "SW 2",
+      "name": "Standing sandal #1",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 21
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 1
+      },
+      "needs_review": false
+    },
+    {
+      "index": 14,
+      "frame": "SW 3",
+      "name": "Screen-left sandal #4",
+      "before": {
+        "exterior_skin_candidate_pixels": 196,
+        "exterior_base_outline_candidate_pixels": 34
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 188,
+        "exterior_base_outline_candidate_pixels": 15
+      },
+      "needs_review": true
+    },
+    {
+      "index": 15,
+      "frame": "SW 3",
+      "name": "Screen-right sandal #4",
+      "before": {
+        "exterior_skin_candidate_pixels": 8,
+        "exterior_base_outline_candidate_pixels": 9
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 3,
+        "exterior_base_outline_candidate_pixels": 42
+      },
+      "needs_review": true
+    },
+    {
+      "index": 16,
+      "frame": "SW 4",
+      "name": "Sole sandal #3",
+      "before": {
+        "exterior_skin_candidate_pixels": 323,
+        "exterior_base_outline_candidate_pixels": 43
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 323,
+        "exterior_base_outline_candidate_pixels": 43
+      },
+      "needs_review": true
+    },
+    {
+      "index": 17,
+      "frame": "SW 4",
+      "name": "Bent sandal #1",
+      "before": {
+        "exterior_skin_candidate_pixels": 142,
+        "exterior_base_outline_candidate_pixels": 21
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 24,
+        "exterior_base_outline_candidate_pixels": 32
+      },
+      "needs_review": true
+    },
+    {
+      "index": 18,
+      "frame": "SW 5",
+      "name": "Screen-left sandal #5",
+      "before": {
+        "exterior_skin_candidate_pixels": 174,
+        "exterior_base_outline_candidate_pixels": 29
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 168,
+        "exterior_base_outline_candidate_pixels": 17
+      },
+      "needs_review": true
+    },
+    {
+      "index": 19,
+      "frame": "SW 5",
+      "name": "Screen-right sandal #5",
+      "before": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 9
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 9
+      },
+      "needs_review": false
+    },
+    {
+      "index": 20,
+      "frame": "NE 1",
+      "name": "Side sandal",
+      "before": {
+        "exterior_skin_candidate_pixels": 3,
+        "exterior_base_outline_candidate_pixels": 8
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 4
+      },
+      "needs_review": false
+    },
+    {
+      "index": 21,
+      "frame": "NE 1",
+      "name": "Standing sandal #2",
+      "before": {
+        "exterior_skin_candidate_pixels": 11,
+        "exterior_base_outline_candidate_pixels": 18
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 13
+      },
+      "needs_review": false
+    },
+    {
+      "index": 22,
+      "frame": "NE 2",
+      "name": "Sole sandal #4",
+      "before": {
+        "exterior_skin_candidate_pixels": 111,
+        "exterior_base_outline_candidate_pixels": 34
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 111,
+        "exterior_base_outline_candidate_pixels": 34
+      },
+      "needs_review": true
+    },
+    {
+      "index": 23,
+      "frame": "NE 2",
+      "name": "Bent sandal #2",
+      "before": {
+        "exterior_skin_candidate_pixels": 21,
+        "exterior_base_outline_candidate_pixels": 37
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 21,
+        "exterior_base_outline_candidate_pixels": 37
+      },
+      "needs_review": true
+    },
+    {
+      "index": 24,
+      "frame": "NE 3",
+      "name": "Side sandal #1",
+      "before": {
+        "exterior_skin_candidate_pixels": 59,
+        "exterior_base_outline_candidate_pixels": 5
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 59,
+        "exterior_base_outline_candidate_pixels": 5
+      },
+      "needs_review": true
+    },
+    {
+      "index": 25,
+      "frame": "NE 3",
+      "name": "Standing sandal #3",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 13
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 8
+      },
+      "needs_review": false
+    },
+    {
+      "index": 26,
+      "frame": "NE 4",
+      "name": "Sole sandal #5",
+      "before": {
+        "exterior_skin_candidate_pixels": 150,
+        "exterior_base_outline_candidate_pixels": 4
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 150,
+        "exterior_base_outline_candidate_pixels": 4
+      },
+      "needs_review": true
+    },
+    {
+      "index": 27,
+      "frame": "NE 4",
+      "name": "Bent sandal #3",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 8
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 8
+      },
+      "needs_review": false
+    },
+    {
+      "index": 28,
+      "frame": "NE 5",
+      "name": "Side sandal #2",
+      "before": {
+        "exterior_skin_candidate_pixels": 38,
+        "exterior_base_outline_candidate_pixels": 7
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 38,
+        "exterior_base_outline_candidate_pixels": 7
+      },
+      "needs_review": true
+    },
+    {
+      "index": 29,
+      "frame": "NE 5",
+      "name": "Standing sandal #4",
+      "before": {
+        "exterior_skin_candidate_pixels": 10,
+        "exterior_base_outline_candidate_pixels": 12
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 14
+      },
+      "needs_review": false
+    },
+    {
+      "index": 30,
+      "frame": "NW 1",
+      "name": "Side sandal #3",
+      "before": {
+        "exterior_skin_candidate_pixels": 1,
+        "exterior_base_outline_candidate_pixels": 5
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 1,
+        "exterior_base_outline_candidate_pixels": 5
+      },
+      "needs_review": false
+    },
+    {
+      "index": 31,
+      "frame": "NW 1",
+      "name": "Standing sandal #5",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 12
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 4
+      },
+      "needs_review": false
+    },
+    {
+      "index": 32,
+      "frame": "NW 2",
+      "name": "Sole sandal #6",
+      "before": {
+        "exterior_skin_candidate_pixels": 51,
+        "exterior_base_outline_candidate_pixels": 41
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 51,
+        "exterior_base_outline_candidate_pixels": 41
+      },
+      "needs_review": true
+    },
+    {
+      "index": 33,
+      "frame": "NW 2",
+      "name": "Bent sandal #4",
+      "before": {
+        "exterior_skin_candidate_pixels": 38,
+        "exterior_base_outline_candidate_pixels": 0
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 38,
+        "exterior_base_outline_candidate_pixels": 0
+      },
+      "needs_review": true
+    },
+    {
+      "index": 34,
+      "frame": "NW 3",
+      "name": "Side sandal #4",
+      "before": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 3
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 2,
+        "exterior_base_outline_candidate_pixels": 3
+      },
+      "needs_review": false
+    },
+    {
+      "index": 35,
+      "frame": "NW 3",
+      "name": "Standing sandal #6",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 9
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 9
+      },
+      "needs_review": false
+    },
+    {
+      "index": 36,
+      "frame": "NW 4",
+      "name": "Sole sandal #7",
+      "before": {
+        "exterior_skin_candidate_pixels": 1,
+        "exterior_base_outline_candidate_pixels": 26
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 1,
+        "exterior_base_outline_candidate_pixels": 26
+      },
+      "needs_review": true
+    },
+    {
+      "index": 37,
+      "frame": "NW 4",
+      "name": "Bent sandal #5",
+      "before": {
+        "exterior_skin_candidate_pixels": 16,
+        "exterior_base_outline_candidate_pixels": 0
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 16,
+        "exterior_base_outline_candidate_pixels": 0
+      },
+      "needs_review": false
+    },
+    {
+      "index": 38,
+      "frame": "NW 5",
+      "name": "Side sandal #5",
+      "before": {
+        "exterior_skin_candidate_pixels": 1,
+        "exterior_base_outline_candidate_pixels": 17
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 5
+      },
+      "needs_review": false
+    },
+    {
+      "index": 39,
+      "frame": "NW 5",
+      "name": "Standing sandal #7",
+      "before": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 32
+      },
+      "after": {
+        "exterior_skin_candidate_pixels": 0,
+        "exterior_base_outline_candidate_pixels": 16
+      },
+      "needs_review": true
+    }
+  ]
+}

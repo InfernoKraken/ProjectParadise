@@ -6,6 +6,8 @@ extends Resource
 @export_multiline var description: String = ""
 @export_enum("Male", "Female") var body_type: String = "Male"
 @export var atlas: Texture2D
+## Optional second sheet for diagonal poses. Without it, all regions use atlas.
+@export var diagonal_atlas: Texture2D
 ## Animation name -> Array of Rect2 regions, indexed by the player's canonical
 ## pose index (zero based). Include all five poses for walk animations.
 @export var frame_regions: Dictionary = {}
@@ -28,23 +30,30 @@ func visibility_mask(animation: String, index: int) -> Texture2D:
 
 func frame(animation: String, index: int) -> Texture2D:
 	var regions: Array = frame_regions.get(animation, [])
-	if atlas == null or index < 0 or index >= regions.size():
+	var source := diagonal_atlas if diagonal_atlas != null and PlayerSpriteFrames.is_diagonal(animation) else atlas
+	if source == null or index < 0 or index >= regions.size():
 		return null
 	var key := "%s:%d" % [animation, index]
 	if _frames.has(key):
 		return _frames[key]
 	var region := Rect2(regions[index])
-	if region.size.x <= 0 or region.size.y <= 0 or not Rect2(Vector2.ZERO, atlas.get_size()).encloses(region):
+	if region.size.x <= 0 or region.size.y <= 0 or not Rect2(Vector2.ZERO, source.get_size()).encloses(region):
 		return null
 	if region.size.x > frame_size.x or region.size.y > frame_size.y:
 		return null
 	var texture := AtlasTexture.new()
-	texture.atlas = atlas
+	texture.atlas = source
 	texture.region = region
 	texture.margin = Rect2(Vector2((frame_size.x - region.size.x) / 2.0, frame_size.y - region.size.y), Vector2(frame_size) - region.size)
 	texture.filter_clip = true
 	_frames[key] = texture
 	return texture
+
+func prepare_frames() -> void:
+	for animation: String in frame_regions:
+		var regions: Array = frame_regions[animation]
+		for index in regions.size():
+			frame(animation, index)
 
 ## Call after changing atlas/regions on an existing resource at runtime.
 func clear_frame_cache() -> void:

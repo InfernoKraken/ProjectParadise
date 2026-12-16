@@ -1,0 +1,4002 @@
+[
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.180319,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.115169,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.081145,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.902535,
+        "edge_cosine": 0.879678,
+        "zero_score": 0.541662,
+        "gain": 0.360873,
+        "runner_up_gap": 0.047522,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.808983,
+        "edge_cosine": 0.7616,
+        "zero_score": 0.598567,
+        "gain": 0.210416,
+        "runner_up_gap": 0.008847,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          -1
+        ],
+        "score": 0.682853,
+        "edge_cosine": 0.607099,
+        "zero_score": 0.396664,
+        "gain": 0.286189,
+        "runner_up_gap": 0.021537,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.899107,
+        "edge_cosine": 0.875711,
+        "zero_score": 0.574804,
+        "gain": 0.324303,
+        "runner_up_gap": 0.063423,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.941919,
+        "edge_cosine": 0.927399,
+        "zero_score": 0.657935,
+        "gain": 0.283984,
+        "runner_up_gap": 0.027867,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.920348,
+        "edge_cosine": 0.900978,
+        "zero_score": 0.439862,
+        "gain": 0.480485,
+        "runner_up_gap": 0.039147,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 0.887592,
+        "edge_cosine": 0.861526,
+        "zero_score": 0.887592,
+        "gain": 0.0,
+        "runner_up_gap": 0.050681,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.80715,
+        "edge_cosine": 0.760826,
+        "zero_score": 0.753851,
+        "gain": 0.053299,
+        "runner_up_gap": 0.021376,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -3,
+          -2
+        ],
+        "score": 0.685833,
+        "edge_cosine": 0.614822,
+        "zero_score": 0.609335,
+        "gain": 0.076499,
+        "runner_up_gap": 0.005677,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.889067,
+        "edge_cosine": 0.863209,
+        "zero_score": 0.819838,
+        "gain": 0.069229,
+        "runner_up_gap": 0.069229,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.944507,
+        "edge_cosine": 0.930634,
+        "zero_score": 0.824918,
+        "gain": 0.119589,
+        "runner_up_gap": 0.036266,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.905557,
+        "edge_cosine": 0.882668,
+        "zero_score": 0.713229,
+        "gain": 0.192328,
+        "runner_up_gap": 0.024949,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.19754,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.122488,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.050329,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.845899,
+        "edge_cosine": 0.809622,
+        "zero_score": 0.540174,
+        "gain": 0.305725,
+        "runner_up_gap": 0.088708,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -9,
+          2
+        ],
+        "score": 0.706722,
+        "edge_cosine": 0.637544,
+        "zero_score": 0.612237,
+        "gain": 0.094485,
+        "runner_up_gap": 0.004403,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -4,
+          0
+        ],
+        "score": 0.594932,
+        "edge_cosine": 0.505233,
+        "zero_score": 0.408077,
+        "gain": 0.186854,
+        "runner_up_gap": 0.000533,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.913698,
+        "edge_cosine": 0.8933,
+        "zero_score": 0.572216,
+        "gain": 0.341481,
+        "runner_up_gap": 0.104544,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.931776,
+        "edge_cosine": 0.91472,
+        "zero_score": 0.685196,
+        "gain": 0.24658,
+        "runner_up_gap": 0.032607,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.784938,
+        "edge_cosine": 0.733213,
+        "zero_score": 0.342416,
+        "gain": 0.442522,
+        "runner_up_gap": 0.002911,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.829659,
+        "edge_cosine": 0.789666,
+        "zero_score": 0.727039,
+        "gain": 0.10262,
+        "runner_up_gap": 0.043365,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -2,
+          2
+        ],
+        "score": 0.739467,
+        "edge_cosine": 0.675147,
+        "zero_score": 0.629904,
+        "gain": 0.109563,
+        "runner_up_gap": 0.002677,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -1,
+          1
+        ],
+        "score": 0.71158,
+        "edge_cosine": 0.640608,
+        "zero_score": 0.627637,
+        "gain": 0.083943,
+        "runner_up_gap": 0.007318,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 0.870927,
+        "edge_cosine": 0.840595,
+        "zero_score": 0.870927,
+        "gain": 0.0,
+        "runner_up_gap": 0.039557,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.945356,
+        "edge_cosine": 0.931695,
+        "zero_score": 0.853032,
+        "gain": 0.092324,
+        "runner_up_gap": 0.076016,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -1,
+          -1
+        ],
+        "score": 0.904893,
+        "edge_cosine": 0.88229,
+        "zero_score": 0.616127,
+        "gain": 0.288766,
+        "runner_up_gap": 0.011125,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.183891,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.104093,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.101481,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.770381,
+        "edge_cosine": 0.716709,
+        "zero_score": 0.493739,
+        "gain": 0.276642,
+        "runner_up_gap": 0.013728,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -19,
+          0
+        ],
+        "score": 0.531238,
+        "edge_cosine": 0.454212,
+        "zero_score": 0.421942,
+        "gain": 0.109296,
+        "runner_up_gap": 0.001662,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          6
+        ],
+        "score": 0.437509,
+        "edge_cosine": 0.367384,
+        "zero_score": 0.365333,
+        "gain": 0.072175,
+        "runner_up_gap": 0.0002,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.817711,
+        "edge_cosine": 0.774168,
+        "zero_score": 0.508527,
+        "gain": 0.309184,
+        "runner_up_gap": 0.016487,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.709733,
+        "edge_cosine": 0.644418,
+        "zero_score": 0.462694,
+        "gain": 0.247039,
+        "runner_up_gap": 0.003019,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -20,
+          20
+        ],
+        "score": 0.508622,
+        "edge_cosine": 0.396375,
+        "zero_score": 0.409814,
+        "gain": 0.098808,
+        "runner_up_gap": 0.005243,
+        "at_search_boundary": true
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          -1
+        ],
+        "score": 0.733926,
+        "edge_cosine": 0.672792,
+        "zero_score": 0.55296,
+        "gain": 0.180966,
+        "runner_up_gap": 0.004817,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          20
+        ],
+        "score": 0.494556,
+        "edge_cosine": 0.409031,
+        "zero_score": 0.449461,
+        "gain": 0.045095,
+        "runner_up_gap": 0.003076,
+        "at_search_boundary": true
+      },
+      "pelvis": {
+        "offset": [
+          -4,
+          5
+        ],
+        "score": 0.47759,
+        "edge_cosine": 0.446975,
+        "zero_score": 0.290275,
+        "gain": 0.187314,
+        "runner_up_gap": 0.000471,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -4,
+          -1
+        ],
+        "score": 0.769244,
+        "edge_cosine": 0.714351,
+        "zero_score": 0.61463,
+        "gain": 0.154614,
+        "runner_up_gap": 0.013714,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.787009,
+        "edge_cosine": 0.735361,
+        "zero_score": 0.577491,
+        "gain": 0.209518,
+        "runner_up_gap": 0.00726,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          1
+        ],
+        "score": 0.7615,
+        "edge_cosine": 0.703507,
+        "zero_score": 0.461171,
+        "gain": 0.300329,
+        "runner_up_gap": 0.012115,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.183621,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.091918,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.122662,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -13,
+          0
+        ],
+        "score": 0.787332,
+        "edge_cosine": 0.737505,
+        "zero_score": 0.478307,
+        "gain": 0.309025,
+        "runner_up_gap": 0.010753,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -18,
+          0
+        ],
+        "score": 0.53765,
+        "edge_cosine": 0.448673,
+        "zero_score": 0.441552,
+        "gain": 0.096098,
+        "runner_up_gap": 0.001161,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          9,
+          14
+        ],
+        "score": 0.480586,
+        "edge_cosine": 0.404021,
+        "zero_score": 0.315082,
+        "gain": 0.165504,
+        "runner_up_gap": 0.003633,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.843183,
+        "edge_cosine": 0.805969,
+        "zero_score": 0.497788,
+        "gain": 0.345395,
+        "runner_up_gap": 0.007877,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -12,
+          0
+        ],
+        "score": 0.748012,
+        "edge_cosine": 0.688426,
+        "zero_score": 0.379888,
+        "gain": 0.368124,
+        "runner_up_gap": 0.011877,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -16,
+          0
+        ],
+        "score": 0.579406,
+        "edge_cosine": 0.481914,
+        "zero_score": 0.463049,
+        "gain": 0.116357,
+        "runner_up_gap": 0.012588,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.80108,
+        "edge_cosine": 0.753941,
+        "zero_score": 0.56221,
+        "gain": 0.23887,
+        "runner_up_gap": 0.009988,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -4,
+          -3
+        ],
+        "score": 0.516155,
+        "edge_cosine": 0.421761,
+        "zero_score": 0.49362,
+        "gain": 0.022535,
+        "runner_up_gap": 0.00293,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          15,
+          12
+        ],
+        "score": 0.477821,
+        "edge_cosine": 0.403254,
+        "zero_score": 0.373756,
+        "gain": 0.104065,
+        "runner_up_gap": 0.000438,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.842758,
+        "edge_cosine": 0.805579,
+        "zero_score": 0.539663,
+        "gain": 0.303095,
+        "runner_up_gap": 0.052092,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.749656,
+        "edge_cosine": 0.689409,
+        "zero_score": 0.402902,
+        "gain": 0.346755,
+        "runner_up_gap": 0.007304,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -12,
+          -1
+        ],
+        "score": 0.741805,
+        "edge_cosine": 0.681646,
+        "zero_score": 0.366939,
+        "gain": 0.374865,
+        "runner_up_gap": 0.022574,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.166069,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.130724,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.089261,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.769219,
+        "edge_cosine": 0.715072,
+        "zero_score": 0.557765,
+        "gain": 0.211453,
+        "runner_up_gap": 0.010244,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.770756,
+        "edge_cosine": 0.714118,
+        "zero_score": 0.623979,
+        "gain": 0.146777,
+        "runner_up_gap": 0.018063,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -13,
+          20
+        ],
+        "score": 0.571704,
+        "edge_cosine": 0.469161,
+        "zero_score": 0.468308,
+        "gain": 0.103396,
+        "runner_up_gap": 0.001734,
+        "at_search_boundary": true
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.80986,
+        "edge_cosine": 0.764421,
+        "zero_score": 0.564794,
+        "gain": 0.245066,
+        "runner_up_gap": 0.007701,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.793806,
+        "edge_cosine": 0.742257,
+        "zero_score": 0.580132,
+        "gain": 0.213674,
+        "runner_up_gap": 0.003982,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.666498,
+        "edge_cosine": 0.584741,
+        "zero_score": 0.41586,
+        "gain": 0.250638,
+        "runner_up_gap": 0.000643,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 0.734259,
+        "edge_cosine": 0.672021,
+        "zero_score": 0.734259,
+        "gain": 0.0,
+        "runner_up_gap": 0.003858,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -3,
+          0
+        ],
+        "score": 0.719808,
+        "edge_cosine": 0.6534,
+        "zero_score": 0.686594,
+        "gain": 0.033213,
+        "runner_up_gap": 0.007394,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          5,
+          20
+        ],
+        "score": 0.53212,
+        "edge_cosine": 0.420276,
+        "zero_score": 0.326625,
+        "gain": 0.205495,
+        "runner_up_gap": 0.000906,
+        "at_search_boundary": true
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.824114,
+        "edge_cosine": 0.783989,
+        "zero_score": 0.757948,
+        "gain": 0.066165,
+        "runner_up_gap": 0.025153,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -2,
+          0
+        ],
+        "score": 0.840158,
+        "edge_cosine": 0.800197,
+        "zero_score": 0.728383,
+        "gain": 0.111775,
+        "runner_up_gap": 0.03529,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -2,
+          -1
+        ],
+        "score": 0.786128,
+        "edge_cosine": 0.734172,
+        "zero_score": 0.560966,
+        "gain": 0.225161,
+        "runner_up_gap": 0.002202,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.168477,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.109786,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.13544,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -11,
+          2
+        ],
+        "score": 0.713352,
+        "edge_cosine": 0.650262,
+        "zero_score": 0.530625,
+        "gain": 0.182726,
+        "runner_up_gap": 0.00678,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -10,
+          2
+        ],
+        "score": 0.632188,
+        "edge_cosine": 0.54243,
+        "zero_score": 0.53531,
+        "gain": 0.096879,
+        "runner_up_gap": 0.001307,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -6,
+          10
+        ],
+        "score": 0.560676,
+        "edge_cosine": 0.47553,
+        "zero_score": 0.480145,
+        "gain": 0.080531,
+        "runner_up_gap": 0.001637,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.784514,
+        "edge_cosine": 0.736158,
+        "zero_score": 0.556231,
+        "gain": 0.228283,
+        "runner_up_gap": 0.032935,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.737128,
+        "edge_cosine": 0.673065,
+        "zero_score": 0.573464,
+        "gain": 0.163664,
+        "runner_up_gap": 0.005996,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -13,
+          0
+        ],
+        "score": 0.693552,
+        "edge_cosine": 0.622996,
+        "zero_score": 0.494519,
+        "gain": 0.199033,
+        "runner_up_gap": 0.008908,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -3,
+          0
+        ],
+        "score": 0.725271,
+        "edge_cosine": 0.665955,
+        "zero_score": 0.676822,
+        "gain": 0.048449,
+        "runner_up_gap": 0.01884,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -6,
+          1
+        ],
+        "score": 0.65445,
+        "edge_cosine": 0.576732,
+        "zero_score": 0.568504,
+        "gain": 0.085946,
+        "runner_up_gap": 0.008101,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -3,
+          8
+        ],
+        "score": 0.54182,
+        "edge_cosine": 0.464706,
+        "zero_score": 0.468622,
+        "gain": 0.073198,
+        "runner_up_gap": 0.006625,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -2,
+          -1
+        ],
+        "score": 0.730195,
+        "edge_cosine": 0.670658,
+        "zero_score": 0.700058,
+        "gain": 0.030138,
+        "runner_up_gap": 0.004677,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.840744,
+        "edge_cosine": 0.800929,
+        "zero_score": 0.6475,
+        "gain": 0.193244,
+        "runner_up_gap": 0.014265,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.713812,
+        "edge_cosine": 0.643042,
+        "zero_score": 0.490869,
+        "gain": 0.222943,
+        "runner_up_gap": 0.017655,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.174909,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.112188,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.092272,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          1
+        ],
+        "score": 0.686762,
+        "edge_cosine": 0.614242,
+        "zero_score": 0.563752,
+        "gain": 0.12301,
+        "runner_up_gap": 0.003396,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -12,
+          6
+        ],
+        "score": 0.611706,
+        "edge_cosine": 0.527325,
+        "zero_score": 0.438925,
+        "gain": 0.172782,
+        "runner_up_gap": 0.000816,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          1
+        ],
+        "score": 0.493106,
+        "edge_cosine": 0.416324,
+        "zero_score": 0.486087,
+        "gain": 0.007019,
+        "runner_up_gap": 0.006911,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          -3
+        ],
+        "score": 0.725079,
+        "edge_cosine": 0.66254,
+        "zero_score": 0.550535,
+        "gain": 0.174543,
+        "runner_up_gap": 0.015926,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -7,
+          -3
+        ],
+        "score": 0.733679,
+        "edge_cosine": 0.668631,
+        "zero_score": 0.559032,
+        "gain": 0.174647,
+        "runner_up_gap": 0.00921,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.675991,
+        "edge_cosine": 0.597759,
+        "zero_score": 0.417873,
+        "gain": 0.258118,
+        "runner_up_gap": 0.000278,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          3,
+          1
+        ],
+        "score": 0.634959,
+        "edge_cosine": 0.554479,
+        "zero_score": 0.59459,
+        "gain": 0.040369,
+        "runner_up_gap": 0.014777,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          1
+        ],
+        "score": 0.603957,
+        "edge_cosine": 0.531699,
+        "zero_score": 0.568244,
+        "gain": 0.035712,
+        "runner_up_gap": 0.000122,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -8,
+          -11
+        ],
+        "score": 0.471279,
+        "edge_cosine": 0.365404,
+        "zero_score": 0.377452,
+        "gain": 0.093827,
+        "runner_up_gap": 0.002925,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -3,
+          -3
+        ],
+        "score": 0.699859,
+        "edge_cosine": 0.631021,
+        "zero_score": 0.611731,
+        "gain": 0.088127,
+        "runner_up_gap": 0.008831,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -3,
+          -3
+        ],
+        "score": 0.780439,
+        "edge_cosine": 0.727412,
+        "zero_score": 0.588914,
+        "gain": 0.191525,
+        "runner_up_gap": 0.013407,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -2,
+          -1
+        ],
+        "score": 0.805563,
+        "edge_cosine": 0.757242,
+        "zero_score": 0.49336,
+        "gain": 0.312203,
+        "runner_up_gap": 0.003669,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.195413,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.109802,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.08875,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          2
+        ],
+        "score": 0.675,
+        "edge_cosine": 0.600133,
+        "zero_score": 0.516413,
+        "gain": 0.158587,
+        "runner_up_gap": 0.004185,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -12,
+          4
+        ],
+        "score": 0.651215,
+        "edge_cosine": 0.567637,
+        "zero_score": 0.534524,
+        "gain": 0.11669,
+        "runner_up_gap": 0.005852,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -14,
+          10
+        ],
+        "score": 0.539263,
+        "edge_cosine": 0.442308,
+        "zero_score": 0.407972,
+        "gain": 0.13129,
+        "runner_up_gap": 0.00027,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          1
+        ],
+        "score": 0.70162,
+        "edge_cosine": 0.632451,
+        "zero_score": 0.521496,
+        "gain": 0.180124,
+        "runner_up_gap": 0.021649,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -10,
+          1
+        ],
+        "score": 0.84145,
+        "edge_cosine": 0.803034,
+        "zero_score": 0.5466,
+        "gain": 0.29485,
+        "runner_up_gap": 0.033314,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.800007,
+        "edge_cosine": 0.751114,
+        "zero_score": 0.429908,
+        "gain": 0.370099,
+        "runner_up_gap": 0.022979,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          3,
+          4
+        ],
+        "score": 0.657893,
+        "edge_cosine": 0.581817,
+        "zero_score": 0.571462,
+        "gain": 0.086432,
+        "runner_up_gap": 0.00769,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          6,
+          5
+        ],
+        "score": 0.659295,
+        "edge_cosine": 0.579417,
+        "zero_score": 0.498381,
+        "gain": 0.160914,
+        "runner_up_gap": 0.002812,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -19,
+          11
+        ],
+        "score": 0.507006,
+        "edge_cosine": 0.459867,
+        "zero_score": 0.393045,
+        "gain": 0.11396,
+        "runner_up_gap": 0.006308,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          1,
+          1
+        ],
+        "score": 0.678965,
+        "edge_cosine": 0.604282,
+        "zero_score": 0.63328,
+        "gain": 0.045685,
+        "runner_up_gap": 0.011572,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -4,
+          -1
+        ],
+        "score": 0.772504,
+        "edge_cosine": 0.71949,
+        "zero_score": 0.633675,
+        "gain": 0.138828,
+        "runner_up_gap": 0.0127,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          -2
+        ],
+        "score": 0.82278,
+        "edge_cosine": 0.779278,
+        "zero_score": 0.578857,
+        "gain": 0.243922,
+        "runner_up_gap": 0.041353,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.167022,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.126538,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.131265,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.874839,
+        "edge_cosine": 0.846878,
+        "zero_score": 0.558052,
+        "gain": 0.316787,
+        "runner_up_gap": 0.054744,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.870789,
+        "edge_cosine": 0.840164,
+        "zero_score": 0.602392,
+        "gain": 0.268397,
+        "runner_up_gap": 0.058032,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -7,
+          1
+        ],
+        "score": 0.691701,
+        "edge_cosine": 0.617199,
+        "zero_score": 0.552887,
+        "gain": 0.138814,
+        "runner_up_gap": 0.004581,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.870606,
+        "edge_cosine": 0.841442,
+        "zero_score": 0.578252,
+        "gain": 0.292354,
+        "runner_up_gap": 0.050282,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.871773,
+        "edge_cosine": 0.841202,
+        "zero_score": 0.593221,
+        "gain": 0.278552,
+        "runner_up_gap": 0.020581,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.925503,
+        "edge_cosine": 0.90732,
+        "zero_score": 0.594928,
+        "gain": 0.330576,
+        "runner_up_gap": 0.077362,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -2,
+          0
+        ],
+        "score": 0.858264,
+        "edge_cosine": 0.826153,
+        "zero_score": 0.74029,
+        "gain": 0.117975,
+        "runner_up_gap": 0.044404,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.835905,
+        "edge_cosine": 0.797678,
+        "zero_score": 0.818733,
+        "gain": 0.017172,
+        "runner_up_gap": 0.017172,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -1,
+          0
+        ],
+        "score": 0.665851,
+        "edge_cosine": 0.58647,
+        "zero_score": 0.660361,
+        "gain": 0.00549,
+        "runner_up_gap": 0.00549,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.869884,
+        "edge_cosine": 0.840442,
+        "zero_score": 0.608825,
+        "gain": 0.26106,
+        "runner_up_gap": 0.052905,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -4,
+          0
+        ],
+        "score": 0.899366,
+        "edge_cosine": 0.875785,
+        "zero_score": 0.696645,
+        "gain": 0.202721,
+        "runner_up_gap": 0.077048,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -4,
+          0
+        ],
+        "score": 0.883321,
+        "edge_cosine": 0.8549,
+        "zero_score": 0.665221,
+        "gain": 0.2181,
+        "runner_up_gap": 0.018434,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.177635,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.106747,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.121427,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.845482,
+        "edge_cosine": 0.810225,
+        "zero_score": 0.543706,
+        "gain": 0.301777,
+        "runner_up_gap": 0.024813,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.764816,
+        "edge_cosine": 0.712161,
+        "zero_score": 0.611734,
+        "gain": 0.153082,
+        "runner_up_gap": 0.024787,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          1
+        ],
+        "score": 0.626055,
+        "edge_cosine": 0.540757,
+        "zero_score": 0.549554,
+        "gain": 0.076501,
+        "runner_up_gap": 0.000212,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          -1
+        ],
+        "score": 0.793683,
+        "edge_cosine": 0.745769,
+        "zero_score": 0.568586,
+        "gain": 0.225097,
+        "runner_up_gap": 0.004858,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.891378,
+        "edge_cosine": 0.865217,
+        "zero_score": 0.67547,
+        "gain": 0.215908,
+        "runner_up_gap": 0.027904,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.888947,
+        "edge_cosine": 0.861666,
+        "zero_score": 0.601344,
+        "gain": 0.287603,
+        "runner_up_gap": 0.009695,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -2,
+          0
+        ],
+        "score": 0.825651,
+        "edge_cosine": 0.785867,
+        "zero_score": 0.731843,
+        "gain": 0.093807,
+        "runner_up_gap": 0.032896,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          1,
+          1
+        ],
+        "score": 0.751493,
+        "edge_cosine": 0.693231,
+        "zero_score": 0.748428,
+        "gain": 0.003065,
+        "runner_up_gap": 0.003065,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          13
+        ],
+        "score": 0.647703,
+        "edge_cosine": 0.563595,
+        "zero_score": 0.627591,
+        "gain": 0.020112,
+        "runner_up_gap": 0.001109,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.818445,
+        "edge_cosine": 0.776918,
+        "zero_score": 0.606724,
+        "gain": 0.21172,
+        "runner_up_gap": 0.00739,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -3,
+          0
+        ],
+        "score": 0.892469,
+        "edge_cosine": 0.867304,
+        "zero_score": 0.687029,
+        "gain": 0.20544,
+        "runner_up_gap": 0.064474,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -2,
+          0
+        ],
+        "score": 0.860677,
+        "edge_cosine": 0.8272,
+        "zero_score": 0.628916,
+        "gain": 0.231761,
+        "runner_up_gap": 0.004369,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.173047,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.098031,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.108251,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.800749,
+        "edge_cosine": 0.756069,
+        "zero_score": 0.505583,
+        "gain": 0.295165,
+        "runner_up_gap": 0.010667,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -20,
+          0
+        ],
+        "score": 0.481135,
+        "edge_cosine": 0.381852,
+        "zero_score": 0.372458,
+        "gain": 0.108677,
+        "runner_up_gap": 0.000803,
+        "at_search_boundary": true
+      },
+      "pelvis": {
+        "offset": [
+          1,
+          1
+        ],
+        "score": 0.442806,
+        "edge_cosine": 0.381546,
+        "zero_score": 0.433963,
+        "gain": 0.008843,
+        "runner_up_gap": 0.000141,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.841343,
+        "edge_cosine": 0.804769,
+        "zero_score": 0.522506,
+        "gain": 0.318837,
+        "runner_up_gap": 0.02717,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -4,
+          18
+        ],
+        "score": 0.601248,
+        "edge_cosine": 0.507472,
+        "zero_score": 0.471377,
+        "gain": 0.12987,
+        "runner_up_gap": 0.005101,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          7,
+          7
+        ],
+        "score": 0.521773,
+        "edge_cosine": 0.472772,
+        "zero_score": 0.431246,
+        "gain": 0.090527,
+        "runner_up_gap": 0.000842,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          -1
+        ],
+        "score": 0.779695,
+        "edge_cosine": 0.730089,
+        "zero_score": 0.592386,
+        "gain": 0.187309,
+        "runner_up_gap": 0.00712,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -20,
+          -3
+        ],
+        "score": 0.539409,
+        "edge_cosine": 0.433888,
+        "zero_score": 0.441318,
+        "gain": 0.09809,
+        "runner_up_gap": 0.00028,
+        "at_search_boundary": true
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          1
+        ],
+        "score": 0.457157,
+        "edge_cosine": 0.411143,
+        "zero_score": 0.395073,
+        "gain": 0.062084,
+        "runner_up_gap": 0.00285,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.801328,
+        "edge_cosine": 0.756322,
+        "zero_score": 0.53024,
+        "gain": 0.271088,
+        "runner_up_gap": 0.014861,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -14,
+          1
+        ],
+        "score": 0.811327,
+        "edge_cosine": 0.7653,
+        "zero_score": 0.33237,
+        "gain": 0.478956,
+        "runner_up_gap": 0.006336,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -14,
+          1
+        ],
+        "score": 0.709443,
+        "edge_cosine": 0.644474,
+        "zero_score": 0.390372,
+        "gain": 0.319071,
+        "runner_up_gap": 0.014236,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.168516,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.083502,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.092093,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.840522,
+        "edge_cosine": 0.803722,
+        "zero_score": 0.504317,
+        "gain": 0.336205,
+        "runner_up_gap": 0.013569,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -9,
+          3
+        ],
+        "score": 0.524575,
+        "edge_cosine": 0.438609,
+        "zero_score": 0.428772,
+        "gain": 0.095803,
+        "runner_up_gap": 0.00624,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -18,
+          11
+        ],
+        "score": 0.543086,
+        "edge_cosine": 0.449904,
+        "zero_score": 0.434988,
+        "gain": 0.108097,
+        "runner_up_gap": 0.000561,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.863313,
+        "edge_cosine": 0.83232,
+        "zero_score": 0.513177,
+        "gain": 0.350137,
+        "runner_up_gap": 0.030285,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -7,
+          1
+        ],
+        "score": 0.554648,
+        "edge_cosine": 0.450455,
+        "zero_score": 0.34841,
+        "gain": 0.206239,
+        "runner_up_gap": 0.002944,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -13,
+          3
+        ],
+        "score": 0.650829,
+        "edge_cosine": 0.570694,
+        "zero_score": 0.434472,
+        "gain": 0.216357,
+        "runner_up_gap": 0.011185,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.806826,
+        "edge_cosine": 0.76502,
+        "zero_score": 0.556147,
+        "gain": 0.250679,
+        "runner_up_gap": 0.017754,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          1
+        ],
+        "score": 0.536436,
+        "edge_cosine": 0.455251,
+        "zero_score": 0.49371,
+        "gain": 0.042726,
+        "runner_up_gap": 0.005659,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -1,
+          10
+        ],
+        "score": 0.498733,
+        "edge_cosine": 0.395479,
+        "zero_score": 0.394673,
+        "gain": 0.10406,
+        "runner_up_gap": 0.000357,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.804143,
+        "edge_cosine": 0.76086,
+        "zero_score": 0.48101,
+        "gain": 0.323133,
+        "runner_up_gap": 0.023275,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.732797,
+        "edge_cosine": 0.673707,
+        "zero_score": 0.341206,
+        "gain": 0.391591,
+        "runner_up_gap": 0.006219,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.73447,
+        "edge_cosine": 0.672575,
+        "zero_score": 0.420049,
+        "gain": 0.314421,
+        "runner_up_gap": 0.019853,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.162467,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.110512,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.112124,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -13,
+          0
+        ],
+        "score": 0.839414,
+        "edge_cosine": 0.803741,
+        "zero_score": 0.512584,
+        "gain": 0.32683,
+        "runner_up_gap": 0.000334,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -10,
+          3
+        ],
+        "score": 0.71073,
+        "edge_cosine": 0.641144,
+        "zero_score": 0.551911,
+        "gain": 0.158819,
+        "runner_up_gap": 0.011409,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -15,
+          15
+        ],
+        "score": 0.611121,
+        "edge_cosine": 0.518455,
+        "zero_score": 0.496095,
+        "gain": 0.115025,
+        "runner_up_gap": 0.002872,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.867843,
+        "edge_cosine": 0.837569,
+        "zero_score": 0.524844,
+        "gain": 0.342999,
+        "runner_up_gap": 0.025282,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -9,
+          0
+        ],
+        "score": 0.72428,
+        "edge_cosine": 0.657819,
+        "zero_score": 0.510511,
+        "gain": 0.213769,
+        "runner_up_gap": 0.010427,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -10,
+          -2
+        ],
+        "score": 0.618409,
+        "edge_cosine": 0.533557,
+        "zero_score": 0.491665,
+        "gain": 0.126744,
+        "runner_up_gap": 0.001515,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -5,
+          0
+        ],
+        "score": 0.820027,
+        "edge_cosine": 0.779898,
+        "zero_score": 0.589884,
+        "gain": 0.230142,
+        "runner_up_gap": 0.004773,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -3,
+          4
+        ],
+        "score": 0.706408,
+        "edge_cosine": 0.637596,
+        "zero_score": 0.541152,
+        "gain": 0.165256,
+        "runner_up_gap": 0.027965,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          4,
+          11
+        ],
+        "score": 0.571393,
+        "edge_cosine": 0.475875,
+        "zero_score": 0.41122,
+        "gain": 0.160173,
+        "runner_up_gap": 0.001053,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -4,
+          0
+        ],
+        "score": 0.826236,
+        "edge_cosine": 0.786277,
+        "zero_score": 0.623608,
+        "gain": 0.202628,
+        "runner_up_gap": 0.029645,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -6,
+          1
+        ],
+        "score": 0.822667,
+        "edge_cosine": 0.778566,
+        "zero_score": 0.55555,
+        "gain": 0.267117,
+        "runner_up_gap": 0.02295,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -6,
+          1
+        ],
+        "score": 0.862297,
+        "edge_cosine": 0.828241,
+        "zero_score": 0.596714,
+        "gain": 0.265583,
+        "runner_up_gap": 0.016448,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.159595,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.093852,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.127151,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -10,
+          0
+        ],
+        "score": 0.884553,
+        "edge_cosine": 0.858333,
+        "zero_score": 0.510349,
+        "gain": 0.374204,
+        "runner_up_gap": 0.048399,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.723327,
+        "edge_cosine": 0.655795,
+        "zero_score": 0.494616,
+        "gain": 0.22871,
+        "runner_up_gap": 0.016226,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          6
+        ],
+        "score": 0.563884,
+        "edge_cosine": 0.48329,
+        "zero_score": 0.486026,
+        "gain": 0.077858,
+        "runner_up_gap": 0.001016,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -11,
+          0
+        ],
+        "score": 0.875353,
+        "edge_cosine": 0.847357,
+        "zero_score": 0.50242,
+        "gain": 0.372933,
+        "runner_up_gap": 0.046645,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -11,
+          1
+        ],
+        "score": 0.716921,
+        "edge_cosine": 0.647037,
+        "zero_score": 0.502811,
+        "gain": 0.21411,
+        "runner_up_gap": 0.004179,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -16,
+          -1
+        ],
+        "score": 0.67379,
+        "edge_cosine": 0.601382,
+        "zero_score": 0.507133,
+        "gain": 0.166658,
+        "runner_up_gap": 0.002325,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -8,
+          -1
+        ],
+        "score": 0.760496,
+        "edge_cosine": 0.709139,
+        "zero_score": 0.522871,
+        "gain": 0.237625,
+        "runner_up_gap": 0.011505,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -13,
+          0
+        ],
+        "score": 0.596524,
+        "edge_cosine": 0.510673,
+        "zero_score": 0.510945,
+        "gain": 0.085579,
+        "runner_up_gap": 0.000324,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -6,
+          14
+        ],
+        "score": 0.531019,
+        "edge_cosine": 0.438922,
+        "zero_score": 0.504756,
+        "gain": 0.026263,
+        "runner_up_gap": 0.000296,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.852003,
+        "edge_cosine": 0.818478,
+        "zero_score": 0.562191,
+        "gain": 0.289812,
+        "runner_up_gap": 0.032057,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -5,
+          1
+        ],
+        "score": 0.776522,
+        "edge_cosine": 0.720954,
+        "zero_score": 0.531277,
+        "gain": 0.245245,
+        "runner_up_gap": 0.017387,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -11,
+          2
+        ],
+        "score": 0.733977,
+        "edge_cosine": 0.66889,
+        "zero_score": 0.517914,
+        "gain": 0.216063,
+        "runner_up_gap": 0.001089,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.169073,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.083178,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.142291,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.700599,
+        "edge_cosine": 0.634242,
+        "zero_score": 0.530733,
+        "gain": 0.169866,
+        "runner_up_gap": 0.007398,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -13,
+          4
+        ],
+        "score": 0.584216,
+        "edge_cosine": 0.493886,
+        "zero_score": 0.413785,
+        "gain": 0.170431,
+        "runner_up_gap": 0.011095,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          17
+        ],
+        "score": 0.52749,
+        "edge_cosine": 0.436202,
+        "zero_score": 0.443646,
+        "gain": 0.083844,
+        "runner_up_gap": 0.001242,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.807343,
+        "edge_cosine": 0.762539,
+        "zero_score": 0.512069,
+        "gain": 0.295274,
+        "runner_up_gap": 0.003501,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -7,
+          0
+        ],
+        "score": 0.784734,
+        "edge_cosine": 0.731358,
+        "zero_score": 0.463102,
+        "gain": 0.321632,
+        "runner_up_gap": 0.008166,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -3,
+          -1
+        ],
+        "score": 0.750873,
+        "edge_cosine": 0.689696,
+        "zero_score": 0.586989,
+        "gain": 0.163884,
+        "runner_up_gap": 0.001128,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          2,
+          5
+        ],
+        "score": 0.693649,
+        "edge_cosine": 0.624474,
+        "zero_score": 0.56875,
+        "gain": 0.124899,
+        "runner_up_gap": 0.003643,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          5,
+          4
+        ],
+        "score": 0.540061,
+        "edge_cosine": 0.449783,
+        "zero_score": 0.487221,
+        "gain": 0.05284,
+        "runner_up_gap": 0.002921,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          2,
+          5
+        ],
+        "score": 0.537223,
+        "edge_cosine": 0.451506,
+        "zero_score": 0.471858,
+        "gain": 0.065365,
+        "runner_up_gap": 0.001328,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -3,
+          0
+        ],
+        "score": 0.792921,
+        "edge_cosine": 0.744669,
+        "zero_score": 0.616688,
+        "gain": 0.176233,
+        "runner_up_gap": 0.005326,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -4,
+          0
+        ],
+        "score": 0.793159,
+        "edge_cosine": 0.74206,
+        "zero_score": 0.625451,
+        "gain": 0.167708,
+        "runner_up_gap": 0.024096,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -5,
+          2
+        ],
+        "score": 0.658494,
+        "edge_cosine": 0.578044,
+        "zero_score": 0.525912,
+        "gain": 0.132582,
+        "runner_up_gap": 0.003802,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 1,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.166527,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.095095,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          0,
+          0
+        ],
+        "score": 1.0,
+        "edge_cosine": 1.0,
+        "zero_score": 1.0,
+        "gain": 0.0,
+        "runner_up_gap": 0.115618,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 2,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -12,
+          -1
+        ],
+        "score": 0.63896,
+        "edge_cosine": 0.557918,
+        "zero_score": 0.487035,
+        "gain": 0.151926,
+        "runner_up_gap": 0.008897,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -8,
+          6
+        ],
+        "score": 0.633005,
+        "edge_cosine": 0.546528,
+        "zero_score": 0.51074,
+        "gain": 0.122265,
+        "runner_up_gap": 0.010411,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -16,
+          9
+        ],
+        "score": 0.575515,
+        "edge_cosine": 0.486544,
+        "zero_score": 0.397042,
+        "gain": 0.178473,
+        "runner_up_gap": 0.01036,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 3,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -9,
+          -1
+        ],
+        "score": 0.76566,
+        "edge_cosine": 0.711321,
+        "zero_score": 0.476417,
+        "gain": 0.289243,
+        "runner_up_gap": 0.017796,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -12,
+          1
+        ],
+        "score": 0.722857,
+        "edge_cosine": 0.657707,
+        "zero_score": 0.442716,
+        "gain": 0.280141,
+        "runner_up_gap": 0.016376,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -10,
+          -1
+        ],
+        "score": 0.690131,
+        "edge_cosine": 0.614284,
+        "zero_score": 0.406602,
+        "gain": 0.283529,
+        "runner_up_gap": 0.009827,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 4,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -4,
+          1
+        ],
+        "score": 0.769171,
+        "edge_cosine": 0.716592,
+        "zero_score": 0.629065,
+        "gain": 0.140105,
+        "runner_up_gap": 0.018793,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -1,
+          4
+        ],
+        "score": 0.641416,
+        "edge_cosine": 0.55778,
+        "zero_score": 0.544926,
+        "gain": 0.09649,
+        "runner_up_gap": 0.003799,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          4,
+          13
+        ],
+        "score": 0.573606,
+        "edge_cosine": 0.475122,
+        "zero_score": 0.550687,
+        "gain": 0.022919,
+        "runner_up_gap": 0.000942,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 5,
+    "landmarks_relative_to_frame1": {
+      "head": {
+        "offset": [
+          -6,
+          0
+        ],
+        "score": 0.795508,
+        "edge_cosine": 0.747831,
+        "zero_score": 0.539288,
+        "gain": 0.256219,
+        "runner_up_gap": 0.016438,
+        "at_search_boundary": false
+      },
+      "torso": {
+        "offset": [
+          -8,
+          1
+        ],
+        "score": 0.828683,
+        "edge_cosine": 0.786518,
+        "zero_score": 0.479523,
+        "gain": 0.349161,
+        "runner_up_gap": 0.008032,
+        "at_search_boundary": false
+      },
+      "pelvis": {
+        "offset": [
+          -8,
+          0
+        ],
+        "score": 0.818822,
+        "edge_cosine": 0.775165,
+        "zero_score": 0.481277,
+        "gain": 0.337546,
+        "runner_up_gap": 0.002577,
+        "at_search_boundary": false
+      }
+    },
+    "proposed_common_offset_px": [
+      0,
+      0
+    ],
+    "status": "preserve_authored_motion_pending_manual_review",
+    "reason": "A rigid shift across different walking poses can be intentional body sway or bob; registration alone cannot establish intent."
+  }
+]

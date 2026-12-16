@@ -1,0 +1,448 @@
+[
+  {
+    "id": "female_diagonal_down_right_1",
+    "shared_fringe_safe_offset_px": [
+      6,
+      0
+    ],
+    "shared_allowed_dx_range": [
+      6,
+      24
+    ],
+    "shared_allowed_dy_range": [
+      -7,
+      10
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          147,
+          55,
+          292,
+          351
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -3,
+            28
+          ],
+          "dy": [
+            -7,
+            11
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          148,
+          55,
+          290,
+          352
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -4,
+            30
+          ],
+          "dy": [
+            -7,
+            10
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          147,
+          55,
+          293,
+          351
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -3,
+            27
+          ],
+          "dy": [
+            -7,
+            11
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          138,
+          55,
+          296,
+          351
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            6,
+            24
+          ],
+          "dy": [
+            -7,
+            11
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          171,
+          150,
+          272,
+          351
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -27,
+            48
+          ],
+          "dy": [
+            -102,
+            11
+          ]
+        }
+      }
+    ],
+    "method": "Preserve every original nonzero-alpha pixel within a 2-pixel neighbourhood of each owned opaque component. This includes antialias fringes; source pixels are not thresholded or modified."
+  },
+  {
+    "id": "female_diagonal_up_right_1",
+    "shared_fringe_safe_offset_px": [
+      7,
+      0
+    ],
+    "shared_allowed_dx_range": [
+      7,
+      30
+    ],
+    "shared_allowed_dy_range": [
+      -2,
+      15
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          143,
+          682,
+          286,
+          989
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            1,
+            34
+          ],
+          "dy": [
+            -4,
+            19
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          137,
+          680,
+          290,
+          989
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            7,
+            30
+          ],
+          "dy": [
+            -2,
+            19
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          137,
+          680,
+          290,
+          993
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            7,
+            30
+          ],
+          "dy": [
+            -2,
+            15
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          138,
+          681,
+          289,
+          990
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            6,
+            31
+          ],
+          "dy": [
+            -3,
+            18
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          164,
+          791,
+          263,
+          987
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -20,
+            57
+          ],
+          "dy": [
+            -113,
+            21
+          ]
+        }
+      }
+    ],
+    "method": "Preserve every original nonzero-alpha pixel within a 2-pixel neighbourhood of each owned opaque component. This includes antialias fringes; source pixels are not thresholded or modified."
+  },
+  {
+    "id": "female_cardinal_up_2",
+    "shared_fringe_safe_offset_px": null,
+    "shared_allowed_dx_range": [
+      -33,
+      29
+    ],
+    "shared_allowed_dy_range": [
+      -2,
+      -5
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          353,
+          365,
+          488,
+          680
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -33,
+            30
+          ],
+          "dy": [
+            -3,
+            -2
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          355,
+          364,
+          486,
+          677
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -35,
+            32
+          ],
+          "dy": [
+            -2,
+            1
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          353,
+          364,
+          488,
+          680
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -33,
+            30
+          ],
+          "dy": [
+            -2,
+            -2
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          354,
+          366,
+          489,
+          679
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -34,
+            29
+          ],
+          "dy": [
+            -4,
+            -1
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          362,
+          479,
+          476,
+          683
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -42,
+            42
+          ],
+          "dy": [
+            -117,
+            -5
+          ]
+        }
+      }
+    ],
+    "method": "Preserve every original nonzero-alpha pixel within a 2-pixel neighbourhood of each owned opaque component. This includes antialias fringes; source pixels are not thresholded or modified."
+  },
+  {
+    "id": "female_cardinal_up_3",
+    "shared_fringe_safe_offset_px": null,
+    "shared_allowed_dx_range": [
+      -35,
+      31
+    ],
+    "shared_allowed_dy_range": [
+      -2,
+      -3
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          553,
+          365,
+          685,
+          678
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -35,
+            31
+          ],
+          "dy": [
+            -3,
+            0
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          554,
+          364,
+          682,
+          675
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -36,
+            34
+          ],
+          "dy": [
+            -2,
+            3
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          553,
+          364,
+          685,
+          677
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -35,
+            31
+          ],
+          "dy": [
+            -2,
+            1
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          553,
+          366,
+          684,
+          678
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -35,
+            32
+          ],
+          "dy": [
+            -4,
+            0
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          565,
+          476,
+          672,
+          681
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -47,
+            44
+          ],
+          "dy": [
+            -114,
+            -3
+          ]
+        }
+      }
+    ],
+    "method": "Preserve every original nonzero-alpha pixel within a 2-pixel neighbourhood of each owned opaque component. This includes antialias fringes; source pixels are not thresholded or modified."
+  }
+]

@@ -1,0 +1,1162 @@
+[
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 1,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      53,
+      128,
+      141,
+      326
+    ],
+    "clearance_px": {
+      "left": 37,
+      "top": 106,
+      "right": 51,
+      "bottom": 10
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      62,
+      129,
+      152,
+      330
+    ],
+    "clearance_px": {
+      "left": 57,
+      "top": 107,
+      "right": 51,
+      "bottom": 6
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      55,
+      133,
+      150,
+      327
+    ],
+    "clearance_px": {
+      "left": 50,
+      "top": 111,
+      "right": 53,
+      "bottom": 9
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      48,
+      132,
+      150,
+      332
+    ],
+    "clearance_px": {
+      "left": 45,
+      "top": 110,
+      "right": 55,
+      "bottom": 4
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -1,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "down",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      52,
+      134,
+      151,
+      325
+    ],
+    "clearance_px": {
+      "left": 42,
+      "top": 112,
+      "right": 47,
+      "bottom": 11
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 1,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      41,
+      132,
+      155,
+      336
+    ],
+    "clearance_px": {
+      "left": 25,
+      "top": 112,
+      "right": 37,
+      "bottom": 0
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      49,
+      138,
+      159,
+      336
+    ],
+    "clearance_px": {
+      "left": 44,
+      "top": 118,
+      "right": 44,
+      "bottom": 0
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      54,
+      136,
+      157,
+      336
+    ],
+    "clearance_px": {
+      "left": 49,
+      "top": 116,
+      "right": 46,
+      "bottom": 0
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      44,
+      139,
+      157,
+      329
+    ],
+    "clearance_px": {
+      "left": 41,
+      "top": 119,
+      "right": 48,
+      "bottom": 7
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -1,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "up",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      45,
+      146,
+      157,
+      335
+    ],
+    "clearance_px": {
+      "left": 35,
+      "top": 126,
+      "right": 41,
+      "bottom": 1
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 1,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      39,
+      101,
+      150,
+      323
+    ],
+    "clearance_px": {
+      "left": 23,
+      "top": 95,
+      "right": 42,
+      "bottom": 13
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      9,
+      6,
+      179,
+      323
+    ],
+    "clearance_px": {
+      "left": 4,
+      "top": 0,
+      "right": 24,
+      "bottom": 13
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 66
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      49,
+      6,
+      159,
+      326
+    ],
+    "clearance_px": {
+      "left": 44,
+      "top": 0,
+      "right": 44,
+      "bottom": 10
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      9,
+      107,
+      183,
+      322
+    ],
+    "clearance_px": {
+      "left": 6,
+      "top": 101,
+      "right": 22,
+      "bottom": 14
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -1,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "left",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      49,
+      105,
+      155,
+      325
+    ],
+    "clearance_px": {
+      "left": 39,
+      "top": 99,
+      "right": 43,
+      "bottom": 11
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 1,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      24,
+      104,
+      132,
+      327
+    ],
+    "clearance_px": {
+      "left": 8,
+      "top": 96,
+      "right": 60,
+      "bottom": 9
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      5,
+      104,
+      192,
+      325
+    ],
+    "clearance_px": {
+      "left": 0,
+      "top": 96,
+      "right": 11,
+      "bottom": 11
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 87
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      32,
+      101,
+      147,
+      333
+    ],
+    "clearance_px": {
+      "left": 27,
+      "top": 93,
+      "right": 56,
+      "bottom": 3
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      3,
+      103,
+      187,
+      325
+    ],
+    "clearance_px": {
+      "left": 0,
+      "top": 95,
+      "right": 18,
+      "bottom": 11
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -1,
+      0
+    ],
+    "optional_column_clipped_pixels": 4
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "cardinal",
+    "direction": "right",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      36,
+      105,
+      147,
+      329
+    ],
+    "clearance_px": {
+      "left": 26,
+      "top": 97,
+      "right": 51,
+      "bottom": 7
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 1,
+    "proposed_offset_px": [
+      6,
+      0
+    ],
+    "opaque_bbox": [
+      45,
+      126,
+      142,
+      324
+    ],
+    "clearance_px": {
+      "left": 29,
+      "top": 104,
+      "right": 50,
+      "bottom": 12
+    },
+    "status": "shared_crop_recovery_review",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      50,
+      125,
+      160,
+      324
+    ],
+    "clearance_px": {
+      "left": 45,
+      "top": 103,
+      "right": 43,
+      "bottom": 12
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      54,
+      129,
+      151,
+      326
+    ],
+    "clearance_px": {
+      "left": 49,
+      "top": 107,
+      "right": 52,
+      "bottom": 10
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      45,
+      121,
+      143,
+      328
+    ],
+    "clearance_px": {
+      "left": 42,
+      "top": 99,
+      "right": 62,
+      "bottom": 8
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      50,
+      129,
+      147,
+      324
+    ],
+    "clearance_px": {
+      "left": 40,
+      "top": 107,
+      "right": 51,
+      "bottom": 12
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 1,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      43,
+      129,
+      141,
+      325
+    ],
+    "clearance_px": {
+      "left": 27,
+      "top": 109,
+      "right": 51,
+      "bottom": 11
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      43,
+      125,
+      154,
+      325
+    ],
+    "clearance_px": {
+      "left": 38,
+      "top": 105,
+      "right": 49,
+      "bottom": 11
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      55,
+      128,
+      152,
+      327
+    ],
+    "clearance_px": {
+      "left": 50,
+      "top": 108,
+      "right": 51,
+      "bottom": 9
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      54,
+      125,
+      151,
+      328
+    ],
+    "clearance_px": {
+      "left": 51,
+      "top": 105,
+      "right": 54,
+      "bottom": 8
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_left",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      58,
+      130,
+      142,
+      322
+    ],
+    "clearance_px": {
+      "left": 48,
+      "top": 110,
+      "right": 56,
+      "bottom": 14
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 1,
+    "proposed_offset_px": [
+      7,
+      0
+    ],
+    "opaque_bbox": [
+      38,
+      121,
+      133,
+      313
+    ],
+    "clearance_px": {
+      "left": 22,
+      "top": 115,
+      "right": 59,
+      "bottom": 23
+    },
+    "status": "shared_crop_recovery_review",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      39,
+      114,
+      160,
+      324
+    ],
+    "clearance_px": {
+      "left": 34,
+      "top": 108,
+      "right": 43,
+      "bottom": 12
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      46,
+      119,
+      143,
+      315
+    ],
+    "clearance_px": {
+      "left": 41,
+      "top": 113,
+      "right": 60,
+      "bottom": 21
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      31,
+      118,
+      138,
+      322
+    ],
+    "clearance_px": {
+      "left": 28,
+      "top": 112,
+      "right": 67,
+      "bottom": 14
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      42,
+      121,
+      137,
+      320
+    ],
+    "clearance_px": {
+      "left": 32,
+      "top": 115,
+      "right": 61,
+      "bottom": 16
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 1,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      55,
+      121,
+      155,
+      321
+    ],
+    "clearance_px": {
+      "left": 39,
+      "top": 113,
+      "right": 37,
+      "bottom": 15
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 2,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      47,
+      126,
+      167,
+      329
+    ],
+    "clearance_px": {
+      "left": 42,
+      "top": 118,
+      "right": 36,
+      "bottom": 7
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -9,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 3,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      63,
+      122,
+      161,
+      319
+    ],
+    "clearance_px": {
+      "left": 58,
+      "top": 114,
+      "right": 42,
+      "bottom": 17
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -7,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 4,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      42,
+      116,
+      152,
+      322
+    ],
+    "clearance_px": {
+      "left": 39,
+      "top": 108,
+      "right": 53,
+      "bottom": 14
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      0,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  },
+  {
+    "outfit": "default_female",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_left",
+    "frame": 5,
+    "proposed_offset_px": [
+      0,
+      0
+    ],
+    "opaque_bbox": [
+      59,
+      123,
+      158,
+      321
+    ],
+    "clearance_px": {
+      "left": 49,
+      "top": 115,
+      "right": 40,
+      "bottom": 15
+    },
+    "status": "preserve",
+    "optional_coupled_column_origin_offset_px": [
+      -2,
+      0
+    ],
+    "optional_column_clipped_pixels": 0
+  }
+]

@@ -1,0 +1,442 @@
+[
+  {
+    "id": "female_diagonal_down_right_1",
+    "shared_fringe_safe_offset_px": null,
+    "shared_allowed_dx_range": [
+      24,
+      13
+    ],
+    "shared_allowed_dy_range": [
+      24,
+      -24
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          120,
+          24,
+          306,
+          386
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            24,
+            14
+          ],
+          "dy": [
+            24,
+            -24
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          120,
+          24,
+          307,
+          386
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            24,
+            13
+          ],
+          "dy": [
+            24,
+            -24
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          120,
+          24,
+          307,
+          386
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            24,
+            13
+          ],
+          "dy": [
+            24,
+            -24
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          120,
+          24,
+          307,
+          386
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            24,
+            13
+          ],
+          "dy": [
+            24,
+            -24
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          171,
+          149,
+          273,
+          351
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -27,
+            47
+          ],
+          "dy": [
+            -101,
+            11
+          ]
+        }
+      }
+    ],
+    "method": "Trace all nonzero-alpha pixels connected to each owned opaque component, including the full connected antialias fringe. No source pixels are thresholded, resampled or modified."
+  },
+  {
+    "id": "female_diagonal_up_right_1",
+    "shared_fringe_safe_offset_px": null,
+    "shared_allowed_dx_range": [
+      13,
+      29
+    ],
+    "shared_allowed_dy_range": [
+      24,
+      -24
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          141,
+          678,
+          291,
+          992
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            3,
+            29
+          ],
+          "dy": [
+            0,
+            16
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          135,
+          654,
+          291,
+          991
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            9,
+            29
+          ],
+          "dy": [
+            24,
+            17
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          131,
+          674,
+          291,
+          1032
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            13,
+            29
+          ],
+          "dy": [
+            4,
+            -24
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          133,
+          678,
+          290,
+          992
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            11,
+            30
+          ],
+          "dy": [
+            0,
+            16
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          163,
+          790,
+          264,
+          988
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -19,
+            56
+          ],
+          "dy": [
+            -112,
+            20
+          ]
+        }
+      }
+    ],
+    "method": "Trace all nonzero-alpha pixels connected to each owned opaque component, including the full connected antialias fringe. No source pixels are thresholded, resampled or modified."
+  },
+  {
+    "id": "female_cardinal_up_2",
+    "shared_fringe_safe_offset_px": null,
+    "shared_allowed_dx_range": [
+      -30,
+      23
+    ],
+    "shared_allowed_dy_range": [
+      24,
+      -12
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          352,
+          338,
+          491,
+          682
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -32,
+            27
+          ],
+          "dy": [
+            24,
+            -4
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          350,
+          338,
+          489,
+          686
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -30,
+            29
+          ],
+          "dy": [
+            24,
+            -8
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          351,
+          338,
+          495,
+          681
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -31,
+            23
+          ],
+          "dy": [
+            24,
+            -3
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          353,
+          364,
+          491,
+          680
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -33,
+            27
+          ],
+          "dy": [
+            -2,
+            -2
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          360,
+          476,
+          476,
+          690
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -40,
+            42
+          ],
+          "dy": [
+            -114,
+            -12
+          ]
+        }
+      }
+    ],
+    "method": "Trace all nonzero-alpha pixels connected to each owned opaque component, including the full connected antialias fringe. No source pixels are thresholded, resampled or modified."
+  },
+  {
+    "id": "female_cardinal_up_3",
+    "shared_fringe_safe_offset_px": null,
+    "shared_allowed_dx_range": [
+      -25,
+      27
+    ],
+    "shared_allowed_dy_range": [
+      24,
+      -24
+    ],
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "fringe_bbox": [
+          546,
+          338,
+          688,
+          687
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -28,
+            28
+          ],
+          "dy": [
+            24,
+            -9
+          ]
+        }
+      },
+      {
+        "preset": "Light_Blonde",
+        "fringe_bbox": [
+          543,
+          338,
+          685,
+          702
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -25,
+            31
+          ],
+          "dy": [
+            24,
+            -24
+          ]
+        }
+      },
+      {
+        "preset": "Light_Red",
+        "fringe_bbox": [
+          544,
+          338,
+          689,
+          680
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -26,
+            27
+          ],
+          "dy": [
+            24,
+            -2
+          ]
+        }
+      },
+      {
+        "preset": "Dark_Black",
+        "fringe_bbox": [
+          550,
+          364,
+          685,
+          679
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -32,
+            31
+          ],
+          "dy": [
+            -2,
+            -1
+          ]
+        }
+      },
+      {
+        "preset": "default_female",
+        "fringe_bbox": [
+          561,
+          473,
+          675,
+          683
+        ],
+        "allowed_integer_ranges": {
+          "dx": [
+            -43,
+            41
+          ],
+          "dy": [
+            -111,
+            -5
+          ]
+        }
+      }
+    ],
+    "method": "Trace all nonzero-alpha pixels connected to each owned opaque component, including the full connected antialias fringe. No source pixels are thresholded, resampled or modified."
+  }
+]

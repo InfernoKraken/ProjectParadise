@@ -1,0 +1,30 @@
+{
+  "source_unchanged": true,
+  "base_and_other_layers_unchanged": true,
+  "canvas_resolution_layer_metadata_unchanged": true,
+  "changes_confined_to_three_fragment_rectangles": true,
+  "layers": [
+    {
+      "layer": 0,
+      "changed_visible_pixels": 0
+    },
+    {
+      "layer": 1,
+      "changed_visible_pixels": 0
+    },
+    {
+      "layer": 2,
+      "changed_visible_pixels": 1418
+    },
+    {
+      "layer": 3,
+      "changed_visible_pixels": 0
+    },
+    {
+      "layer": 4,
+      "changed_visible_pixels": 0
+    }
+  ],
+  "composite_changed_visible_pixels": 2689,
+  "composite_export_rounding_outside_regions_max_channel_delta": 1
+}

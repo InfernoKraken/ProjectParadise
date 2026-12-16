@@ -1,0 +1,87 @@
+{
+  "verified_backup_files": 40,
+  "production_files_changed": [
+    "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png"
+  ],
+  "all_other_backed_up_files_unchanged": [
+    "assets/trainers/player/female/FemalePlayer_Medium_Brown_Base.png",
+    "assets/trainers/player/female/FemalePlayer_Light_Blonde_Base.png",
+    "assets/trainers/player/female/FemalePlayer_Light_Red_Base.png",
+    "assets/trainers/player/female/FemalePlayer_Dark_Black_Base.png",
+    "assets/trainers/player/male/MalePlayer_Medium_Brown_Base.png",
+    "assets/trainers/player/male/MalePlayer_Light_Blonde_Base.png",
+    "assets/trainers/player/male/MalePlayer_Light_Red_Base.png",
+    "assets/trainers/player/male/MalePlayer_Dark_Black_Base.png",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Medium_Brown_Base.png",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Light_Blonde_Base.png",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Light_Red_Base.png",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Dark_Black_Base.png",
+    "assets/trainers/player/data/outfits/Clothing_Default_Female.png",
+    "world/player_sprite_frames.gd",
+    "world/outfit_data.gd",
+    "world/main.gd",
+    "data/outfits/default_female.tres",
+    "assets/trainers/player/female/FemalePlayer_Medium_Brown_Base.png.import",
+    "assets/trainers/player/female/FemalePlayer_Light_Blonde_Base.png.import",
+    "assets/trainers/player/female/FemalePlayer_Light_Red_Base.png.import",
+    "assets/trainers/player/female/FemalePlayer_Dark_Black_Base.png.import",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png.import",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png.import",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png.import",
+    "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png.import",
+    "assets/trainers/player/male/MalePlayer_Medium_Brown_Base.png.import",
+    "assets/trainers/player/male/MalePlayer_Light_Blonde_Base.png.import",
+    "assets/trainers/player/male/MalePlayer_Light_Red_Base.png.import",
+    "assets/trainers/player/male/MalePlayer_Dark_Black_Base.png.import",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Medium_Brown_Base.png.import",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Light_Blonde_Base.png.import",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Light_Red_Base.png.import",
+    "assets/trainers/player/male/Diagonal_MalePlayer_Dark_Black_Base.png.import",
+    "assets/trainers/player/data/outfits/Clothing_Default_Female.png.import",
+    "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png.import"
+  ],
+  "original_and_corrected_rgba_translation_checks": true,
+  "atlas_dimensions_and_extraction_layout_unchanged": true,
+  "clothing_uses_exact_same_Medium_Brown_frame_deltas": true,
+  "godot_import_pixel_checks": [
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png",
+      "alpha_changed_pixels": 0,
+      "rgb_changed_pixels_at_alpha20_or_higher": 0,
+      "rgb_changed_pixels_below_alpha20": 106291,
+      "expected_existing_Godot_fix_alpha_edges_exact_match": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+      "alpha_changed_pixels": 0,
+      "rgb_changed_pixels_at_alpha20_or_higher": 0,
+      "rgb_changed_pixels_below_alpha20": 105167,
+      "expected_existing_Godot_fix_alpha_edges_exact_match": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+      "alpha_changed_pixels": 0,
+      "rgb_changed_pixels_at_alpha20_or_higher": 0,
+      "rgb_changed_pixels_below_alpha20": 104776,
+      "expected_existing_Godot_fix_alpha_edges_exact_match": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+      "alpha_changed_pixels": 0,
+      "rgb_changed_pixels_at_alpha20_or_higher": 0,
+      "rgb_changed_pixels_below_alpha20": 105799,
+      "expected_existing_Godot_fix_alpha_edges_exact_match": true
+    },
+    {
+      "path": "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png",
+      "alpha_changed_pixels": 0,
+      "rgb_changed_pixels_at_alpha20_or_higher": 0,
+      "rgb_changed_pixels_below_alpha20": 76685,
+      "expected_existing_Godot_fix_alpha_edges_exact_match": true
+    }
+  ]
+}

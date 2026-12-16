@@ -1,0 +1,11 @@
+{
+  "base_and_clothing_extraction_still_identical": true,
+  "exact_match_after_existing_fix_alpha_edges": [
+    "res://assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png",
+    "res://assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+    "res://assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+    "res://assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+    "res://assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png"
+  ],
+  "import_settings_changed": false
+}

@@ -1,0 +1,7060 @@
+{
+  "canonical_foot_anchor": [
+    104,
+    336
+  ],
+  "female_overlay_region_and_margin_match": true,
+  "frames": [
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Male",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Male",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Male",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Male",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "medium",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_blonde",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "light_red",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        22.0,
+        32.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        48.0,
+        176.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        22.0,
+        10.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        48.0,
+        198.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        22.0,
+        6.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        48.0,
+        202.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        22.0,
+        20.0,
+        22.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        48.0,
+        188.0,
+        314.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        20.0,
+        32.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        362.0,
+        176.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        20.0,
+        10.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        362.0,
+        198.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        20.0,
+        6.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        362.0,
+        202.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_down_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        362.0,
+        188.0,
+        316.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        6.0,
+        32.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        678.0,
+        176.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        6.0,
+        10.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        678.0,
+        198.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        678.0,
+        202.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_right",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        6.0,
+        20.0,
+        6.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        678.0,
+        188.0,
+        330.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 1,
+      "gender": "Female",
+      "margin": [
+        16.0,
+        8.0,
+        32.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        144.0,
+        1008.0,
+        176.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 2,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        320.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 3,
+      "gender": "Female",
+      "margin": [
+        5.0,
+        8.0,
+        10.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        518.0,
+        1008.0,
+        198.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 4,
+      "gender": "Female",
+      "margin": [
+        3.0,
+        8.0,
+        6.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        716.0,
+        1008.0,
+        202.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    },
+    {
+      "animation": "walk_up_left",
+      "frame": 5,
+      "gender": "Female",
+      "margin": [
+        10.0,
+        8.0,
+        20.0,
+        8.0
+      ],
+      "preset": "dark_black",
+      "region": [
+        918.0,
+        1008.0,
+        188.0,
+        328.0
+      ],
+      "size": [
+        208,
+        336
+      ]
+    }
+  ],
+  "sprite2d_defaults": {
+    "centered": true,
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "position": [
+      0.0,
+      0.0
+    ]
+  }
+}

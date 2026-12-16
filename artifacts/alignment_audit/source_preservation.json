@@ -1,0 +1,114 @@
+{
+  "production_pngs_unchanged": [
+    {
+      "path": "assets/trainers/player/female/FemalePlayer_Medium_Brown_Base.png",
+      "sha256": "101a6f7710daee52e25054a21c75f768eab00b981172f8b1bd9e92bcf663f224",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/FemalePlayer_Light_Blonde_Base.png",
+      "sha256": "b692f7fedb9ae38f544e41e2e8c945c9eee825effc42e98c792086efa8e6a90c",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/FemalePlayer_Light_Red_Base.png",
+      "sha256": "a9037151852e7e1c099f540f77ad491b9718faa966b4a9a69fb9233704a8e7ce",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/FemalePlayer_Dark_Black_Base.png",
+      "sha256": "6312c244073caaeaf1fe9a8c14764b5ac3b4eb962fc3d5ee9a8899674ebc4f6b",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png",
+      "sha256": "c108140f88067f473b96e783b7a15965424a4d6511899a543c50c24da8b3a6bb",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+      "sha256": "c2668a6607230135aca7cb63ad18b74758fce10999ab0c2863153f291ec14229",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+      "sha256": "fed7ec6fe5d5943f5e5ed797b2d088ff874af375125a321d7e3052b85848629a",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+      "sha256": "5de60db9fdb19dfdd9b6ec97205d7553e43cec174dd5f705fa0db0641dea18d0",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/MalePlayer_Medium_Brown_Base.png",
+      "sha256": "3f3e8fea29371160dc2a31b03bd4353b3086a0ebdb3a24c1b7024ed7b4ad7281",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/MalePlayer_Light_Blonde_Base.png",
+      "sha256": "8853d912590c3dca5cd4ffe5f60c77858cd948906194dfc67822287783cbe374",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/MalePlayer_Light_Red_Base.png",
+      "sha256": "006d5bae3348088f2df34524ee778ea8555bc79ac6a5d5adb206bfbc7ce9549c",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/MalePlayer_Dark_Black_Base.png",
+      "sha256": "ddb90a7aba42ad4d924189b25d53b98610fffb81b3e175c5948d13fade86a575",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/Diagonal_MalePlayer_Medium_Brown_Base.png",
+      "sha256": "6e87f2eaa41adc6fde714e2cefe79d9d3e917dad6561cde66e63961a481bbbc6",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/Diagonal_MalePlayer_Light_Blonde_Base.png",
+      "sha256": "7f4203dc16c3aa9782f522f63f10702a742db633a0eaab6a0c2b6d6a9af28cc7",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/Diagonal_MalePlayer_Light_Red_Base.png",
+      "sha256": "6b70c6b5c9de97c3432122a193db83bd29f5228a63c55522ba3261094ce3bd92",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/male/Diagonal_MalePlayer_Dark_Black_Base.png",
+      "sha256": "daaf5df8795793d5bf8ecc2f133b691482e609c06861da389932e0faa96b06e6",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/data/outfits/Clothing_Default_Female.png",
+      "sha256": "fa454d96762089284108b0bb9e4d73919ac1d88bf52635f7a05370b8166c562f",
+      "unchanged": true
+    },
+    {
+      "path": "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png",
+      "sha256": "186c8b64948f8be1897ef1b9621766e7bb32faa5b2360bdf5360c8bb973ba7c9",
+      "unchanged": true
+    }
+  ],
+  "production_code_read_only": [
+    {
+      "path": "world/player_sprite_frames.gd",
+      "sha256": "3ef5a395245d8079ea90b562855cb7e3b0bb1edf94e81b408ae208729dc30d04"
+    },
+    {
+      "path": "world/outfit_data.gd",
+      "sha256": "3a4b4c545c3acf330b2034fdc01e35141d2215523082fb7080a3e452b493d8e1"
+    },
+    {
+      "path": "world/main.gd",
+      "sha256": "27db25f994e5a61203752d26ccd129da4c548233065c001cebb80af710d03281"
+    },
+    {
+      "path": "data/outfits/default_female.tres",
+      "sha256": "51061b8337dd71a89d9ae8f09324d02190a25e9b38717aa95b9ed9a7e22eb9ea"
+    }
+  ],
+  "corrected_atlases_written": false,
+  "approved_corrections_applied": 0
+}

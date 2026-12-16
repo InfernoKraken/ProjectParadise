@@ -1,0 +1,486 @@
+[
+  {
+    "gender": "Female",
+    "layout": "cardinal",
+    "columns": [
+      {
+        "frame": 1,
+        "optional_common_translation_px": [
+          0,
+          0
+        ],
+        "horizontal_votes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "vote_range": [
+          0,
+          0
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 2,
+        "optional_common_translation_px": [
+          -9,
+          0
+        ],
+        "horizontal_votes": [
+          -8,
+          -9,
+          -8,
+          -9,
+          -10,
+          -19,
+          -13,
+          -18
+        ],
+        "vote_range": [
+          -19,
+          -8
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 3,
+        "optional_common_translation_px": [
+          -7,
+          0
+        ],
+        "horizontal_votes": [
+          -6,
+          -7,
+          -6,
+          -6,
+          -8,
+          -9,
+          -11,
+          -12
+        ],
+        "vote_range": [
+          -12,
+          -6
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 4,
+        "optional_common_translation_px": [
+          -1,
+          0
+        ],
+        "horizontal_votes": [
+          0,
+          -1,
+          -1,
+          -2,
+          -6,
+          0,
+          -7,
+          -4
+        ],
+        "vote_range": [
+          -7,
+          0
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 5,
+        "optional_common_translation_px": [
+          -2,
+          0
+        ],
+        "horizontal_votes": [
+          -1,
+          -1,
+          0,
+          -1,
+          -4,
+          -5,
+          -7,
+          -11
+        ],
+        "vote_range": [
+          -11,
+          0
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      }
+    ]
+  },
+  {
+    "gender": "Female",
+    "layout": "diagonal",
+    "columns": [
+      {
+        "frame": 1,
+        "optional_common_translation_px": [
+          0,
+          0
+        ],
+        "horizontal_votes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "vote_range": [
+          0,
+          0
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 2,
+        "optional_common_translation_px": [
+          -9,
+          0
+        ],
+        "horizontal_votes": [
+          -8,
+          -9,
+          -11,
+          -10,
+          -8,
+          -12,
+          -8,
+          -12
+        ],
+        "vote_range": [
+          -12,
+          -8
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 3,
+        "optional_common_translation_px": [
+          -7,
+          0
+        ],
+        "horizontal_votes": [
+          -6,
+          -8,
+          -7,
+          -10,
+          -6,
+          -7,
+          -8,
+          -10
+        ],
+        "vote_range": [
+          -10,
+          -6
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 4,
+        "optional_common_translation_px": [
+          0,
+          0
+        ],
+        "horizontal_votes": [
+          0,
+          -3,
+          -3,
+          -6,
+          3,
+          0,
+          3,
+          6
+        ],
+        "vote_range": [
+          -6,
+          6
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 5,
+        "optional_common_translation_px": [
+          -2,
+          0
+        ],
+        "horizontal_votes": [
+          -1,
+          -2,
+          -2,
+          -5,
+          -3,
+          -3,
+          1,
+          -4
+        ],
+        "vote_range": [
+          -5,
+          1
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      }
+    ]
+  },
+  {
+    "gender": "Male",
+    "layout": "cardinal",
+    "columns": [
+      {
+        "frame": 1,
+        "optional_common_translation_px": [
+          0,
+          0
+        ],
+        "horizontal_votes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "vote_range": [
+          0,
+          0
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 2,
+        "optional_common_translation_px": [
+          -9,
+          0
+        ],
+        "horizontal_votes": [
+          -9,
+          -8,
+          -8,
+          -8,
+          -9,
+          -20,
+          -10,
+          -9
+        ],
+        "vote_range": [
+          -20,
+          -8
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 3,
+        "optional_common_translation_px": [
+          -6,
+          0
+        ],
+        "horizontal_votes": [
+          -7,
+          -6,
+          -6,
+          -5,
+          -9,
+          -4,
+          -9,
+          -7
+        ],
+        "vote_range": [
+          -9,
+          -4
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 4,
+        "optional_common_translation_px": [
+          -2,
+          0
+        ],
+        "horizontal_votes": [
+          -2,
+          -1,
+          -2,
+          1,
+          -6,
+          -20,
+          -6,
+          0
+        ],
+        "vote_range": [
+          -20,
+          1
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 5,
+        "optional_common_translation_px": [
+          -6,
+          0
+        ],
+        "horizontal_votes": [
+          -5,
+          -4,
+          -5,
+          -3,
+          -8,
+          -14,
+          -11,
+          -11
+        ],
+        "vote_range": [
+          -14,
+          -3
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      }
+    ]
+  },
+  {
+    "gender": "Male",
+    "layout": "diagonal",
+    "columns": [
+      {
+        "frame": 1,
+        "optional_common_translation_px": [
+          0,
+          0
+        ],
+        "horizontal_votes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "vote_range": [
+          0,
+          0
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 2,
+        "optional_common_translation_px": [
+          -10,
+          0
+        ],
+        "horizontal_votes": [
+          -13,
+          -10,
+          -10,
+          -11,
+          -7,
+          -13,
+          -12,
+          -8
+        ],
+        "vote_range": [
+          -13,
+          -7
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 3,
+        "optional_common_translation_px": [
+          -9,
+          0
+        ],
+        "horizontal_votes": [
+          -10,
+          -9,
+          -11,
+          -11,
+          -7,
+          -7,
+          -9,
+          -12
+        ],
+        "vote_range": [
+          -12,
+          -7
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 4,
+        "optional_common_translation_px": [
+          -3,
+          0
+        ],
+        "horizontal_votes": [
+          -5,
+          -3,
+          -8,
+          -13,
+          2,
+          5,
+          -4,
+          -1
+        ],
+        "vote_range": [
+          -13,
+          5
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      },
+      {
+        "frame": 5,
+        "optional_common_translation_px": [
+          -5,
+          0
+        ],
+        "horizontal_votes": [
+          -4,
+          -6,
+          -6,
+          -5,
+          -3,
+          -4,
+          -6,
+          -8
+        ],
+        "vote_range": [
+          -8,
+          -3
+        ],
+        "status": "review_only_column_origin_hypothesis",
+        "note": "Applies equally to all directions and appearance presets in this gender/layout, and to female clothing. Vertical motion is preserved. Not an automatic correction."
+      }
+    ]
+  }
+]

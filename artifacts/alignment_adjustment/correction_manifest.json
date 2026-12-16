@@ -1,0 +1,311 @@
+{
+  "backup": "artifacts/alignment_adjustment/backup_2026-11-30_b0655bba",
+  "files": [
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png",
+      "original_sha256": "c108140f88067f473b96e783b7a15965424a4d6511899a543c50c24da8b3a6bb",
+      "corrected_sha256": "aa30a94ac06911116e08ebc7d6d813818730a33a18e8b984f2bd37cc9200e90c",
+      "atlas_size": [
+        1106,
+        1422
+      ],
+      "original_png_chunks": [
+        "IHDR",
+        "caBX",
+        "IDAT",
+        "IEND"
+      ],
+      "changed_pixels": 66573,
+      "other_frames_unchanged": true,
+      "translations": [
+        {
+          "direction": "down_right",
+          "frame": 1,
+          "translation_px": [
+            6,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 31998,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 0,
+          "remaining_faint_halo_max_alpha": 0,
+          "opaque_source_bbox": [
+            149,
+            57,
+            290,
+            349
+          ]
+        },
+        {
+          "direction": "up_right",
+          "frame": 1,
+          "translation_px": [
+            7,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 30663,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 0,
+          "remaining_faint_halo_max_alpha": 0,
+          "opaque_source_bbox": [
+            145,
+            684,
+            284,
+            987
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+      "original_sha256": "c2668a6607230135aca7cb63ad18b74758fce10999ab0c2863153f291ec14229",
+      "corrected_sha256": "23e969546446477e3cd4e696fb5de06118c59b32ffa2999e1cdd1fbe1ec2c093",
+      "atlas_size": [
+        1106,
+        1422
+      ],
+      "original_png_chunks": [
+        "IHDR",
+        "caBX",
+        "IDAT",
+        "IEND"
+      ],
+      "changed_pixels": 68405,
+      "other_frames_unchanged": true,
+      "translations": [
+        {
+          "direction": "down_right",
+          "frame": 1,
+          "translation_px": [
+            6,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 32515,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 0,
+          "remaining_faint_halo_max_alpha": 0,
+          "opaque_source_bbox": [
+            150,
+            57,
+            288,
+            350
+          ]
+        },
+        {
+          "direction": "up_right",
+          "frame": 1,
+          "translation_px": [
+            7,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 32118,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 17,
+          "remaining_faint_halo_max_alpha": 4,
+          "opaque_source_bbox": [
+            139,
+            682,
+            288,
+            987
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+      "original_sha256": "fed7ec6fe5d5943f5e5ed797b2d088ff874af375125a321d7e3052b85848629a",
+      "corrected_sha256": "979baac25a9c6c7a5736308e984a4293432f6cc13636248cf3d431cebcd6e105",
+      "atlas_size": [
+        1106,
+        1422
+      ],
+      "original_png_chunks": [
+        "IHDR",
+        "caBX",
+        "IDAT",
+        "IEND"
+      ],
+      "changed_pixels": 70129,
+      "other_frames_unchanged": true,
+      "translations": [
+        {
+          "direction": "down_right",
+          "frame": 1,
+          "translation_px": [
+            6,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 32619,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 0,
+          "remaining_faint_halo_max_alpha": 0,
+          "opaque_source_bbox": [
+            149,
+            57,
+            291,
+            349
+          ]
+        },
+        {
+          "direction": "up_right",
+          "frame": 1,
+          "translation_px": [
+            7,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 33712,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 86,
+          "remaining_faint_halo_max_alpha": 3,
+          "opaque_source_bbox": [
+            139,
+            682,
+            288,
+            991
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+      "original_sha256": "5de60db9fdb19dfdd9b6ec97205d7553e43cec174dd5f705fa0db0641dea18d0",
+      "corrected_sha256": "8bf41b83d1181e73fb2e4fb520b3200437d8c8b56796fa23591805d79d76811a",
+      "atlas_size": [
+        1106,
+        1422
+      ],
+      "original_png_chunks": [
+        "IHDR",
+        "caBX",
+        "IDAT",
+        "IEND"
+      ],
+      "changed_pixels": 68785,
+      "other_frames_unchanged": true,
+      "translations": [
+        {
+          "direction": "down_right",
+          "frame": 1,
+          "translation_px": [
+            6,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 33058,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 53,
+          "remaining_faint_halo_max_alpha": 1,
+          "opaque_source_bbox": [
+            140,
+            57,
+            294,
+            349
+          ]
+        },
+        {
+          "direction": "up_right",
+          "frame": 1,
+          "translation_px": [
+            7,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 31806,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 56,
+          "remaining_faint_halo_max_alpha": 1,
+          "opaque_source_bbox": [
+            140,
+            683,
+            287,
+            988
+          ]
+        }
+      ]
+    },
+    {
+      "path": "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png",
+      "original_sha256": "186c8b64948f8be1897ef1b9621766e7bb32faa5b2360bdf5360c8bb973ba7c9",
+      "corrected_sha256": "b4416c2979407e5d7a9320fb1cbbb694ead9d880182c4031f7bc3a229ce7bfe2",
+      "atlas_size": [
+        1106,
+        1422
+      ],
+      "original_png_chunks": [
+        "IHDR",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IDAT",
+        "IEND"
+      ],
+      "changed_pixels": 22857,
+      "other_frames_unchanged": true,
+      "translations": [
+        {
+          "direction": "down_right",
+          "frame": 1,
+          "translation_px": [
+            6,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 10976,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 0,
+          "remaining_faint_halo_max_alpha": 0,
+          "opaque_source_bbox": [
+            173,
+            152,
+            270,
+            350
+          ]
+        },
+        {
+          "direction": "up_right",
+          "frame": 1,
+          "translation_px": [
+            7,
+            0
+          ],
+          "moved_nonzero_alpha_pixels": 9108,
+          "exact_rgba_translation_verified": true,
+          "foreign_opaque_label_pixels_unchanged": true,
+          "core_and_immediate_fringe_fit_crop": true,
+          "remaining_faint_halo_pixels_outside_crop": 0,
+          "remaining_faint_halo_max_alpha": 0,
+          "opaque_source_bbox": [
+            166,
+            793,
+            261,
+            985
+          ]
+        }
+      ]
+    }
+  ],
+  "production_installed": true
+}

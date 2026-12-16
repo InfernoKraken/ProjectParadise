@@ -1,0 +1,12 @@
+{
+  "source": "C:\\Users\\Cells\\Desktop\\Overlay C.png",
+  "output": "C:\\Users\\Cells\\OneDrive\\Documents\\ProjectParadise\\output\\restoration\\Overlay C-restored.png",
+  "dimensions": [
+    1106,
+    1422
+  ],
+  "alpha_identical": true,
+  "protected_edge_pixels_identical": true,
+  "resampling": false,
+  "changed_rgb_pixels": 52787
+}

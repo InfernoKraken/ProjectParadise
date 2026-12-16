@@ -1,0 +1,170 @@
+[
+  {
+    "id": "female_diagonal_down_right_1",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "down_right",
+    "frame": 1,
+    "proposed_offset_px": [
+      6,
+      0
+    ],
+    "applies_to": "All four female base presets plus matching cardinal/diagonal outfit frame",
+    "confidence": "high for observed crop loss; moderate for chosen whole-frame remedy",
+    "requires_approval": true,
+    "requires_full_source_pixels_outside_old_crop": true,
+    "all_members_fit": true,
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png",
+        "original_component_bbox": [
+          149,
+          57,
+          290,
+          349
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 0,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "Light_Blonde",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+        "original_component_bbox": [
+          150,
+          57,
+          288,
+          350
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 0,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "Light_Red",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+        "original_component_bbox": [
+          149,
+          57,
+          291,
+          349
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 0,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "Dark_Black",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+        "original_component_bbox": [
+          140,
+          57,
+          294,
+          349
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 78,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "default_female",
+        "source_path": "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png",
+        "original_component_bbox": [
+          173,
+          152,
+          270,
+          350
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 0,
+        "foreign_pixels_currently_inside_crop": 0
+      }
+    ],
+    "note": "Recovery must copy the full source sprite, including its already-clipped pixels, and keep original alpha/RGB bytes. Translate the associated outfit identically. Keep labels and neighbouring frame fragments separate. No production or corrected assets have been written."
+  },
+  {
+    "id": "female_diagonal_up_right_1",
+    "gender": "Female",
+    "layout": "diagonal",
+    "direction": "up_right",
+    "frame": 1,
+    "proposed_offset_px": [
+      7,
+      0
+    ],
+    "applies_to": "All four female base presets plus matching cardinal/diagonal outfit frame",
+    "confidence": "high for observed crop loss; moderate for chosen whole-frame remedy",
+    "requires_approval": true,
+    "requires_full_source_pixels_outside_old_crop": true,
+    "all_members_fit": true,
+    "members": [
+      {
+        "preset": "Medium_Brown",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Medium_Brown_Base.png",
+        "original_component_bbox": [
+          145,
+          684,
+          284,
+          987
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 0,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "Light_Blonde",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Blonde_Base.png",
+        "original_component_bbox": [
+          139,
+          682,
+          288,
+          987
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 78,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "Light_Red",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Light_Red_Base.png",
+        "original_component_bbox": [
+          139,
+          682,
+          288,
+          991
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 76,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "Dark_Black",
+        "source_path": "assets/trainers/player/female/Diagonal_FemalePlayer_Dark_Black_Base.png",
+        "original_component_bbox": [
+          140,
+          683,
+          287,
+          988
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 69,
+        "foreign_pixels_currently_inside_crop": 0
+      },
+      {
+        "preset": "default_female",
+        "source_path": "assets/trainers/player/data/outfits/Clothing_Default_Female_Diagonal.png",
+        "original_component_bbox": [
+          166,
+          793,
+          261,
+          985
+        ],
+        "all_owned_opaque_pixels_fit_after_translation": true,
+        "pixels_currently_outside_crop": 0,
+        "foreign_pixels_currently_inside_crop": 0
+      }
+    ],
+    "note": "Recovery must copy the full source sprite, including its already-clipped pixels, and keep original alpha/RGB bytes. Translate the associated outfit identically. Keep labels and neighbouring frame fragments separate. No production or corrected assets have been written."
+  }
+]
