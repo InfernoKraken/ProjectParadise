@@ -64,12 +64,18 @@ func source_path(type: String, sprite: String, facing: String) -> String:
 	return _human_path(sprite) if type == "human" else _follow_path(String(species[sprite]), facing)
 
 func texture_for(type: String, sprite: String, facing: String, walk_frame: int = -1) -> Texture2D:
+	# Resolve logical poses before touching source paths or checking imports.
+	# Humans used to bypass this cache and validate their sheet on every tick.
+	var pose_frame := walk_frame if type == "human" else (0 if type == "vehicle" and walk_frame >= 0 else -1)
+	var cache_key := "%s:%s:%s:%d" % [type, sprite, facing, pose_frame]
+	if textures.has(cache_key): return textures[cache_key]
 	var path := source_path(type, sprite, facing)
 	if type == "vehicle" and walk_frame >= 0: path = path.replace("_stopped.png", ".png")
 	if path.is_empty(): return null
-	if type == "human": return library.texture_for(sprite, facing, walk_frame, "" if in_game_project else root)
-	var cache_key := path + ":" + facing if type == "vehicle" else path
-	if textures.has(cache_key): return textures[cache_key]
+	if type == "human":
+		var human: Texture2D = library.texture_for(sprite, facing, walk_frame, "" if in_game_project else root)
+		if human != null: textures[cache_key] = human
+		return human
 	if in_game_project:
 		var imported := load(path) as Texture2D
 		if type == "vehicle": imported = _boat_texture(imported.get_image(), facing, BOAT_SIDE_FACING[sprite])

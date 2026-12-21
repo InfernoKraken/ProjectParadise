@@ -1,0 +1,14 @@
+[
+  {
+    "source": "assets/trainers/player/data/outfits/Clothing_Default_Male.png",
+    "backup": "assets/trainers/player/data/outfits/Clothing_Default_Male.backup_2026-12-20_23fa777b.png",
+    "sha256": "96a3350bba02ee390c66147f3e86b2c3b68a414fd0414c53f727b28d02f8eba5",
+    "current_source": "assets/trainers/player/data/outfits/Clothing_Default_Male.png"
+  },
+  {
+    "source": "assets/trainers/player/data/outfits/Cloathing_Default_Male_Diagonal.png",
+    "backup": "assets/trainers/player/data/outfits/Cloathing_Default_Male_Diagonal.backup_2026-12-20_23fa777b.png",
+    "sha256": "801fb755113dfba94d6fa299ae56fb56b57f22771d435969f6b612384780f2f1",
+    "current_source": "assets/trainers/player/data/outfits/Clothing_Default_Male_Diagonal.png"
+  }
+]

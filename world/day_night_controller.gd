@@ -18,13 +18,13 @@ var world_environment: Environment
 var canvas_modulate: CanvasModulate
 var color_curve := Gradient.new()
 var current_map_type := "Rainforest"
-var registered_light_materials: Array[ShaderMaterial] = []
 var registered_world_sprites: Array[Sprite3D] = []
 var lighting_registered := false
 var canvas_lighting_root: Node
 var canvas_lighting_dirty := true
 var last_lighting_state: Array = []
 var sprite_textures: Dictionary = {}
+var shared_light_values: Dictionary = {}
 
 func _on_lighting_node_added(node: Node) -> void:
 	if node is MeshInstance3D or node is Sprite3D:
@@ -100,8 +100,6 @@ func _apply_visuals() -> void:
 					material.set_shader_parameter("uv_offset", Vector2(original.uv1_offset.x, original.uv1_offset.y))
 					terrain_material_cache[key] = material
 				terrain.material_override = material
-			if terrain is MeshInstance3D and terrain.material_override is ShaderMaterial:
-				if terrain.material_override not in registered_light_materials: registered_light_materials.append(terrain.material_override)
 		for sprite in get_tree().get_nodes_in_group("day_night_world_sprites"):
 			if sprite is Sprite3D:
 				if not sprite.get_meta("overworld_light_material", false):
@@ -114,10 +112,7 @@ func _apply_visuals() -> void:
 				var material: ShaderMaterial = sprite.material_override
 				material.set_shader_parameter("albedo_texture", sprite.texture)
 				registered_world_sprites.append(sprite)
-				if material not in registered_light_materials: registered_light_materials.append(material)
-	for material in registered_light_materials: _update_light_material(material,tint)
-	_update_light_material(canvas_light_material, tint)
-	_update_light_material(emissive_material, tint)
+	_publish_shared_lighting(tint)
 	if world_environment != null:
 		world_environment.ambient_light_color = tint
 		world_environment.background_color = tint * Color("#17321f") if enabled else Color("#17321f")
@@ -156,31 +151,26 @@ func _install_canvas_lighting(node: Node) -> void:
 		if node.get_meta("overworld_light_source", false):
 			node.material = emissive_material
 		elif node.material is ShaderMaterial and node.material.shader.resource_path == "res://world/platform_rail_occlusion.gdshader":
-			if node.material not in registered_light_materials: registered_light_materials.append(node.material)
-			_update_light_material(node.material, canvas_modulate.color)
+			pass # Rail materials consume the same shared light field.
 		elif node.material == null or node.material == emissive_material:
 			node.material = canvas_light_material
 	for child in node.get_children():
 		_install_canvas_lighting(child)
 
-func apply_world_material_lighting(material: ShaderMaterial) -> void:
+func apply_world_material_lighting(_material: ShaderMaterial) -> void:
 	var tint := sampled_color(float(clock.get_day_progress())) if is_day_night_enabled() and clock != null else Color.WHITE
-	_update_light_material(material, tint)
+	_publish_shared_lighting(tint)
 
-func _update_light_material(material: ShaderMaterial, tint: Color) -> void:
-	if int(material.get_meta("light_update_generation", -1)) == material_update_generation:
-		return
-	material.set_meta("light_update_generation", material_update_generation)
-	# Texture contents update in place. Rebind uniforms only when their values
-	# change, rather than submitting thousands of redundant commands per frame.
+func _publish_shared_lighting(tint: Color) -> void:
+	# Daylight and the light field belong to the world, not individual materials.
+	# A color change must not fan out across thousands of material updates.
 	var quantized := Color(snappedf(tint.r, 1.0 / 255.0), snappedf(tint.g, 1.0 / 255.0), snappedf(tint.b, 1.0 / 255.0), tint.a)
-	var values := {"night_tint": quantized, "light_count": light_count}
+	var values := {"overworld_night_tint": quantized, "overworld_light_count": light_count}
 	if light_texture != null:
-		values["light_data"] = light_texture
+		values["overworld_light_data"] = light_texture
 	if is_inside_tree():
-		values["viewport_size"] = get_viewport().get_visible_rect().size
-	var previous: Dictionary = material.get_meta("light_uniform_values", {})
+		values["overworld_viewport_size"] = get_viewport().get_visible_rect().size
 	for key: String in values:
-		if not previous.has(key) or previous[key] != values[key]:
-			material.set_shader_parameter(key, values[key])
-	material.set_meta("light_uniform_values", values)
+		if not shared_light_values.has(key) or shared_light_values[key] != values[key]:
+			RenderingServer.global_shader_parameter_set(key, values[key])
+	shared_light_values = values

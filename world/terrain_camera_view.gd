@@ -4,6 +4,14 @@ extends RefCounted
 # different zoom levels. This only gates visuals, never terrain/collision data.
 const PRELOAD_MARGIN_PIXELS := 128.0
 
+# Water patches occupy unit cells centered on integer coordinates. Inclusive
+# rectangle intersection changes only when a view edge crosses a cell edge.
+static func intersecting_cells(view: Rect2, origin: Vector3) -> Rect2i:
+	var offset := Vector2(origin.x, origin.z)
+	var first := Vector2i(ceili(view.position.x - offset.x - 0.5), ceili(view.position.y - offset.y - 0.5))
+	var last := Vector2i(floori(view.end.x - offset.x + 0.5), floori(view.end.y - offset.y + 0.5))
+	return Rect2i(first, last - first + Vector2i.ONE)
+
 static func signature(camera:Camera3D)->Array:
 	return [camera.get_instance_id(),camera.global_transform,camera.projection,camera.size,camera.fov,camera.keep_aspect,camera.h_offset,camera.v_offset,camera.get_viewport().get_visible_rect().size]
 

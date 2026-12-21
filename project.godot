@@ -19,6 +19,25 @@ config/icon="res://icon.svg"
 
 WorldClock="*res://world/world_clock.gd"
 
+[shader_globals]
+
+overworld_night_tint={
+"type": "color",
+"value": Color(1, 1, 1, 1)
+}
+overworld_light_count={
+"type": "int",
+"value": 0
+}
+overworld_light_data={
+"type": "sampler2D",
+"value": ""
+}
+overworld_viewport_size={
+"type": "vec2",
+"value": Vector2(1, 1)
+}
+
 [debug]
 
 settings/stdout/verbose_stdout=true

@@ -76,6 +76,7 @@ const TerrainTransitionTextureCache := preload("res://world/terrain_transition_t
 const PlayerPalette := preload("res://world/player_palette.gd")
 const OutfitResource := preload("res://world/outfit_data.gd")
 const DEFAULT_FEMALE_OUTFIT := preload("res://data/outfits/default_female.tres")
+const DEFAULT_MALE_OUTFIT := preload("res://data/outfits/default_male.tres")
 const PlayerSpriteFrames := preload("res://world/player_sprite_frames.gd")
 const SwimSpriteFrames := preload("res://world/swim_sprite_frames.gd")
 const NpcMovement := preload("res://world/npc_movement.gd")
@@ -405,7 +406,7 @@ func _start_map_test(filename:String)->void:
 		return
 	if startup_panel!=null:startup_panel.queue_free();startup_panel=null
 	if player_selection_panel != null: player_selection_panel.hide()
-	equipped_outfit = null
+	equipped_outfit = DEFAULT_MALE_OUTFIT
 	player_gender = "Male"
 	player_style = "Medium"
 	player_palette_preset = PlayerPalette.DEFAULT_PRESET
@@ -536,7 +537,7 @@ func _is_bridge_landing(candidate: Vector3) -> bool:
 	if terrain.is_empty() or terrain == "water": return false
 	for surface: Dictionary in traversal_surfaces:
 		if not surface.has("length") or surface.has("recessed_outline"): continue
-		if int(surface.get("visual_layer", _visual_layer_for_position(surface.center))) != _active_visual_layer(): continue
+		if _sort_entry_layer(surface, surface.center) != _active_visual_layer(): continue
 		var coordinate := _surface_coordinates(surface, candidate)
 		var half_length := float(surface.length) * 0.5
 		var half_width := float(surface.width) * 0.5
@@ -1987,7 +1988,7 @@ func _surface_coordinates(surface: Dictionary, world_position: Vector3) -> Vecto
 
 
 func _update_traversal_surface(world_position: Vector3, input_vector: Vector2 = Vector2.ZERO) -> void:
-	if not active_traversal_surface.is_empty() and int(active_traversal_surface.get("visual_layer",_visual_layer_for_position(active_traversal_surface.center))) != _active_visual_layer():
+	if not active_traversal_surface.is_empty() and _sort_entry_layer(active_traversal_surface, active_traversal_surface.center) != _active_visual_layer():
 		active_traversal_layer = 0; active_traversal_surface = {}
 	# Rails contain actors only along the deck. The approach ramps extend past
 	# the wooden art and must allow lateral movement back onto the path.
@@ -2007,7 +2008,7 @@ func _update_traversal_surface(world_position: Vector3, input_vector: Vector2 = 
 	var chosen: Dictionary = {}
 	var chosen_height := 0.0
 	for surface: Dictionary in traversal_surfaces:
-		if int(surface.get("visual_layer",_visual_layer_for_position(surface.center))) != _active_visual_layer(): continue
+		if _sort_entry_layer(surface, surface.center) != _active_visual_layer(): continue
 		if surface.has("recessed_outline"):
 			if not Geometry2D.is_point_in_polygon(Vector2(world_position.x, world_position.z), surface.recessed_outline):
 				continue
@@ -2782,11 +2783,15 @@ func _update_sort_canvas() -> void:
 			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
 			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
 				var placement:Vector3=entry.placement
-				_update_sorted_art(entry.sort_root,Vector3(placement.x,0,placement.z+float(entry.get("sort_offset_y",0))),Vector3(placement.x,float(entry.height)*0.5,placement.z),float(entry.height),pixels_per_world_unit))
+				var effective:=Vector3(placement.x,0,placement.z+float(entry.get("sort_offset_y",0)))
+				_update_sorted_art(entry.sort_root,effective,Vector3(placement.x,float(entry.height)*0.5,placement.z),float(entry.height),pixels_per_world_unit)
+				return effective)
 		for entry:Dictionary in object_sort_entries:
 			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
 			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
-				if entry.has("wall_size"):_update_sorted_wall(entry);return
+				if entry.has("wall_size"):
+					_update_sorted_wall(entry)
+					return entry.placement+Vector3(0,0,entry.wall_size.y*0.5)
 				var placement:Vector3=entry.placement
 				var effective:=Vector3(placement.x,0,placement.z+float(entry.get("sort_offset_y",0)))
 				if bool(entry.get("wall_overlay",false)):
@@ -2795,11 +2800,14 @@ func _update_sort_canvas() -> void:
 						var bounds:=Rect2(Vector2(wall.placement.x,wall.placement.z)-wall.wall_size*0.5,wall.wall_size)
 						if bounds.has_point(Vector2(placement.x,placement.z)):effective.z=maxf(effective.z,wall.placement.z+wall.wall_size.y*0.5+0.001)
 				_update_sorted_art(entry.sort_root,effective,entry.visual_center,float(entry.height),pixels_per_world_unit)
-				if entry.has("wall_scale_x"):(entry.sort_root.get_node("Visual") as Sprite2D).scale.x*=float(entry.wall_scale_x))
+				if entry.has("wall_scale_x"):(entry.sort_root.get_node("Visual") as Sprite2D).scale.x*=float(entry.wall_scale_x)
+				return effective)
 		for entry:Dictionary in overlay_sort_entries:
 			static_cache.update(entry,camera,_sort_entry_layer(entry,entry.placement)==active_visual_layer,projection_signature,projection_origin,pixels_per_world_unit,func():
 				var placement:Vector3=entry.placement
-				_update_sorted_art(entry.sort_root,Vector3(placement.x,0,placement.z),entry.visual_center,float(entry.height),pixels_per_world_unit))
+				var effective:=Vector3(placement.x,0,placement.z)
+				_update_sorted_art(entry.sort_root,effective,entry.visual_center,float(entry.height),pixels_per_world_unit)
+				return effective)
 		for entry:Dictionary in attached_overlay_entries:
 			if not entry.has("pivot"):continue
 			var host:Dictionary=entry.host_entry;var host_root:=host.get("sort_root") as Node2D;var pivot:=entry.pivot as Node2D;var visual:=entry.visual as Sprite2D
@@ -2819,7 +2827,9 @@ func _update_sort_canvas() -> void:
 			visual.scale=Vector2.ONE*(float(entry.height)*pixels_per_world_unit/maxf(float(visual.texture.get_height()),1.0))
 		for entry:Dictionary in background_object_sort_entries:
 			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
-			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():_update_sorted_art(entry.sort_root,entry.placement,entry.visual_center,float(entry.height),pixels_per_world_unit))
+			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
+				_update_sorted_art(entry.sort_root,entry.placement,entry.visual_center,float(entry.height),pixels_per_world_unit)
+				return entry.placement)
 		for entry:Dictionary in bridge_sort_entries:
 			static_cache.update(entry,camera,_sort_entry_layer(entry,entry.position)==active_visual_layer,projection_signature,projection_origin,pixels_per_world_unit,func():
 				var visual:Sprite2D=entry.sort_root.get_node("Visual")
@@ -2828,7 +2838,8 @@ func _update_sort_canvas() -> void:
 				var front_edge := Vector3(tile_center.x, 0.0, tile_center.z + size.y * 0.5)
 				entry.sort_root.position = camera.unproject_position(front_edge)
 				visual.position = camera.unproject_position(tile_center) - entry.sort_root.position
-				visual.scale=Vector2(entry.size.x,entry.size.y*BridgeVisualLayout.DEPTH_PROJECTION)*pixels_per_world_unit/Vector2(visual.texture.get_size()))
+				visual.scale=Vector2(entry.size.x,entry.size.y*BridgeVisualLayout.DEPTH_PROJECTION)*pixels_per_world_unit/Vector2(visual.texture.get_size())
+				return front_edge)
 	_update_platform_art_layers()
 
 
@@ -2888,10 +2899,10 @@ func _platform_at_position(position:Vector3, actor:Node3D = null, margin:float =
 	if actor == null or actor == player:
 		if swimming or active_traversal_layer > 0:return {}
 	elif actor.get_meta("movement_mode","ground") != "ground":return {}
-	var layer := _active_visual_layer() if actor == null or actor == player else int(actor.get_meta("visual_layer",_visual_layer_for_position(position)))
+	var layer := _active_visual_layer() if actor == null or actor == player else (int(actor.get_meta("visual_layer")) if actor.has_meta("visual_layer") else _visual_layer_for_position(position))
 	for entry:Dictionary in object_sort_entries:
 		if not entry.has("navigation_polygon") or not entry.has("foreground_masks"):continue
-		if int(entry.get("visual_layer",_visual_layer_for_position(entry.placement))) != layer:continue
+		if _sort_entry_layer(entry, entry.placement) != layer:continue
 		var point := Vector2(position.x,position.z)
 		var polygon:PackedVector2Array = entry.navigation_polygon
 		if Geometry2D.is_point_in_polygon(point,polygon):return entry
@@ -4244,10 +4255,11 @@ func _build_player_selection() -> void:
 		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(preview)
-		if String(choice["gender"]) == "Female":
+		var default_outfit := _default_outfit_for_body_type(String(choice["gender"]))
+		if default_outfit != null:
 			var outfit_preview := TextureRect.new()
 			outfit_preview.name = "OutfitPreview"
-			outfit_preview.texture = DEFAULT_FEMALE_OUTFIT.frame("idle_down", 0)
+			outfit_preview.texture = default_outfit.frame("idle_down", 0)
 			outfit_preview.expand_mode = TextureRect.EXPAND_KEEP_SIZE
 			outfit_preview.stretch_mode = TextureRect.STRETCH_KEEP
 			outfit_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4263,7 +4275,7 @@ func _on_player_choice_selected(index: int) -> void:
 	player_style = String(choice["style"])
 	player_palette_preset = String(choice["preset"])
 	player_color_name = player_style
-	equipped_outfit = DEFAULT_FEMALE_OUTFIT if player_gender == "Female" else null
+	equipped_outfit = _default_outfit_for_body_type(player_gender)
 	_apply_player_appearance()
 	player_selection_panel.hide()
 	_begin_unpartnered_adventure()
@@ -4322,9 +4334,13 @@ func _update_player_animation(input_vector: Vector2, delta: float) -> void:
 	if player_animation.begins_with("walk_"):
 		while player_animation_time >= PlayerSpriteFrames.WALK_FRAME_DURATIONS[player_frame_index]:
 			player_animation_time -= PlayerSpriteFrames.WALK_FRAME_DURATIONS[player_frame_index]
-			player_frame_index = (player_frame_index + 1) % animation_frames.size()
+			# Frame 1 is the standing/start pose; continuous strides loop 2-5.
+			player_frame_index += 1
+			if player_frame_index >= animation_frames.size():
+				player_frame_index = 1
 	var frame: Texture2D = animation_frames[player_frame_index]
-	if player_sprite.texture != frame:
+	var frame_changed := player_sprite.texture != frame
+	if frame_changed:
 		player_sprite.texture = frame
 	if player_sort_root != null:
 		var visual := player_sort_root.get_node("Visual") as Sprite2D
@@ -4332,7 +4348,10 @@ func _update_player_animation(input_vector: Vector2, delta: float) -> void:
 			visual.texture = frame
 		visual.flip_h = false
 
-	_sync_player_outfit()
+	# Equipment/appearance changes synchronize explicitly. Movement only needs
+	# to update attachments when the canonical pose actually changes.
+	if frame_changed:
+		_sync_player_outfit()
 
 
 func equip_player_outfit(outfit: OutfitResource) -> bool:
@@ -4346,17 +4365,31 @@ func equip_player_outfit(outfit: OutfitResource) -> bool:
 	return true
 
 
+func _default_outfit_for_body_type(body_type: String) -> OutfitResource:
+	match body_type:
+		"Male":
+			return DEFAULT_MALE_OUTFIT
+		"Female":
+			return DEFAULT_FEMALE_OUTFIT
+	return null
+
+
 func _toggle_default_outfit() -> void:
-	if player_gender != "Female":
+	var default_outfit := _default_outfit_for_body_type(player_gender)
+	if default_outfit == null:
 		return
-	equip_player_outfit(null if equipped_outfit == DEFAULT_FEMALE_OUTFIT else DEFAULT_FEMALE_OUTFIT)
+	equip_player_outfit(null if equipped_outfit == default_outfit else default_outfit)
 
 
 func _refresh_outfit_button() -> void:
 	if outfit_button == null:
 		return
-	outfit_button.disabled = player_gender != "Female"
-	outfit_button.text = "No outfits available" if outfit_button.disabled else ("Remove Explorer Outfit" if equipped_outfit == DEFAULT_FEMALE_OUTFIT else "Wear Explorer Outfit")
+	var default_outfit := _default_outfit_for_body_type(player_gender)
+	outfit_button.disabled = default_outfit == null
+	if default_outfit == null:
+		outfit_button.text = "No outfits available"
+	else:
+		outfit_button.text = ("Remove " if equipped_outfit == default_outfit else "Wear ") + default_outfit.display_name
 
 
 func _sync_player_outfit() -> void:
@@ -4378,7 +4411,8 @@ func _sync_player_outfit() -> void:
 			player_occlusion_material.shader = preload("res://world/outfit_occlusion.gdshader")
 		if player_occlusion_material.get_shader_parameter("occlusion_mask") != mask:
 			player_occlusion_material.set_shader_parameter("occlusion_mask", mask)
-		player_occlusion_material.set_shader_parameter("canvas_size", player_sprite.texture.get_size())
+		if player_occlusion_material.get_shader_parameter("canvas_size") != player_sprite.texture.get_size():
+			player_occlusion_material.set_shader_parameter("canvas_size", player_sprite.texture.get_size())
 		base_visual.material = player_occlusion_material
 	if texture != null:
 		player_outfit_visual.scale = player_sprite.texture.get_size() / texture.get_size()
@@ -4993,7 +5027,8 @@ func _update_placed_npcs(delta: float) -> void:
 		for npc: Area3D in instances.values():
 			if script_input_locked and not npc_script_movement.waiters.has(npc.get_instance_id()): continue
 			if script_host.sprite_hidden(npc) or npc.get_meta("script_movement_owned", false) or npc_script_movement.controls(npc): continue
-			if int(npc.get_meta("visual_layer", _visual_layer_for_position(npc.global_position))) != active_layer: continue
+			var npc_layer := int(npc.get_meta("visual_layer")) if npc.has_meta("visual_layer") else _visual_layer_for_position(npc.global_position)
+			if npc_layer != active_layer: continue
 			var state: RefCounted = npc_movement_states.get(npc.get_instance_id())
 			if state == null: continue
 			var planned: Dictionary = state.step(npc.position, String(npc.get_meta("facing","down")), delta)
@@ -5017,7 +5052,7 @@ func _update_placed_npcs(delta: float) -> void:
 
 func _npc_bed_sort_position(npc: Area3D, feet: Vector3) -> Vector3:
 	if npc.get_meta("npc_definition", {}).get("type", "") != "fakemon" or npc.get_meta("movement_mode", "ground") == "swimming": return feet
-	var layer := int(npc.get_meta("visual_layer", _visual_layer_for_position(npc.global_position)))
+	var layer := int(npc.get_meta("visual_layer")) if npc.has_meta("visual_layer") else _visual_layer_for_position(npc.global_position)
 	for entry: Dictionary in object_sort_entries:
 		if entry.get("furnishing_type", "") != "bed" or _sort_entry_layer(entry, entry.placement) != layer or script_host.object_hidden(entry): continue
 		var placement: Vector3 = entry.placement
@@ -5197,7 +5232,8 @@ func _update_npc_water_surfaces(active_layer: int) -> void:
 		# the game's normal camera and uses the cheaper translation-only path.
 		var geometry_key:Array=geometry_signature if camera.projection==Camera3D.PROJECTION_ORTHOGONAL else signature
 		var rebuild:bool=surface.get("geometry_signature",[])!=geometry_key
-		var recull:bool=rebuild or surface.get("view_signature",[])!=signature
+		var cull_bounds:Rect2i=view_cache.intersecting_cells(view,surface.origin)
+		var recull:bool=rebuild or surface.get("cull_bounds",Rect2i())!=cull_bounds
 		if not recull:continue
 		for patch: Polygon2D in container.get_children():
 			var cell: Vector2i = patch.get_meta("cell")
@@ -5206,10 +5242,10 @@ func _update_npc_water_surfaces(active_layer: int) -> void:
 				for corner:Vector2 in patch.get_meta("region_polygon"):
 					corners.append(camera.unproject_position(anchor+Vector3(corner.x,0,corner.y))-projected_origin)
 				patch.polygon=corners
-			var cell_rect:=Rect2(Vector2(surface.origin.x+cell.x-0.5,surface.origin.z+cell.y-0.5),Vector2.ONE)
-			patch.visible=view.intersects(cell_rect,true)
+			var visible_patch:=cull_bounds.has_point(cell)
+			if patch.visible!=visible_patch:patch.visible=visible_patch
 		surface.geometry_signature=geometry_key
-		surface.view_signature=signature
+		surface.cull_bounds=cull_bounds
 
 func _overworld_light_species(species_name: String) -> Dictionary:
 	for species: Dictionary in battle.battle_data.get("fakemon", []):

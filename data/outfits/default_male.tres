@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="OutfitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/outfit_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/trainers/player/data/outfits/Clothing_Default_Male.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/trainers/player/data/outfits/Clothing_Default_Male_Diagonal.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+outfit_id = "default_male"
+display_name = "Explorer Outfit"
+description = "A hiking outfit with a patterned shirt, shorts, sandals and a backpack."
+body_type = "Male"
+atlas = ExtResource("2")
+diagonal_atlas = ExtResource("3")
+category = "explorer"
+frame_regions = {
+"idle_down": [Rect2(144, 48, 176, 314)],
+"walk_down": [Rect2(144, 48, 176, 314), Rect2(320, 48, 198, 314), Rect2(518, 48, 198, 314), Rect2(716, 48, 202, 314), Rect2(918, 48, 188, 314)],
+"idle_up": [Rect2(144, 362, 176, 316)],
+"walk_up": [Rect2(144, 362, 176, 316), Rect2(320, 362, 198, 316), Rect2(518, 362, 198, 316), Rect2(716, 362, 202, 316), Rect2(918, 362, 188, 316)],
+"idle_left": [Rect2(144, 678, 176, 330)],
+"walk_left": [Rect2(144, 678, 176, 330), Rect2(320, 678, 198, 330), Rect2(518, 678, 198, 330), Rect2(716, 678, 202, 330), Rect2(918, 678, 188, 330)],
+"idle_right": [Rect2(144, 1008, 176, 328)],
+"walk_right": [Rect2(144, 1008, 176, 328), Rect2(320, 1008, 198, 328), Rect2(518, 1008, 198, 328), Rect2(716, 1008, 202, 328), Rect2(918, 1008, 188, 328)],
+"idle_down_right": [Rect2(144, 48, 176, 314)],
+"walk_down_right": [Rect2(144, 48, 176, 314), Rect2(320, 48, 198, 314), Rect2(518, 48, 198, 314), Rect2(716, 48, 202, 314), Rect2(918, 48, 188, 314)],
+"idle_down_left": [Rect2(144, 362, 176, 316)],
+"walk_down_left": [Rect2(144, 362, 176, 316), Rect2(320, 362, 198, 316), Rect2(518, 362, 198, 316), Rect2(716, 362, 202, 316), Rect2(918, 362, 188, 316)],
+"idle_up_right": [Rect2(144, 678, 176, 330)],
+"walk_up_right": [Rect2(144, 678, 176, 330), Rect2(320, 678, 198, 330), Rect2(518, 678, 198, 330), Rect2(716, 678, 202, 330), Rect2(918, 678, 188, 330)],
+"idle_up_left": [Rect2(144, 1008, 176, 328)],
+"walk_up_left": [Rect2(144, 1008, 176, 328), Rect2(320, 1008, 198, 328), Rect2(518, 1008, 198, 328), Rect2(716, 1008, 202, 328), Rect2(918, 1008, 188, 328)]
+}

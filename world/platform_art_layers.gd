@@ -1,5 +1,7 @@
 extends RefCounted
 
+const ActorVisualProxy := preload("res://world/actor_visual_proxy.gd")
+
 # Reuse the original texels as foreground cutouts. No resampling or replacement
 # asset is needed, and the platform remains one stable participant in world sort.
 static func build(sort_point:Node2D, texture:Texture2D, masks:Array, depth_lines:Array=[])->Dictionary:
@@ -45,12 +47,7 @@ static func update(entry:Dictionary, actor_visual:Sprite2D, occupied:bool)->void
 			cutout.material.set_shader_parameter("actor_present",occupied)
 			cutout.material.set_shader_parameter("actor_depth",actor_feet.y)
 	if occupied:
-		proxy.texture = actor_visual.texture
-		proxy.flip_h = actor_visual.flip_h
-		proxy.flip_v = actor_visual.flip_v
-		proxy.modulate = actor_visual.modulate
-		proxy.material = actor_visual.material
-		proxy.global_transform = actor_visual.global_transform
+		ActorVisualProxy.sync(proxy, actor_visual)
 
 # Each occupant gets its own rail pass so front/back depth remains correct even
 # when a player and several NPCs share the stairs.

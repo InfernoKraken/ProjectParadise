@@ -1,5 +1,68 @@
 # Jalovea City performance investigation — 2026-10-31
 
+## Current checkpoint: composite actors and movement stalls
+
+Platform passes now mirror an actor's complete visual subtree through
+`world/actor_visual_proxy.gd`, preserving outfit/accessory sprites, local
+transforms, materials, masks, visibility and drawing order. Replicas share art
+resources and reuse nodes until attachment topology changes. The original
+visual is hidden only while the platform pass renders its complete replacement.
+This fixes the research-lab podium and challenger-center stairs through the
+shared renderer, rather than per-map exceptions.
+
+The movement investigation found stable player/outfit frame caches. Redundant
+work remained around those caches: human NPC poses validated source paths on
+every tick; player outfits synchronized even when the displayed pose did not
+change; metadata defaults eagerly recalculated known map layers. These paths
+now reuse the existing values. Water-overlay visibility uses the exact integer
+range of intersecting cells, so sub-cell pans translate the common parent
+without rescanning every water patch. Projection changes still rebuild geometry.
+
+The largest sampled CPU spikes occurred in lighting. The common tint, light
+count, light-data texture and viewport size now use Godot global shader
+parameters, declared in `project.godot`. Terrain, canvas and platform-rail shaders
+consume the same shared field. Updating daylight no longer loops through every
+material to bind identical values. Per-material textures, rail-depth uniforms,
+body occlusion masks and emissive flags retain their existing ownership.
+
+A rendered OpenGL probe panned the actual `jalovea_city.json` map back and forth,
+with 120 warm-up frames and 120 measured frames. Before/after samples in ms:
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Player animation median | 0.124 | 0.059 |
+| NPC update median | 0.978 | 0.489 |
+| Water-overlay update median | 1.606 | 0.055 |
+| Sorted-art update median | 16.257 | 12.553 |
+| Largest lighting update | 77.552 | 7.264 |
+| Rendered frame median | 54.566 | 48.873 |
+| Rendered frame p95 | 72.013 | 57.364 |
+| Largest rendered frame | 126.031 | 65.875 |
+
+These short samples include host scheduling/rendering costs and do not establish
+stall-free gameplay or a hardware-independent FPS guarantee. Remaining rendering
+cost is substantial. Player and equipped-outfit caches stayed at 32 and 48
+animation entries throughout the sampled pans.
+
+Current regression checks (use `godot --rendering-driver opengl3 --path . --script
+<path>`; shared-lighting and pixel-comparison checks require a rendered run):
+
+- `tests/platform_actor_layers_test.gd`: 80 gender/direction/pose combinations,
+  exact rendered pixel equivalence across platform handoff, nested attachments,
+  equipment visibility, replica reuse, actor replacement and exit.
+- `tests/outfit_scene_integration_test.gd`: both body types on every discovered
+  platform pass, including the research-lab podium and challenger-center stairs;
+  rendered captures are under `artifacts/outfit_wiring/platform_*.png`.
+- `tests/npc_pose_cache_test.gd`: repeated human, vehicle and Fakemon poses do
+  not revisit source validation.
+- `tests/water_surface_pan_cache_test.gd`: exact inclusive cell bounds,
+  fractional origins, camera panning/zoom and layer reentry.
+- `tests/shared_overworld_lighting_test.gd`: rendered night tint, local lights,
+  late-created materials and indoor reset.
+- `tests/outfit_plumbing_test.gd`: outfit frames, masks, body types and equipment.
+
+The historical sections below describe earlier checkpoints and removed tests.
+
 > Historical validation: the legacy test suites and fixtures have been removed. Test paths, commands, and results below are retained as checkpoint history and are no longer current validation instructions.
 
 ## Conclusion
@@ -162,8 +225,11 @@ transition texture-format errors remain outside this checkpoint.
 ## Implemented checkpoint: static artwork projection cache
 
 Static trees, props, walls, backgrounds, bridges and overlays now cache their
-projected shapes. Orthographic camera pans translate cached Y-sort positions;
-stationary camera/map/visibility frames skip the whole static projection pass.
+projected shapes. Orthographic camera pans translate cached artwork bounds and
+reproject visible world-space sort anchors with the same calculation as actors.
+This preserves exact depth ties between furniture and NPCs instead of letting
+cached screen-coordinate rounding flip their order. Stationary camera/map/
+visibility frames skip the whole static projection pass.
 The existing 128-pixel warm margin applies to full screen-space artwork bounds,
 including cropped/rotated sprites. Attached artwork extends its host's culling
 bounds, and attachment-local transforms are cached. Light-source reach extends
