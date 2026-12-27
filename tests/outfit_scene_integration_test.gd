@@ -35,7 +35,11 @@ func _run() -> void:
 		root.get_texture().get_image().save_png("res://artifacts/outfit_wiring/selection.png")
 	await _check_body(game, 0, "Male")
 	await _check_platforms(game, "Male")
+	await _check_traditional(game, "Male")
+	await _check_platforms(game, "Male")
 	await _check_body(game, 4, "Female")
+	await _check_platforms(game, "Female")
+	await _check_traditional(game, "Female")
 	await _check_platforms(game, "Female")
 	game.queue_free()
 	await process_frame
@@ -87,15 +91,7 @@ func _check_body(game, choice: int, body_type: String) -> void:
 	assert(game.player_outfit_visual.visible and not game.outfit_button.disabled)
 	assert(not game.equip_player_outfit(game._default_outfit_for_body_type(other_type)))
 	assert(game.equipped_outfit == expected)
-	# Drive the controller's timer through every walking pose in all 8 directions.
-	for direction in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.ONE, Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		for index in 5:
-			var delta: float = 0.0 if index == 0 else PlayerSpriteFrames.WALK_FRAME_DURATIONS[index - 1] + 0.00001
-			game._update_player_animation(direction, delta)
-			assert(game.player_frame_index == index)
-			assert(game.player_outfit_visual.texture == expected.frame(game.player_animation, index))
-			var frame := game.player_outfit_visual.texture as AtlasTexture
-			assert(frame.atlas == (expected.diagonal_atlas if PlayerSpriteFrames.is_diagonal(game.player_animation) else expected.atlas))
+	_check_walk_frames(game, expected)
 	var save_path := "res://artifacts/outfit_wiring/test_save_%s.json" % body_type
 	assert(game._write_save(save_path, false, ""))
 	# Restore across a body-template change, including the catalog's equipped ID.
@@ -120,4 +116,62 @@ func _check_body(game, choice: int, body_type: String) -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/outfit_wiring/bag_%s.png" % body_type.to_lower())
+		game._toggle_bag_menu()
+
+func _check_walk_frames(game, expected: OutfitData) -> void:
+	game._face_script_player("down")
+	# Drive the controller's timer through every walking pose in all 8 directions.
+	for direction in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.ONE, Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		for index in 5:
+			var delta: float = 0.0 if index == 0 else PlayerSpriteFrames.WALK_FRAME_DURATIONS[index - 1] + 0.00001
+			game._update_player_animation(direction, delta)
+			assert(game.player_frame_index == index)
+			assert(game.player_outfit_visual.texture == expected.frame(game.player_animation, index))
+			var frame := game.player_outfit_visual.texture as AtlasTexture
+			assert(frame.atlas == (expected.diagonal_atlas if PlayerSpriteFrames.is_diagonal(game.player_animation) else expected.atlas))
+
+func _check_traditional(game, body_type: String) -> void:
+	var catalog = preload("res://world/outfit_catalog.gd")
+	var traditional := catalog.find("traditional_" + body_type.to_lower()) as OutfitData
+	assert(traditional != null and traditional.display_name == "Traditional Clothing")
+	assert(traditional.body_type == body_type and traditional.category == "traditional")
+	var available = catalog.available_for_body_type(body_type)
+	assert(traditional in available)
+	assert(game._default_outfit_for_body_type(body_type) in available)
+	assert(game.outfit_buttons.size() == available.size())
+	for outfit in available:
+		assert(outfit.body_type == body_type)
+	var index: int = game.player_frame_index
+	var timer: float = game.player_animation_time
+	game.outfit_buttons[traditional.outfit_id].pressed.emit()
+	assert(game.equipped_outfit == traditional)
+	assert(game.player_frame_index == index and game.player_animation_time == timer)
+	assert(game.player_outfit_visual.texture == traditional.frame(game.player_animation, index))
+	_check_walk_frames(game, traditional)
+	game.swimming = true
+	game._sync_player_outfit()
+	assert(not game.player_outfit_visual.visible)
+	game.swimming = false
+	game._sync_player_outfit()
+	assert(game.player_outfit_visual.visible)
+	var path := "res://artifacts/outfit_wiring/test_traditional_%s.json" % body_type
+	assert(game._write_save(path, false, ""))
+	game._on_player_choice_selected(4 if body_type == "Male" else 0)
+	assert(game._restore_save(path))
+	assert(game.player_gender == body_type and game.equipped_outfit == traditional)
+	DirAccess.remove_absolute(path)
+	game.outfit_buttons[traditional.outfit_id].pressed.emit()
+	assert(game.equipped_outfit == null and not game.player_outfit_visual.visible)
+	game.outfit_button.pressed.emit()
+	assert(game.equipped_outfit == game._default_outfit_for_body_type(body_type))
+	game.outfit_buttons[traditional.outfit_id].pressed.emit()
+	assert(game.equipped_outfit == traditional)
+	assert(game.outfit_button.text == "Wear Explorer Outfit")
+	assert(game.outfit_buttons[traditional.outfit_id].text == "Remove Traditional Clothing")
+	if DisplayServer.get_name() != "headless":
+		game._update_player_animation(Vector2.UP, 0.0)
+		game._toggle_bag_menu()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://artifacts/outfit_wiring/traditional_%s.png" % body_type.to_lower())
 		game._toggle_bag_menu()

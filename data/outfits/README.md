@@ -33,7 +33,7 @@ never substitute another pose. Swim/dive clothing is deferred.
 
 Call `equip_player_outfit(resource)` or `equip_player_outfit(null)` to equip or
 clear an outfit. Incompatible body templates are rejected. Equipped IDs persist
-in saves. The Bag currently offers the supplied default for each body template; purchasing
+in saves. The Bag lists all catalog resources matching the current body template; purchasing
 and ownership systems remain deferred.
 Icon is optional, category and price are metadata, and visibility_masks optionally maps animation names to arrays of full-canvas
 Texture2D masks, indexed by the same pose index. Mask alpha removes base pixels
@@ -43,3 +43,11 @@ until matching outfit art can be tested against the female long-hair presets. Re
 play; call clear_frame_cache() after editing atlas regions or replacing either atlas at
 runtime. prepare_frames() warms the frame cache on equip, so walking and changing
 direction reuse the same AtlasTexture resources.
+
+Traditional Clothing is registered as `traditional_male` and `traditional_female`.
+Each uses its supplied `Clothing_Traditional_*` cardinal and diagonal sheets,
+with `category = "traditional"` and the same canonical frame layout. Choose
+Bag > Outfits > Wear Traditional Clothing to equip it; the same choice removes
+it, and Explorer remains available alongside it. New games keep the Explorer
+default and existing saves retain their equipped ID. Traditional selection is
+saved and restored exactly like Explorer. No separate animation clock is used.

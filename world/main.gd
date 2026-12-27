@@ -103,6 +103,8 @@ const SAVE_SLOT_COUNT := 5
 const SAVE_VERSION := 3
 const MOVE_SPEED := 5.0
 const PLAYER_VISUAL_HEIGHT := 1.6
+# Match the visible silhouettes while keeping one uniform scale across land poses.
+const FEMALE_LAND_SPRITE_SCALE := 0.98
 const PLAYER_GROUND_HEIGHT := 0.65
 const NPC_ADULT_VISUAL_HEIGHT := 1.65
 const NPC_CHILD_VISUAL_HEIGHT := 1.4
@@ -272,6 +274,9 @@ var party_panel: PanelContainer
 var party_list: VBoxContainer
 var settings_panel: PanelContainer
 var outfit_button: Button
+var outfit_list: VBoxContainer
+var outfit_buttons: Dictionary = {}
+var outfit_buttons_body_type := ""
 var bag_panel: PanelContainer
 var dex_panel: Control
 var door_warp_ready := true
@@ -649,7 +654,7 @@ func build_rainforest() -> void:
 	player.position = spawn_position
 	player_atlas = PlayerSpriteFrames.create_texture(player_gender, player_palette_preset)
 	_prepare_player_animation_frames()
-	player_sprite = _billboard_sprite(_player_animation_frames("idle_down")[0], PLAYER_VISUAL_HEIGHT, "PlayerSprite")
+	player_sprite = _billboard_sprite(_player_animation_frames("idle_down")[0], _player_land_visual_height(player_gender), "PlayerSprite")
 	player_sprite.offset = Vector2(0.0, float(player_sprite.texture.get_height()) * 0.5)
 	player.add_child(player_sprite)
 	player.add_child(_box_shape(Vector3(0.8, 1.2, 0.8)))
@@ -2747,7 +2752,10 @@ func _update_sort_canvas() -> void:
 	# Walking sprites make contact with the traversal surface, including ramps
 	# and recessed paths. A bridge dive interpolates from the same contact height.
 	var contact_elevation := player.global_position.y - PLAYER_GROUND_HEIGHT if not swimming else 0.0
-	_update_sorted_art(player_sort_root, player_feet, player.global_position, SWIM_VISUAL_HEIGHT if swimming else PLAYER_VISUAL_HEIGHT, pixels_per_world_unit, contact_elevation)
+	var player_visual_height := SWIM_VISUAL_HEIGHT if swimming else _player_land_visual_height(player_gender)
+	if not swimming and swim_transitioning:
+		player_visual_height = DIVE_ACTOR_VISUAL_HEIGHT
+	_update_sorted_art(player_sort_root, player_feet, player.global_position, player_visual_height, pixels_per_world_unit, contact_elevation)
 	if swim_transitioning:
 		(player_sort_root.get_node("Visual") as Sprite2D).position.y -= swim_jump_height * pixels_per_world_unit
 	if swim_transition_effect_root != null and swim_transition_effect_root.visible:
@@ -3538,14 +3546,13 @@ func _build_party_menu() -> void:
 	outfits_label.name = "OutfitsCategory"
 	outfits_label.text = "Outfits"
 	bag_list.add_child(outfits_label)
-	outfit_button = Button.new()
-	outfit_button.name = "DefaultOutfitButton"
-	outfit_button.pressed.connect(_toggle_default_outfit)
-	bag_list.add_child(outfit_button)
+	outfit_list = VBoxContainer.new()
+	outfit_list.name = "OutfitList"
+	bag_list.add_child(outfit_list)
 	_refresh_outfit_button()
 	bag_panel.hide()
 	map_ui.add_child(bag_panel)
-	_set_bottom_right_rect(bag_panel, Vector2(-326, -392), Vector2(302, 320))
+	_set_bottom_right_rect(bag_panel, Vector2(-326, -440), Vector2(302, 368))
 	party_panel = PanelContainer.new()
 	var party_margin := MarginContainer.new()
 	party_margin.add_theme_constant_override("margin_left", 12)
@@ -4247,9 +4254,11 @@ func _build_player_selection() -> void:
 		# uniformly into a shared box instead of distorting or overflowing it.
 		var preview_bounds := Vector2(88, 132)
 		var native_size := Vector2(preview.texture.get_size())
-		var preview_scale := minf(preview_bounds.x / native_size.x, preview_bounds.y / native_size.y)
+		var fit_scale := minf(preview_bounds.x / native_size.x, preview_bounds.y / native_size.y)
+		var preview_scale := fit_scale * _player_land_visual_height(String(choice["gender"])) / PLAYER_VISUAL_HEIGHT
 		preview.scale = Vector2.ONE * preview_scale
-		preview.position = Vector2((195.0 - native_size.x * preview_scale) * 0.5, (145.0 - native_size.y * preview_scale) * 0.5)
+		var preview_baseline := (145.0 + native_size.y * fit_scale) * 0.5
+		preview.position = Vector2((195.0 - native_size.x * preview_scale) * 0.5, preview_baseline - native_size.y * preview_scale)
 		preview.expand_mode = TextureRect.EXPAND_KEEP_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP
 		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -4281,6 +4290,10 @@ func _on_player_choice_selected(index: int) -> void:
 	_begin_unpartnered_adventure()
 
 
+func _player_land_visual_height(body_type: String) -> float:
+	return PLAYER_VISUAL_HEIGHT * FEMALE_LAND_SPRITE_SCALE if body_type == "Female" else PLAYER_VISUAL_HEIGHT
+
+
 func _apply_player_appearance() -> void:
 	if player_sprite == null:
 		return
@@ -4290,7 +4303,7 @@ func _apply_player_appearance() -> void:
 	player_frame_index = 0
 	player_animation_time = 0.0
 	player_sprite.texture = _player_animation_frames(player_animation)[0]
-	player_sprite.pixel_size = PLAYER_VISUAL_HEIGHT / float(player_sprite.texture.get_height())
+	player_sprite.pixel_size = _player_land_visual_height(player_gender) / float(player_sprite.texture.get_height())
 	player_sprite.offset = Vector2(0.0, float(player_sprite.texture.get_height()) * 0.5)
 	if player_sort_root != null:
 		var visual := player_sort_root.get_node("Visual") as Sprite2D
@@ -4378,18 +4391,40 @@ func _toggle_default_outfit() -> void:
 	var default_outfit := _default_outfit_for_body_type(player_gender)
 	if default_outfit == null:
 		return
-	equip_player_outfit(null if equipped_outfit == default_outfit else default_outfit)
+	_toggle_player_outfit(default_outfit)
+
+
+func _toggle_player_outfit(outfit: OutfitResource) -> void:
+	equip_player_outfit(null if equipped_outfit == outfit else outfit)
 
 
 func _refresh_outfit_button() -> void:
-	if outfit_button == null:
+	if outfit_list == null:
 		return
 	var default_outfit := _default_outfit_for_body_type(player_gender)
-	outfit_button.disabled = default_outfit == null
-	if default_outfit == null:
-		outfit_button.text = "No outfits available"
-	else:
-		outfit_button.text = ("Remove " if equipped_outfit == default_outfit else "Wear ") + default_outfit.display_name
+	var available := preload("res://world/outfit_catalog.gd").available_for_body_type(player_gender)
+	if outfit_buttons_body_type != player_gender:
+		for child in outfit_list.get_children():
+			outfit_list.remove_child(child)
+			child.queue_free()
+		outfit_buttons.clear()
+		outfit_button = null
+		for outfit in available:
+			var button := Button.new()
+			button.name = "DefaultOutfitButton" if outfit == default_outfit else "Outfit_" + outfit.outfit_id
+			button.pressed.connect(_toggle_player_outfit.bind(outfit))
+			outfit_list.add_child(button)
+			outfit_buttons[outfit.outfit_id] = button
+			if outfit == default_outfit:
+				outfit_button = button
+		if available.is_empty():
+			var empty_label := Label.new()
+			empty_label.text = "No outfits available"
+			outfit_list.add_child(empty_label)
+		outfit_buttons_body_type = player_gender
+	for outfit in available:
+		var button := outfit_buttons[outfit.outfit_id] as Button
+		button.text = ("Remove " if equipped_outfit == outfit else "Wear ") + outfit.display_name
 
 
 func _sync_player_outfit() -> void:

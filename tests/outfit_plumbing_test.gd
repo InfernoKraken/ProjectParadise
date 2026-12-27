@@ -36,7 +36,7 @@ func _initialize() -> void:
 	assert(not game.equip_player_outfit(outfit))
 	assert(game.equip_player_outfit(null))
 	# The supplied sheets must share the base's exact crop, padding and pose index.
-	for supplied in [preload("res://data/outfits/default_female.tres"), preload("res://data/outfits/default_male.tres")]:
+	for supplied in [preload("res://data/outfits/default_female.tres"), preload("res://data/outfits/default_male.tres"), preload("res://data/outfits/traditional_female.tres"), preload("res://data/outfits/traditional_male.tres")]:
 		assert(preload("res://world/outfit_catalog.gd").find(supplied.outfit_id) == supplied)
 		supplied.prepare_frames()
 		for rows in [PlayerSpriteFrames.CARDINAL_ROWS, PlayerSpriteFrames.DIAGONAL_ROWS]:
@@ -71,9 +71,9 @@ func _initialize() -> void:
 		game.swimming = false
 		game._sync_player_outfit()
 		assert(game.player_outfit_visual.visible)
-		game._toggle_default_outfit()
+		game._toggle_player_outfit(supplied)
 		assert(game.equipped_outfit == null)
-		game._toggle_default_outfit()
+		game._toggle_player_outfit(supplied)
 		assert(game.equipped_outfit == supplied)
 	game.player_sprite.free()
 	game.player_sort_root.free()

@@ -1,0 +1,5 @@
+Traditional Clothing is available for Male and Female through Bag > Outfits > Wear Traditional Clothing. Both cardinal and diagonal sheets use the shared player animation state and frame cache. Selection persists through saves. Explorer remains the starting default.
+
+Fresh import verified: all 16 player base textures and all 4 Traditional Clothing textures match the current source MD5. All 26 source PNGs, including the clothing backups, remain byte-identical.
+
+Godot frame/cache tests: passed for all four outfits. Scene, equip/remove, cross-body save/load and platform-proxy tests: passed for Explorer and Traditional, both genders. Rendered controls inspected. The renderer emitted two shader disk-cache write warnings under the sandbox, and editor import emitted the existing editor-settings-save permission warning; the functional checks completed successfully.
