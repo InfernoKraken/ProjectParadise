@@ -3495,6 +3495,7 @@
 		-10.0,
 		7.0
 	],
+	"coastline_cages": [],
 	"entry": [
 		-28.5,
 		0.64999997615814,
@@ -3543,6 +3544,15 @@
 				-48.0,
 				0.0,
 				2.0
+			]
+		},
+		{
+			"facing": "down",
+			"id": 4,
+			"position": [
+				-26.8500003814697,
+				0.0,
+				23.1499996185303
 			]
 		}
 	],
@@ -7179,6 +7189,158 @@
 				1.0
 			],
 			"type": "asset.building_park_botanical_jalvoea_city"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_blanket_turquoise.png",
+			"height": 0.55,
+			"position": [
+				-27.75,
+				0.0,
+				23.25
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_blanket_turquoise"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_blanket_lilac.png",
+			"height": 0.55,
+			"position": [
+				-22.0499992370605,
+				0.0,
+				22.75
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_blanket_lilac"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_chair_coral.png",
+			"height": 1.0,
+			"position": [
+				-21.0,
+				0.0,
+				23.1000003814697
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_chair_coral"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_umbrella_blue.png",
+			"height": 1.4,
+			"position": [
+				-21.6000003814697,
+				0.0,
+				22.3500003814697
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_umbrella_blue"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_umbrella_coral.png",
+			"height": 1.4,
+			"position": [
+				-28.0,
+				0.0,
+				23.0
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_umbrella",
+			"variant": 0
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_chair_teal.png",
+			"height": 1.0,
+			"position": [
+				-26.9500007629395,
+				0.0,
+				23.1000003814697
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_chair",
+			"variant": 0
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_shell_conch.png",
+			"height": 0.25,
+			"position": [
+				-28.4500007629395,
+				0.0,
+				25.1000003814697
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_shell_conch"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_coconut_half.png",
+			"height": 0.35,
+			"position": [
+				-26.25,
+				0.0,
+				23.4500007629395
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_coconut_half"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_shell_scallop.png",
+			"height": 0.25,
+			"position": [
+				-28.6499996185303,
+				0.0,
+				24.8999996185303
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_shell_scallop"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_coconut_whole.png",
+			"height": 0.4,
+			"position": [
+				-26.25,
+				0.0,
+				23.25
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_beach_coconut_whole"
 		}
 	],
 	"origin": [
@@ -7287,6 +7449,43 @@
 		-5.0
 	],
 	"sand_blocks": [],
+	"shoreline_waves": {
+		"caustic_animation_speed": 0.3,
+		"caustic_daylight_attenuation": true,
+		"caustic_depth_attenuation": true,
+		"caustic_intensity": 0.26,
+		"caustic_scale": 1.9,
+		"caustic_secondary_enabled": true,
+		"caustic_secondary_scale": 2.25,
+		"caustic_secondary_speed": 0.2,
+		"caustic_texture": "res://assets/caustics/caust00.png",
+		"caustic_tint": "#c8fbe3ff",
+		"caustics_enabled": true,
+		"caustics_use_texture": true,
+		"depth_falloff": 1.28,
+		"legacy_water_glisten_enabled": true,
+		"nearshore_glisten_intensity": 0.08,
+		"offshore_glisten_intensity": 0.28,
+		"shallow_water_enabled": true,
+		"shallow_water_extent": 5.85,
+		"shallow_water_tint": "#43c8bd",
+		"submerged_ripple_strength": 0.13,
+		"submerged_sand_contrast": 0.94,
+		"submerged_sand_texture": "res://assets/overworld/beach/tile_sand_submerged.png",
+		"submerged_sand_texture_scale": 1.15,
+		"submerged_sand_tint": "#fdffdcff",
+		"water_clarity": 0.84,
+		"wave_amplitude": 1.0,
+		"wave_body_tint": "#a6edc7ff",
+		"wave_period": 5.0,
+		"wave_seaward_extent": 0.01,
+		"wet_sand_enabled": true,
+		"wet_sand_extent": 0.84,
+		"wet_sand_falloff": 0.72,
+		"wet_sand_irregularity": 0.48,
+		"wet_sand_opacity": 0.48,
+		"wet_sand_tint": "#8c6950"
+	},
 	"size": [
 		85.0,
 		54.0
@@ -13823,6 +14022,274 @@
 				[
 					-21,
 					23
+				],
+				[
+					-35,
+					22
+				],
+				[
+					-33,
+					22
+				],
+				[
+					-32,
+					22
+				],
+				[
+					-31,
+					22
+				],
+				[
+					-30,
+					22
+				],
+				[
+					-29,
+					22
+				],
+				[
+					-28,
+					22
+				],
+				[
+					-27,
+					22
+				],
+				[
+					-26,
+					22
+				],
+				[
+					-25,
+					22
+				],
+				[
+					-24,
+					22
+				],
+				[
+					-26,
+					23
+				],
+				[
+					-28,
+					23
+				],
+				[
+					-30,
+					23
+				],
+				[
+					-31,
+					23
+				],
+				[
+					-27,
+					23
+				],
+				[
+					-21,
+					22
+				],
+				[
+					-19,
+					22
+				],
+				[
+					-18,
+					22
+				],
+				[
+					-17,
+					22
+				],
+				[
+					-16,
+					22
+				],
+				[
+					-14,
+					22
+				],
+				[
+					-13,
+					22
+				],
+				[
+					-12,
+					22
+				],
+				[
+					-12,
+					23
+				],
+				[
+					-13,
+					23
+				],
+				[
+					-14,
+					23
+				],
+				[
+					-19,
+					23
+				],
+				[
+					-10,
+					22
+				],
+				[
+					-9,
+					22
+				],
+				[
+					-7,
+					22
+				],
+				[
+					-6,
+					22
+				],
+				[
+					-4,
+					22
+				],
+				[
+					-2,
+					22
+				],
+				[
+					-1,
+					22
+				],
+				[
+					1,
+					22
+				],
+				[
+					2,
+					22
+				],
+				[
+					4,
+					22
+				],
+				[
+					5,
+					22
+				],
+				[
+					6,
+					22
+				],
+				[
+					7,
+					22
+				],
+				[
+					8,
+					22
+				],
+				[
+					9,
+					22
+				],
+				[
+					10,
+					22
+				],
+				[
+					10,
+					23
+				],
+				[
+					9,
+					23
+				],
+				[
+					8,
+					23
+				],
+				[
+					6,
+					23
+				],
+				[
+					5,
+					23
+				],
+				[
+					-6,
+					23
+				],
+				[
+					-9,
+					23
+				],
+				[
+					-2,
+					23
+				],
+				[
+					-7,
+					23
+				],
+				[
+					-4,
+					23
+				],
+				[
+					11,
+					22
+				],
+				[
+					14,
+					22
+				],
+				[
+					15,
+					22
+				],
+				[
+					18,
+					22
+				],
+				[
+					19,
+					22
+				],
+				[
+					22,
+					22
+				],
+				[
+					24,
+					22
+				],
+				[
+					25,
+					22
+				],
+				[
+					26,
+					22
+				],
+				[
+					27,
+					22
+				],
+				[
+					28,
+					22
+				],
+				[
+					15,
+					23
+				],
+				[
+					31,
+					22
 				]
 			],
 			"terrain_type": "sand"

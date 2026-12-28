@@ -21,6 +21,10 @@ WorldClock="*res://world/world_clock.gd"
 
 [shader_globals]
 
+coastal_effect_time={
+"type": "float",
+"value": 0.0
+}
 overworld_night_tint={
 "type": "color",
 "value": Color(1, 1, 1, 1)

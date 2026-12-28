@@ -5,9 +5,12 @@ const INDOOR_MAP_TYPE := "Indoor"
 
 const CANVAS_LIGHT_SHADER := preload("res://world/overworld_light_canvas.gdshader")
 const TERRAIN_LIGHT_SHADER := preload("res://world/overworld_light_terrain.gdshader")
+const WaterDecoration := preload("res://world/water_decoration.gd")
 
 var canvas_light_material := ShaderMaterial.new()
 var emissive_material := ShaderMaterial.new()
+var submerged_material := ShaderMaterial.new()
+var submerged_emissive_material := ShaderMaterial.new()
 var light_texture: ImageTexture
 var light_data_image: Image
 var light_count := 0
@@ -18,19 +21,18 @@ var world_environment: Environment
 var canvas_modulate: CanvasModulate
 var color_curve := Gradient.new()
 var current_map_type := "Rainforest"
-var registered_world_sprites: Array[Sprite3D] = []
-var lighting_registered := false
+var pending_world_lighting: Array[Node3D] = []
 var canvas_lighting_root: Node
-var canvas_lighting_dirty := true
+var pending_canvas_lighting: Array[CanvasItem] = []
 var last_lighting_state: Array = []
-var sprite_textures: Dictionary = {}
+var last_tint_state: Array = []
 var shared_light_values: Dictionary = {}
 
 func _on_lighting_node_added(node: Node) -> void:
 	if node is MeshInstance3D or node is Sprite3D:
-		lighting_registered = false;last_lighting_state = []
+		pending_world_lighting.append(node)
 	if node is CanvasItem and is_instance_valid(canvas_lighting_root) and canvas_lighting_root.is_ancestor_of(node):
-		canvas_lighting_dirty = true
+		pending_canvas_lighting.append(node)
 
 
 func _ready() -> void:
@@ -38,6 +40,13 @@ func _ready() -> void:
 	canvas_light_material.shader = CANVAS_LIGHT_SHADER
 	emissive_material.shader = CANVAS_LIGHT_SHADER
 	emissive_material.set_shader_parameter("light_source", true)
+	# Shared materials avoid allocating an instance-uniform slot for every
+	# sorted sprite, including sprites that never receive a water tint.
+	submerged_material.shader = CANVAS_LIGHT_SHADER
+	submerged_material.set_shader_parameter("water_tint", WaterDecoration.SURFACE_TINT)
+	submerged_emissive_material.shader = CANVAS_LIGHT_SHADER
+	submerged_emissive_material.set_shader_parameter("water_tint", WaterDecoration.SURFACE_TINT)
+	submerged_emissive_material.set_shader_parameter("light_source", true)
 	color_curve.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
 	color_curve.offsets = PackedFloat32Array([0.0, 5.0/24.0, 6.0/24.0, 8.0/24.0, 12.0/24.0, 17.0/24.0, 19.0/24.0, 20.0/24.0, 1.0])
 	color_curve.colors = PackedColorArray([
@@ -48,6 +57,10 @@ func _ready() -> void:
 	canvas_modulate = CanvasModulate.new()
 	canvas_modulate.name = "DayNightCanvasModulate"
 	add_child(canvas_modulate)
+	for group in ["day_night_terrain", "day_night_world_sprites"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is Node3D:
+				pending_world_lighting.append(node)
 	_apply_visuals()
 
 func setup(world_clock: Node, environment: Environment) -> void:
@@ -69,62 +82,74 @@ func sampled_color(day_progress: float) -> Color:
 func _apply_visuals() -> void:
 	if canvas_modulate == null:
 		return
+	for node in pending_world_lighting:
+		if is_instance_valid(node) and node.is_inside_tree():
+			_install_world_lighting(node)
+	pending_world_lighting.clear()
 	var enabled := is_day_night_enabled()
 	var tint := sampled_color(float(clock.get_day_progress())) if enabled and clock != null else Color.WHITE
 	var quantized := Color(snappedf(tint.r,1.0/255.0),snappedf(tint.g,1.0/255.0),snappedf(tint.b,1.0/255.0),tint.a)
+	var tint_state := [quantized, enabled, world_environment]
+	if tint_state != last_tint_state:
+		last_tint_state = tint_state
+		canvas_modulate.color = quantized
+		if world_environment != null:
+			world_environment.ambient_light_color = tint
+			world_environment.background_color = tint * Color("#17321f") if enabled else Color("#17321f")
 	var state := [quantized,enabled,light_count,light_texture,get_viewport().get_visible_rect().size]
-	for sprite in registered_world_sprites:
-		if not is_instance_valid(sprite) or not sprite.visible: continue
-		if sprite_textures.get(sprite.get_instance_id()) != sprite.texture:
-			sprite.material_override.set_shader_parameter("albedo_texture",sprite.texture)
-			sprite_textures[sprite.get_instance_id()] = sprite.texture
-	if lighting_registered and state == last_lighting_state: return
+	if state == last_lighting_state:
+		return
 	last_lighting_state = state
 	material_update_generation += 1
-	canvas_modulate.color = quantized
-	# 3D visuals bypass CanvasModulate; use the same tint as the sorted 2D art.
-	if is_inside_tree() and not lighting_registered:
-		lighting_registered = true
-		registered_world_sprites.clear()
-		for terrain in get_tree().get_nodes_in_group("day_night_terrain"):
-			if terrain is MeshInstance3D and terrain.material_override is StandardMaterial3D:
-				var original: StandardMaterial3D = terrain.material_override
-				var key := [original.albedo_texture, original.albedo_color, original.uv1_scale, original.uv1_offset]
-				var material: ShaderMaterial = terrain_material_cache.get(key)
-				if material == null:
-					material = ShaderMaterial.new()
-					material.shader = TERRAIN_LIGHT_SHADER
-					material.set_shader_parameter("albedo_texture", original.albedo_texture)
-					material.set_shader_parameter("base_color", original.albedo_color)
-					material.set_shader_parameter("uv_scale", Vector2(original.uv1_scale.x, original.uv1_scale.y))
-					material.set_shader_parameter("uv_offset", Vector2(original.uv1_offset.x, original.uv1_offset.y))
-					terrain_material_cache[key] = material
-				terrain.material_override = material
-		for sprite in get_tree().get_nodes_in_group("day_night_world_sprites"):
-			if sprite is Sprite3D:
-				if not sprite.get_meta("overworld_light_material", false):
-					var material := ShaderMaterial.new()
-					material.shader = TERRAIN_LIGHT_SHADER
-					material.set_shader_parameter("base_color", sprite.modulate)
-					material.set_shader_parameter("billboard_enabled", sprite.billboard == BaseMaterial3D.BILLBOARD_ENABLED)
-					sprite.material_override = material
-					sprite.set_meta("overworld_light_material", true)
-				var material: ShaderMaterial = sprite.material_override
-				material.set_shader_parameter("albedo_texture", sprite.texture)
-				registered_world_sprites.append(sprite)
 	_publish_shared_lighting(tint)
-	if world_environment != null:
-		world_environment.ambient_light_color = tint
-		world_environment.background_color = tint * Color("#17321f") if enabled else Color("#17321f")
+
+
+# 3D visuals bypass CanvasModulate and use the shared shader state instead.
+func _install_world_lighting(node: Node3D) -> void:
+	if node is MeshInstance3D and node.is_in_group("day_night_terrain") and node.material_override is StandardMaterial3D:
+		var original: StandardMaterial3D = node.material_override
+		var key := [original.albedo_texture, original.albedo_color, original.uv1_scale, original.uv1_offset]
+		var material: ShaderMaterial = terrain_material_cache.get(key)
+		if material == null:
+			material = ShaderMaterial.new()
+			material.shader = TERRAIN_LIGHT_SHADER
+			material.set_shader_parameter("albedo_texture", original.albedo_texture)
+			material.set_shader_parameter("base_color", original.albedo_color)
+			material.set_shader_parameter("uv_scale", Vector2(original.uv1_scale.x, original.uv1_scale.y))
+			material.set_shader_parameter("uv_offset", Vector2(original.uv1_offset.x, original.uv1_offset.y))
+			terrain_material_cache[key] = material
+		node.material_override = material
+	elif node is Sprite3D and node.is_in_group("day_night_world_sprites"):
+		var sync_texture := _sync_world_sprite_texture.bind(node)
+		if not node.texture_changed.is_connected(sync_texture):
+			node.texture_changed.connect(sync_texture)
+			node.visibility_changed.connect(sync_texture)
+		var material := node.material_override as ShaderMaterial
+		if material == null or material.shader != TERRAIN_LIGHT_SHADER:
+			material = ShaderMaterial.new()
+			material.shader = TERRAIN_LIGHT_SHADER
+			material.set_shader_parameter("base_color", node.modulate)
+			material.set_shader_parameter("billboard_enabled", node.billboard == BaseMaterial3D.BILLBOARD_ENABLED)
+			node.material_override = material
+		material.set_shader_parameter("albedo_texture", node.texture)
+
+
+func _sync_world_sprite_texture(sprite: Sprite3D) -> void:
+	# Hidden 3D proxies get the current texture when they become visible.
+	if sprite.visible and sprite.material_override is ShaderMaterial:
+		sprite.material_override.set_shader_parameter("albedo_texture", sprite.texture)
+
 
 # Called after the world projects its sorted art, so camera movement and NPC poses
 # are reflected in this frame's light field. No persistent terrain state is changed.
 func update_overworld_lights(camera: Camera3D, art_root: Node2D, sources: Array) -> void:
-	var width := maxi(1, sources.size())
 	var image := light_data_image
-	var image_changed := image == null or image.get_width() != width
-	if image == null or image.get_width() != width:
-		image = Image.create(width, 1, false, Image.FORMAT_RGBAF)
+	var required_width := maxi(1, sources.size())
+	# Shaders only read light_count texels. Keep capacity when lights leave view.
+	var grew := image == null or image.get_width() < required_width
+	var image_changed := grew
+	if grew:
+		image = Image.create(required_width, 1, false, Image.FORMAT_RGBAF)
 	var pixels_per_unit := get_viewport().get_visible_rect().size.y / camera.size
 	light_count = sources.size() if is_day_night_enabled() else 0
 	for index in sources.size():
@@ -136,26 +161,43 @@ func update_overworld_lights(camera: Camera3D, art_root: Node2D, sources: Array)
 			image.set_pixel(index, 0, value)
 			image_changed = true
 	light_data_image = image
-	if light_texture == null or light_texture.get_width() != image.get_width():
+	if grew or light_texture == null:
 		light_texture = ImageTexture.create_from_image(image)
 	elif image_changed:
 		light_texture.update(image)
 	_apply_visuals()
 	if canvas_lighting_root != art_root:
-		canvas_lighting_root = art_root;canvas_lighting_dirty = true
-	if canvas_lighting_dirty:
-		_install_canvas_lighting(art_root);canvas_lighting_dirty = false
+		canvas_lighting_root = art_root
+		_install_canvas_lighting_tree(art_root)
+	else:
+		for item in pending_canvas_lighting:
+			if is_instance_valid(item) and art_root.is_ancestor_of(item):
+				_install_canvas_lighting(item)
+	pending_canvas_lighting.clear()
 
-func _install_canvas_lighting(node: Node) -> void:
+func set_canvas_light_source(item: CanvasItem, emits: bool) -> void:
+	if item.get_meta("overworld_light_source", false) != emits:
+		item.set_meta("overworld_light_source", emits)
+	var material := emissive_material if emits else canvas_light_material
+	if item.get_meta("overworld_submerged", false):
+		material = submerged_emissive_material if emits else submerged_material
+	if item.material != material:
+		item.material = material
+
+func _install_canvas_lighting_tree(node: Node) -> void:
 	if node is CanvasItem:
-		if node.get_meta("overworld_light_source", false):
-			node.material = emissive_material
-		elif node.material is ShaderMaterial and node.material.shader.resource_path == "res://world/platform_rail_occlusion.gdshader":
-			pass # Rail materials consume the same shared light field.
-		elif node.material == null or node.material == emissive_material:
-			node.material = canvas_light_material
+		_install_canvas_lighting(node)
 	for child in node.get_children():
-		_install_canvas_lighting(child)
+		_install_canvas_lighting_tree(child)
+
+
+func _install_canvas_lighting(item: CanvasItem) -> void:
+	if item.get_meta("overworld_light_source", false):
+		set_canvas_light_source(item, true)
+	elif item.material is ShaderMaterial and item.material.shader.resource_path == "res://world/platform_rail_occlusion.gdshader":
+		return # Rail materials consume the same shared light field.
+	elif item.material == null or item.material == emissive_material or item.get_meta("overworld_submerged", false):
+		set_canvas_light_source(item, false)
 
 func apply_world_material_lighting(_material: ShaderMaterial) -> void:
 	var tint := sampled_color(float(clock.get_day_progress())) if is_day_night_enabled() and clock != null else Color.WHITE

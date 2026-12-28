@@ -14,6 +14,16 @@ const MINUTES_PER_DAY := 1440.0
 
 var day := 0
 var paused := false
+var coastal_effect_time := 0.0
+var _coastal_start_msec := 0
+
+func _ready() -> void:
+	_coastal_start_msec = Time.get_ticks_msec()
+	get_tree().process_frame.connect(_update_coastal_effect_time)
+
+func _update_coastal_effect_time() -> void:
+	coastal_effect_time = (Time.get_ticks_msec() - _coastal_start_msec) / 1000.0
+	RenderingServer.global_shader_parameter_set("coastal_effect_time", coastal_effect_time)
 
 func _process(delta: float) -> void:
 	preload("res://world/overworld_texture_animation.gd").advance(delta)

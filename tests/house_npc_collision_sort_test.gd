@@ -52,9 +52,12 @@ func _run() -> void:
 	var man: Node2D = game._create_sorted_sprite("Man", texture)
 	var entry := {"sort_root": couch, "placement": couch_anchor, "height": couch_data.height}
 	var visual: Sprite2D = couch.get_node("Visual")
+	game.camera.position = origin + Vector3(0, 7, 7)
+	_update_couch(game, entry, couch_anchor)
+	var pan_bounds := root.get_visible_rect().grow(View.PRELOAD_MARGIN_PIXELS)
 	for index in 2000:
 		game.camera.position = origin + Vector3(sin(index * 0.017) * 2, 7, 7 + sin(index * 0.023) * 4)
-		_update_couch(game, entry, couch_anchor)
+		Cache.pan(entry, game.camera, pan_bounds, game.camera.unproject_position(Vector3.ZERO))
 		var ppu: float = root.get_visible_rect().size.y / game.camera.size
 		game._update_sorted_art(man, man_anchor, man_anchor, 1.4, ppu)
 		assert(man.position.y == couch.position.y, "Equal-depth actors and cached furniture must remain exactly tied while panning")
@@ -65,10 +68,10 @@ func _run() -> void:
 	assert(int(entry.projection_rebuilds) == 1, "Camera pans must continue reusing cached artwork geometry")
 	var geometry := visual.transform
 	game.camera.position.x += 100
-	_update_couch(game, entry, couch_anchor)
+	Cache.pan(entry, game.camera, pan_bounds, game.camera.unproject_position(Vector3.ZERO))
 	assert(not couch.visible, "Offscreen art must still be culled")
 	game.camera.position.x -= 100
-	_update_couch(game, entry, couch_anchor)
+	Cache.pan(entry, game.camera, pan_bounds, game.camera.unproject_position(Vector3.ZERO))
 	assert(couch.visible and int(entry.projection_rebuilds) == 1 and visual.transform == geometry, "Visibility re-entry must reuse artwork geometry")
 	game.camera.size = 8
 	_update_couch(game, entry, couch_anchor)

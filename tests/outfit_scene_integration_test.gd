@@ -120,15 +120,25 @@ func _check_body(game, choice: int, body_type: String) -> void:
 
 func _check_walk_frames(game, expected: OutfitData) -> void:
 	game._face_script_player("down")
-	# Drive the controller's timer through every walking pose in all 8 directions.
+	# A one-tick tap must show a stride, even when already facing that direction.
+	for tap in 3:
+		var standing: Texture2D = game.player_sprite.texture
+		game._update_player_animation(Vector2.DOWN, 1.0 / Engine.physics_ticks_per_second)
+		assert(game.player_frame_index == 1 and game.player_sprite.texture != standing)
+		assert(game.player_outfit_visual.texture == expected.frame("walk_down", 1))
+		game._update_player_animation(Vector2.ZERO, 1.0 / Engine.physics_ticks_per_second)
+		assert(game.player_frame_index == 0 and game.player_sprite.texture == standing)
+	# Drive the controller's timer through each stride and back around the loop.
 	for direction in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.ONE, Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		for index in 5:
-			var delta: float = 0.0 if index == 0 else PlayerSpriteFrames.WALK_FRAME_DURATIONS[index - 1] + 0.00001
+		game._update_player_animation(Vector2.ZERO, 0.0)
+		var delta := 0.0
+		for index in [1, 2, 3, 4, 1]:
 			game._update_player_animation(direction, delta)
 			assert(game.player_frame_index == index)
 			assert(game.player_outfit_visual.texture == expected.frame(game.player_animation, index))
 			var frame := game.player_outfit_visual.texture as AtlasTexture
 			assert(frame.atlas == (expected.diagonal_atlas if PlayerSpriteFrames.is_diagonal(game.player_animation) else expected.atlas))
+			delta = PlayerSpriteFrames.WALK_FRAME_DURATIONS[index] + 0.00001
 
 func _check_traditional(game, body_type: String) -> void:
 	var catalog = preload("res://world/outfit_catalog.gd")

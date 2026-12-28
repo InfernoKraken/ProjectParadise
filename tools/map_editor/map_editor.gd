@@ -46,7 +46,8 @@ func _select_script_association() -> void:
 	var object := _find_object(selected_id)
 	var key := ""
 	if not object.is_empty() and not object.get("linked", false):
-		if object.field == "npcs": key = "npc:" + str(int(object.npc_id))
+		if object.field == "npcs":
+			if _uses_base_npc_scripts(object): key = "npc:" + str(int(object.npc_id))
 		else:
 			var record: Variant = _get_path(String(object.path))
 			if record is Dictionary and not str(record.get("instance_id", "")).is_empty(): key = "object:" + str(record.instance_id)
@@ -109,10 +110,11 @@ func _editor_snapshot() -> String:
 func _add_npc() -> void:
 	if _is_habitat(): return
 	if document == null or _is_world_index_document(document):return
-	if not npc_data.load_error.is_empty() or (document.data.has("npcs") and not document.data.npcs is Array):
+	var owner: Dictionary = _npc_placement_owner()
+	if not npc_data.load_error.is_empty() or not owner.get("npcs", []) is Array:
 		status_label.text="Repair NPC data errors before adding an NPC.";return
 	_push_undo()
-	var id:int=npc_data.add_default(document.data)
+	var id:int=npc_data.add_default(owner)
 	document.dirty=true;_after_edit()
 	for object in editor_objects:
 		if String(object.field)=="npcs" and int(object.npc_id)==id:canvas.select_object(String(object.id));break
@@ -129,8 +131,10 @@ func _add_medical_ward_attendant()->void:
 	status_label.text="Added medical ward attendant. Move her into place; edit MedicalWardCare in SCRIPT."
 
 func _append_npcs(result:Array[Dictionary])->void:
-	var placements:Variant=document.data.get("npcs",[])
+	var owner: Dictionary = _npc_placement_owner()
+	var placements: Variant = owner.get("npcs", [])
 	if not placements is Array:return
+	var prefix := "$.npcs" if is_same(owner, document.data) else "$.layout_instances[%d].npcs" % _shared_instance_index()
 	for i in placements.size():
 		var record:Variant=placements[i]
 		if not record is Dictionary or not npc_data.valid_id(record.get("id")):continue
@@ -138,10 +142,19 @@ func _append_npcs(result:Array[Dictionary])->void:
 		if not p is Array or p.size()!=3 or not p.all(func(v):return v is int or v is float):continue
 		var definition:Dictionary=npc_data.definitions.get(str(int(record.id)),{}) if npc_data.definitions.get(str(int(record.id)),{}) is Dictionary else {}
 		var type:String=str(definition.get("type",""));var sprite:String=str(definition.get("sprite",""));var facing:String=str(record.get("facing",""))
-		var path:="$.npcs[%d]"%i
+		var path := "%s[%d]" % [prefix, i]
 		var texture:Texture2D=npc_visuals.texture_for(type,sprite,facing)
 		result.append({"id":_stable_id(path),"npc_id":int(record.id),"path":path,"field":"npcs","label":"NPC %d · %s"%[int(record.id),sprite],"position":Vector3(float(p[0]),float(p[1]),float(p[2])),"size":Vector3.ONE,"shape":"point","role":"npc","variant":-1,"texture":"","resolved_texture":texture,"display_height":npc_visuals.display_height(type,sprite,facing),"footprint":Vector2(0.8,0.8),"color":Color("#67c46a")})
 		result[-1]["visual_elevation"] = float(p[1]) + (npc_movement.elevation(definition) if npc_movement.traversal_error(definition).is_empty() else 0.0)
+
+func _uses_base_npc_scripts(object: Dictionary) -> bool:
+	var index := _shared_instance_index()
+	if index < 0: return true
+	var instance: Dictionary = document.data.layout_instances[index]
+	if instance.has("script_interactions") or instance.has("script_source"): return false
+	var id := int(object.npc_id)
+	var placements: Variant = document.data.get("npcs", [])
+	return placements is Array and placements.any(func(record): return record is Dictionary and record.get("id") == id)
 
 func _add_npc_inspector(object:Dictionary)->void:
 	var key:=str(int(object.npc_id))
@@ -149,6 +162,13 @@ func _add_npc_inspector(object:Dictionary)->void:
 	var label:=Label.new();label.text="NPC ID: "+key;inspector.add_child(label)
 	if not definition is Dictionary:
 		var missing:=Label.new();missing.text="Missing companion definition. Repair the companion before saving.";missing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;inspector.add_child(missing);return
+	var instance_index := _shared_instance_index()
+	if instance_index >= 0:
+		var scope := Label.new()
+		scope.text = "NPC definition edits apply wherever this NPC ID is used."
+		if String(object.path).begins_with("$.npcs["): scope.text += "\nThis instance inherits its NPC placements from the base layout."
+		scope.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		inspector.add_child(scope)
 	var hidden := CheckBox.new(); hidden.name = "NpcHidden"; hidden.text = "Hidden"; hidden.button_pressed = bool(definition.get("hidden", false))
 	hidden.tooltip_text = "Starts hidden in game: no collision or interaction. ShowSprite/HideSprite override this at runtime. Remains visible in the editor."
 	hidden.toggled.connect(func(value):
@@ -182,17 +202,24 @@ func _add_npc_inspector(object:Dictionary)->void:
 		return
 	var interaction_key := "npc:" + key
 	var associations: Variant = document.data.get("script_interactions", {})
+	if instance_index >= 0:
+		var instance: Dictionary = document.data.layout_instances[instance_index]
+		associations = instance.get("script_interactions", associations)
 	var block := str(associations.get(interaction_key, "")) if associations is Dictionary else ""
-	var script_label := Label.new(); script_label.text = "OnInteract script Block"; inspector.add_child(script_label)
-	var script_edit := LineEdit.new(); script_edit.name = "NpcOnInteractBlock"; script_edit.text = block
-	script_edit.placeholder_text = "Blank uses interaction text"; inspector.add_child(script_edit)
-	var commit := func(): _script_association_changed(interaction_key, script_edit.text)
-	script_edit.text_submitted.connect(func(_value): commit.call())
-	script_edit.focus_exited.connect(commit)
-	var open_script := Button.new(); open_script.text = "Edit map script"; open_script.pressed.connect(func(): _set_activity(3)); inspector.add_child(open_script)
-	var note := Label.new(); note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.text = "Script owns this interaction. Text below is used only when the Block field is blank." if not block.is_empty() else "Interaction text is active. Assign a Block to use a script."
-	inspector.add_child(note)
+	var uses_base_scripts := _uses_base_npc_scripts(object)
+	if uses_base_scripts:
+		var script_label := Label.new(); script_label.text = "OnInteract script Block"; inspector.add_child(script_label)
+		var script_edit := LineEdit.new(); script_edit.name = "NpcOnInteractBlock"; script_edit.text = block
+		script_edit.placeholder_text = "Blank uses interaction text"; inspector.add_child(script_edit)
+		var commit := func(): _script_association_changed(interaction_key, script_edit.text)
+		script_edit.text_submitted.connect(func(_value): commit.call())
+		script_edit.focus_exited.connect(commit)
+		var open_script := Button.new(); open_script.text = "Edit map script"; open_script.pressed.connect(func(): _set_activity(3)); inspector.add_child(open_script)
+	if uses_base_scripts or not block.is_empty():
+		var note := Label.new()
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.text = "OnInteract uses the %s script block. Clear the assignment to use interaction text." % block if not block.is_empty() else "Interaction text is active. Assign a Block to use a script."
+		inspector.add_child(note)
 	var idle := Label.new(); idle.text = "Idle movement · ignored when an assigned script moves this NPC"; idle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; inspector.add_child(idle)
 	_add_npc_movement_inspector(definition)
 	var text_label:=Label.new();text_label.text="Interaction text (fallback)" if not block.is_empty() else "Interaction text";inspector.add_child(text_label)
@@ -249,6 +276,7 @@ var npc_visuals: RefCounted
 var npc_companion_doc: MapDocument
 var project_root := ""
 var habitat_templates: Script
+var ground_decal_layout: Script
 var map_directory := ""
 var document: MapDocument
 var catalog: AssetCatalog
@@ -315,6 +343,7 @@ func _ready() -> void:
 	project_root = ProjectSettings.globalize_path("res://").simplify_path().get_base_dir().get_base_dir()
 	map_directory = project_root.path_join("data/maps")
 	habitat_templates = load(project_root.path_join("world/habitat_template.gd"))
+	ground_decal_layout = load(project_root.path_join("world/ground_decal_layout.gd"))
 	npc_movement = load(project_root.path_join("world/npc_movement.gd"))
 	npc_data = load(project_root.path_join("world/npc_map_data.gd")).new()
 	npc_visuals = load(project_root.path_join("world/npc_visual_resolver.gd")).new(project_root)
@@ -400,6 +429,10 @@ func _build_ui() -> void:
 	script_panel.path_editor.paths_changed.connect(_script_paths_changed); script_panel.path_editor.selection_changed.connect(_script_path_selected)
 	script_panel.path_editor.add_mode_changed.connect(func(enabled):canvas.script_path_add_mode = enabled)
 	canvas = CanvasRef.new(); canvas.project_root=project_root; canvas.custom_minimum_size=Vector2(600,500); canvas.size_flags_horizontal=Control.SIZE_EXPAND_FILL; canvas.size_flags_vertical=Control.SIZE_EXPAND_FILL; canvas.object_selected.connect(_on_object_selected);canvas.object_activated.connect(_on_object_activated); canvas.object_moved.connect(_on_canvas_moved);canvas.objects_moved.connect(_on_canvas_objects_moved); canvas.object_resized.connect(_on_canvas_resized);canvas.map_resized.connect(_on_map_resized);canvas.map_bounds_resized.connect(_on_map_bounds_resized);canvas.terrain_fill_requested.connect(_terrain_fill_requested);canvas.terrain_stroke_started.connect(_terrain_stroke_started);canvas.terrain_cell_changed.connect(_terrain_cell_changed);canvas.terrain_stroke_finished.connect(_terrain_stroke_finished);canvas.wall_anchor_requested.connect(_wall_anchor_requested);canvas.wall_vertex_requested.connect(_wall_vertex_requested);canvas.wall_finished.connect(_wall_finished);canvas.wall_anchor_moved.connect(_wall_anchor_moved);canvas.wall_anchors_moved.connect(_wall_anchors_moved);canvas.host_picked.connect(_on_attachment_host_picked);canvas.collision_polygon_changed.connect(_on_collision_polygon_changed); split.add_child(canvas)
+	canvas.coastline_cage_drawn.connect(_add_coastline_cage)
+	canvas.coastline_cage_selected.connect(_select_coastline_cage)
+	canvas.coastline_cage_dragged.connect(_preview_coastline_cage_drag)
+	canvas.coastline_cage_drag_finished.connect(_finish_coastline_cage_drag)
 	canvas.script_node_changed.connect(func(path_name, index, point):script_panel.path_editor.edit_node(path_name, index, point))
 	canvas.script_node_added.connect(func(point):script_panel.path_editor.add_node(point))
 	canvas.script_node_picked.connect(func(path_name, index):script_panel.path_editor.selected_name = path_name; script_panel.path_editor.selected_node = index; script_panel.path_editor.refresh())
@@ -431,6 +464,8 @@ func _set_activity(index:int)->void:
 	if _is_habitat() and index > 1: index = 0
 	activity_tabs.current_tab=clampi(index,0,activity_tabs.get_tab_count()-1)
 	canvas.cancel_map_resize()
+	canvas.cancel_coastline_draw()
+	if document != null and canvas.shoreline_preview != null: _sync_cage_canvas()
 	canvas.map_resize_enabled=not _is_habitat() and activity_tabs.current_tab==2 and not _map_size_field().is_empty()
 	canvas.script_read_only = activity_tabs.current_tab == 3
 	canvas.script_drag_node = -1; canvas.queue_redraw()
@@ -494,7 +529,10 @@ func _test_current_map()->void:
 	status_label.text="Testing "+filename+" in game." if process_id>0 else "Could not launch the game test process."
 
 func _new_document() -> void:
+	canvas.cancel_coastline_draw()
+	coastline_cage_index = -1
 	terrain_stroke_changed=false
+	shared_instance_selection = ""
 	var template:={"format_version":2,"map_type":"Rainforest","map_metadata":{"id":"new_map","display_name":"New Map","layout_type":"outdoor","group":"custom","tags":[]},"origin":[0,0,0],"size":[20,20],"base_terrain_type":"forest_floor","terrain_tiles":[],"entry":[0,0.65,8],"return_warp":[0,0.12,9.5],"arrival_points":{"entry":[0,0.65,8]},"outdoor_connections":[],"tall_grass_species":[],"water_species":[],"water_encounter_chance":0.0,"objects":[],"grass_zones":[],"water_blocks":[],"sand_blocks":[],"rocks":[],"floor_blocks":[],"wall_blocks":[],"furnishings":[],"vines":[],"orchids":[]}
 	template["origin"] = MapGraphRef.available_origin(map_directory, template)
 	npc_data.definitions={};npc_data.load_error="";npc_companion_doc=MapDocumentRef.from_text("{}");document=MapDocumentRef.from_text(JSON.stringify(template),"new_map.json");document.dirty=true;undo_stack.clear();redo_stack.clear();identity_by_path.clear();next_identity=1;_refresh_all();status_label.text="New universal outdoor map"
@@ -511,9 +549,12 @@ func _load_path(path: String) -> void:
 	terrain_stroke_changed=false
 	if path.ends_with("_NPC_Data.json"):status_label.text="Open the owning map JSON.";return
 	if canvas.collision_polygon_active: _finish_polygon_collision_editor()
+	shared_instance_selection = ""
 	npc_data.load_for_map(path)
 	var companion:String=npc_data.companion_path(path)
 	npc_companion_doc=MapDocumentRef.load_file(companion) if FileAccess.file_exists(companion) else MapDocumentRef.from_text("{}",companion)
+	coastline_cage_index = -1
+	canvas.cancel_coastline_draw()
 	document=MapDocumentRef.load_file(path);undo_stack.clear();redo_stack.clear();selected_id="";identity_by_path.clear();next_identity=1
 	if _is_habitat():
 		habitat_templates.ensure_collections(document.data)
@@ -566,7 +607,11 @@ func _refresh_all() -> void:
 	canvas.habitat_pen_texture = habitat_templates.PEN_TEXTURE
 	for index in [2, 3]:
 		activity_buttons[index].disabled = _is_habitat()
-	editor_objects=_extract_objects();_refresh_script_panel();canvas.base_terrain_texture_path=_base_terrain_texture_path();canvas.base_terrain_type=String(document.data.get("base_terrain_type","forest_floor"));canvas.set_document_objects(editor_objects,_map_size(),_map_center());canvas.selected_id=selected_id
+	if _shared_instance_index() < 0: shared_instance_selection = ""
+	canvas.base_terrain_texture_path = _base_terrain_texture_path()
+	canvas.base_terrain_type = String(document.data.get("base_terrain_type", "forest_floor"))
+	_refresh_canvas_objects()
+	_refresh_script_panel()
 	issues=MapValidatorRef.validate(document);issues.append_array(npc_data.issues(document.data,npc_visuals));issues.append_array(_header_issues())
 	for graph_issue in _cached_graph().issues:
 		if String(graph_issue.get("message","")).begins_with("World-space bounds overlap") and String(graph_issue.get("path","")).begins_with(document.path.get_file()+"."):issues.append(graph_issue)
@@ -580,6 +625,14 @@ func _refresh_all() -> void:
 	if _is_world_index_document(document) and document.data.get("index_metadata") is Dictionary:
 		document_name=String(document.data.index_metadata.get("display_name","World Index"))+" (map_index.json)"
 	status_label.text=("● " if document.dirty or (trainer_catalog_doc!=null and trainer_catalog_doc.dirty) else "")+document_name+"  ·  "+document.kind+"  ·  %d objects"%editor_objects.size()
+
+func _refresh_canvas_objects() -> void:
+	editor_objects = _extract_objects()
+	canvas.set_document_objects(editor_objects, _map_size(), _map_center())
+	canvas.set_shoreline_map(document.data)
+	_sync_cage_canvas()
+	if _find_object(selected_id).is_empty(): selected_id = ""
+	canvas.selected_id = selected_id
 
 func _map_size() -> Vector2:
 	var value:Variant=document.data.get("map_size",document.data.get("interior_size",document.data.get("size",[20,20])))
@@ -709,11 +762,19 @@ func _append_furnishing(result:Array[Dictionary],path:String,value:Dictionary)->
 	result.append({"id":_stable_id(path),"path":path,"field":"furnishings","label":entry.get("display_name",prop_type),"position":Vector3(float(p[0]),float(p[1]),float(p[2])),"size":Vector3.ONE,"shape":"point","variant":-1,"texture":entry.get("preview_texture",""),"display_height":height,"footprint":Vector2(float(fp[0]),float(fp[1])),"color":Color("#e0b878")})
 
 func _append_universal_object(result:Array[Dictionary],path:String,value:Dictionary)->void:
-	var type_id:=String(value.get("type",""));var entry:Dictionary=catalog.by_id.get(type_id,{});var p:Variant=value.get("position",[])
+	var type_id := String(value.get("type", ""))
+	var legacy_blanket_size: Vector3 = ground_decal_layout.legacy_blanket_size(value)
+	if legacy_blanket_size != Vector3.ZERO:
+		type_id = ground_decal_layout.BEACH_BLANKET_TYPE
+	var entry: Dictionary = catalog.by_id.get(type_id, {})
+	var p: Variant = value.get("position", [])
 	if type_id=="wall.fence":
 		_append_wall(result,path,value);return
 	if entry.is_empty() or not p is Array or p.size()<3:return
+	type_id = String(entry.type_id)
 	var s:Variant=value.get("size",[1.0,1.0,1.0]);if not s is Array or s.size()<3:s=[1.0,1.0,1.0]
+	if legacy_blanket_size != Vector3.ZERO:
+		s = [legacy_blanket_size.x, legacy_blanket_size.y, legacy_blanket_size.z]
 	var is_bridge:=type_id=="structure.bridge"
 	var shape:="bridge" if is_bridge else ("building" if type_id.begins_with("building.") or type_id.begins_with("background.citybuilding") else ("rectangle" if String(entry.get("scale_mode",""))=="explicit_size" else "point"))
 	var fp:Variant=entry.get("footprint",[0.8,0.8]);if not fp is Array:fp=[float(s[0]),float(s[2])]
@@ -724,10 +785,17 @@ func _append_universal_object(result:Array[Dictionary],path:String,value:Diction
 	var object_label:Variant=entry.get("display_name",type_id)
 	if type_id=="npc.opponent":object_label=_trainer_definition(value).get("name",object_label)
 	var asset_variant:=-1;var object_texture:=String(entry.get("preview_texture",""))
-	if entry.get("variants",[]) is Array and entry.get("variants",[]).any(func(candidate):return candidate is Dictionary and candidate.has("preview_texture") and candidate.has("asset_path")):
-		asset_variant=int(value.get("variant",0));var serialized_asset:=String(value.get("asset_path",""))
-		for candidate:Variant in entry.variants:
-			if candidate is Dictionary and (int(candidate.get("value",-1))==asset_variant or String(candidate.get("asset_path",""))==serialized_asset):asset_variant=int(candidate.value);object_texture=String(candidate.preview_texture);break
+	var texture_variants: Array = entry.get("variants", []).filter(
+		func(candidate): return candidate is Dictionary and candidate.has("preview_texture") and candidate.has("asset_path"))
+	if not texture_variants.is_empty():
+		var serialized_asset := String(value.get("asset_path", ""))
+		var variant_index := texture_variants.find_custom(func(candidate): return String(candidate.asset_path) == serialized_asset)
+		if variant_index == -1:
+			var saved_variant := int(value.get("variant", 0))
+			variant_index = texture_variants.find_custom(func(candidate): return int(candidate.value) == saved_variant)
+		var chosen: Dictionary = texture_variants[maxi(variant_index, 0)]
+		asset_variant = int(chosen.value)
+		object_texture = String(chosen.preview_texture)
 	var display_height:=float(value.get("height",entry.get("display_height",1.0)))
 	if type_id=="structure.canal_lock":
 		var gate_scale:=float(value.get("gate_scale",1.0))
@@ -1116,6 +1184,10 @@ func _new_instance_id()->String:
 
 func _valid_attachment_host_record(record:Dictionary)->bool:
 	var type_id:=String(record.get("type",""))
+	var entry: Dictionary = catalog.by_id.get(type_id, {})
+	type_id = String(entry.get("type_id", type_id))
+	if type_id.begins_with("decal.") or ground_decal_layout.legacy_blanket_size(record) != Vector3.ZERO:
+		return false
 	return not String(record.get("instance_id","")).is_empty() and not type_id.begins_with("overlay.") and not type_id.begins_with("npc.") and type_id not in ["wall.fence","structure.bridge","block.water","block.sand","block.rock"]
 
 func _normalize_overlay_attachments()->bool:
@@ -1144,6 +1216,8 @@ func _resolve_editor_attachments(result:Array[Dictionary])->void:
 			object.position=host.position+Vector3(float(local[0]),0,float(local[1]));object["sort_depth"]=host.position.z+float(host.get("sort_offset_y",0.0));object["host_label"]=host.label
 
 func _is_valid_attachment_host(object:Dictionary)->bool:
+	if String(object.get("universal_type", "")).begins_with("decal."):
+		return false
 	return String(object.get("field",""))=="objects" and not String(object.get("instance_id","")).is_empty() and not String(object.get("universal_type","")).begins_with("overlay.") and not String(object.get("universal_type","")).begins_with("npc.") and String(object.get("shape","")) not in ["wall","bridge"]
 
 func _host_by_instance_id(instance_id:String)->Dictionary:
@@ -1198,7 +1272,10 @@ func _write_object_size(object:Dictionary,value:Vector3)->void:
 		if dimensions.x <= 0 or dimensions.y <= 0 or not habitat_templates.footprint().encloses(Rect2(anchor - dimensions * 0.5, dimensions)):
 			return
 	var path:=String(object.path)
-	if object.field=="objects":document.set_value(path+".size",[value.x,value.y,value.z])
+	if object.field=="objects":
+		if object.get("universal_type") == ground_decal_layout.BEACH_BLANKET_TYPE:
+			document.set_value(path + ".type", ground_decal_layout.BEACH_BLANKET_TYPE)
+		document.set_value(path+".size",[value.x,value.y,value.z])
 	elif object.field in ["grass_zones","wild_zone"]:document.set_value(path+".size",[value.x,value.y,value.z])
 	else:
 		for axis in 3:document.set_value(path+"[%d]"%(axis+3),value[axis])
@@ -1300,6 +1377,7 @@ func _redo()->void:
 	undo_stack.append(_editor_snapshot());_restore_snapshot(redo_stack.pop_back())
 
 func _restore_snapshot(text:String)->void:
+	canvas.cancel_coastline_draw()
 	var parsed:Variant=JSON.parse_string(text)
 	var map_text:=text
 	if parsed is Dictionary and parsed.get("__npc_editor_snapshot",false)==true:
@@ -1323,7 +1401,10 @@ func _delete_selected()->void:
 		for candidate in targets:
 			_detach_for_deleted_host(candidate)
 			var parts:=_array_parent_and_index(String(candidate.path));var array:Variant=_get_path(String(parts.get("path","")))
-			if not parts.is_empty() and array is Array and int(parts.index)<array.size():array.remove_at(int(parts.index));removed+=1
+			if not parts.is_empty() and array is Array and int(parts.index)<array.size():
+				array.remove_at(int(parts.index))
+				_remove_unused_npc_definition(candidate)
+				removed += 1
 		if removed==0:undo_stack.pop_back();return
 		selected_id="";document.dirty=true;_after_edit();status_label.text="Deleted %d selected objects. Undo is available."%removed;return
 	var object:=_find_object(selected_id)
@@ -1336,10 +1417,21 @@ func _delete_selected()->void:
 	if parts.is_empty():status_label.text="%s is a required singular map field and cannot be deleted; move it or edit its properties instead."%String(object.field);return
 	var array:Variant=_get_path(parts.path)
 	if not array is Array:status_label.text="Could not locate the selected object array.";return
-	_push_undo();_detach_for_deleted_host(object);array.remove_at(parts.index);_shift_array_identities(parts.path,parts.index,-1,true);document.dirty=true;selected_id="";_after_edit();status_label.text="Deleted object. Attached overlays were safely detached. Undo is available."
+	_push_undo();_detach_for_deleted_host(object);array.remove_at(parts.index);_remove_unused_npc_definition(object);_shift_array_identities(parts.path,parts.index,-1,true);document.dirty=true;selected_id="";_after_edit();status_label.text="Deleted object. Attached overlays were safely detached. Undo is available."
+
+func _remove_unused_npc_definition(object: Dictionary) -> void:
+	if object.field != "npcs": return
+	var id := int(object.npc_id)
+	var owners := [document.data]
+	var instances: Variant = document.data.get("layout_instances", [])
+	if instances is Array: owners.append_array(instances)
+	for owner: Variant in owners:
+		if not owner is Dictionary: continue
+		var placements: Variant = owner.get("npcs", [])
+		if placements is Array and placements.any(func(record): return record is Dictionary and record.get("id") == id): return
+	npc_data.definitions.erase(str(id))
 
 func _detach_for_deleted_host(object:Dictionary)->void:
-	if String(object.get("field",""))=="npcs":npc_data.definitions.erase(str(int(object.npc_id)))
 	var host_id:=String(object.get("instance_id",""));if host_id.is_empty():return
 	for record:Variant in document.data.get("objects",[]):
 		if record is Dictionary and bool(record.get("is_attached",false)) and String(record.get("host_id",""))==host_id:
@@ -1830,7 +1922,13 @@ func _asset_family_paths(type_id:String)->Array[String]:
 func _standardize_asset_scale(object:Dictionary,height:float,size:Vector3)->void:
 	var type_id:=String(object.get("universal_type",""));_push_undo()
 	for record:Variant in document.data.get("objects",[]):
-		if record is Dictionary and String(record.get("type",""))==type_id:record["height"]=height;record["size"]=[size.x,size.y,size.z]
+		if not record is Dictionary:
+			continue
+		var record_type := String(record.get("type", ""))
+		var record_entry: Dictionary = catalog.by_id.get(record_type, {})
+		if String(record_entry.get("type_id", record_type)) == type_id:
+			record["height"] = height
+			record["size"] = [size.x, size.y, size.z]
 	for asset_path:String in _asset_family_paths(type_id):
 		var metadata:=AssetCatalogRef.load_metadata(asset_path);metadata["standardize_scale"]=true;metadata["visual_height"]=height;metadata["size"]=[size.x,size.y,size.z];AssetCatalogRef.save_metadata(asset_path,metadata)
 	var entry:Dictionary=catalog.by_id.get(type_id,{})
@@ -1879,11 +1977,13 @@ func _ensure_host_identity(host:Dictionary)->String:
 func _on_attachment_host_picked(host_editor_id:String)->void:
 	var overlay:=_find_object(attachment_overlay_id);var host:=_find_object(host_editor_id);attachment_overlay_id=""
 	if overlay.is_empty() or host.is_empty():status_label.text="No host selected; the overlay was not attached.";_refresh_inspector();return
-	if String(host.get("universal_type","")).begins_with("overlay.") or String(host.get("role","")) in ["terrain","marker","npc"] or String(host.get("field","")) in ["terrain_tiles","asset_collision"]:
+	var host_type := String(host.get("universal_type", ""))
+	if host_type.begins_with("overlay.") or host_type.begins_with("decal.") or String(host.get("role","")) in ["terrain","marker","npc"] or String(host.get("field","")) in ["terrain_tiles","asset_collision"]:
 		status_label.text="That target cannot host an overlay.";_refresh_inspector();return
 	_push_undo();var host_id:=_ensure_host_identity(host)
 	if host_id.is_empty():undo_stack.pop_back();status_label.text="That target has no attachable object sprite.";_refresh_inspector();return
 	var record:Variant=_get_path(String(overlay.path));if not record is Dictionary:undo_stack.pop_back();return
+	record["type"] = String(overlay.universal_type)
 	var next_order:=0
 	for candidate:Variant in document.data.get("objects",[]):if candidate is Dictionary and candidate!=record and bool(candidate.get("is_attached",false)) and String(candidate.get("host_id",""))==host_id:next_order=maxi(next_order,int(candidate.get("attachment_order",-1))+1)
 	var host_position:Vector3=host.position;record["is_attached"]=true;record["host_id"]=host_id;record["local_position"]=[overlay.position.x-host_position.x,overlay.position.z-host_position.z]
@@ -1903,7 +2003,15 @@ func _add_asset_variant_editor(object:Dictionary,source_record:Variant)->void:
 		var chosen_value:=int(selector.get_item_metadata(index));var chosen:Dictionary={}
 		for candidate:Variant in variants:if candidate is Dictionary and int(candidate.get("value",-1))==chosen_value:chosen=candidate;break
 		if chosen.is_empty():return
-		_push_undo();source_record["variant"]=chosen_value;source_record["asset_path"]=String(chosen.asset_path);document.dirty=true;_after_edit())
+		_push_undo()
+		if ground_decal_layout.legacy_blanket_size(source_record) != Vector3.ZERO:
+			var decal_size: Vector3 = object.size
+			source_record["size"] = [decal_size.x, decal_size.y, decal_size.z]
+		source_record["type"] = String(entry.type_id)
+		source_record["variant"] = chosen_value
+		source_record["asset_path"] = String(chosen.asset_path)
+		document.dirty = true
+		_after_edit())
 	inspector.add_child(selector)
 
 func _add_warp_id_editor(object: Dictionary, destination: Dictionary) -> void:
@@ -2497,6 +2605,26 @@ func _add_map_script_editor() -> void:
 
 var shared_instance_selection := ""
 
+func _shared_instance_index() -> int:
+	if shared_instance_selection.is_empty() or not bool(document.data.get("shared_layout", false)): return -1
+	var instances: Variant = document.data.get("layout_instances", [])
+	if not instances is Array: return -1
+	return instances.find_custom(func(record): return record is Dictionary and record.get("id") == shared_instance_selection)
+
+func _npc_placement_owner() -> Dictionary:
+	var index := _shared_instance_index()
+	if index >= 0:
+		var instance: Dictionary = document.data.layout_instances[index]
+		if instance.has("npcs"): return instance
+	return document.data
+
+func _preview_shared_instance(selection: String) -> void:
+	shared_instance_selection = selection
+	_refresh_canvas_objects()
+	_select_script_association()
+	_refresh_canvas_validation()
+	_refresh_inspector()
+
 func _add_shared_instance_helper() -> void:
 	if not document.data.get("layout_instances", []) is Array: return
 	var maps := {}
@@ -2506,7 +2634,7 @@ func _add_shared_instance_helper() -> void:
 	var helper := preload("res://ui/shared_layout_panel.gd").new()
 	helper.name = "SharedInstanceHelper"; metadata_box.add_child(helper)
 	helper.setup(document.data, npc_data.definitions, maps, shared_instance_selection)
-	helper.selection_changed.connect(func(selection): shared_instance_selection = selection)
+	helper.selection_changed.connect(_preview_shared_instance)
 	helper.instances_changed.connect(func(values, selection):
 		_push_undo(); shared_instance_selection = selection
 		document.data["layout_instances"] = values; document.dirty = true; _after_edit())
@@ -2514,6 +2642,302 @@ func _add_shared_instance_helper() -> void:
 		var rug := CheckBox.new(); rug.name = "SharedEntranceRug"; rug.text = "Show entrance rug (all instances)"
 		rug.button_pressed = bool(document.data.warp_metadata.return_warp.get("show_sprite", false)); metadata_box.add_child(rug)
 		rug.toggled.connect(func(enabled): _set_warp_metadata("return_warp", "show_sprite", enabled))
+
+var shoreline_panel_open := false
+var coastline_cage_index := -1
+
+func _add_shoreline_controls() -> void:
+	var defaults: Resource = canvas.shoreline_preview.defaults
+	var profile: Resource = defaults.with_settings(document.data.get(defaults.MAP_KEY, {}))
+	var toggle := Button.new()
+	toggle.name = "ShorelineSettings"
+	toggle.text = "Shoreline Waves"
+	toggle.toggle_mode = true
+	toggle.button_pressed = shoreline_panel_open
+	metadata_box.add_child(toggle)
+	var fields := VBoxContainer.new()
+	fields.visible = shoreline_panel_open
+	metadata_box.add_child(fields)
+	toggle.toggled.connect(func(expanded: bool):
+		shoreline_panel_open = expanded
+		fields.visible = expanded
+		if not expanded:
+			canvas.cancel_coastline_draw()
+		_sync_cage_canvas())
+	_add_cage_controls(fields, profile)
+	var heading := Label.new()
+	heading.text = "Map Defaults"
+	fields.add_child(heading)
+	_add_wave_properties(fields, profile, _set_shoreline_setting)
+
+func _add_wave_properties(fields: VBoxContainer, profile: Resource, commit: Callable, overrides: Variant = null) -> void:
+	for key: String in canvas.shoreline_preview.defaults.FIELDS:
+		if overrides != null and key in canvas.shoreline_preview.defaults.SEABED_FIELDS:
+			continue
+		var descriptor: Array = canvas.shoreline_preview.defaults.FIELDS[key]
+		var value: Variant = profile.get(key)
+		var row := HBoxContainer.new()
+		var overridden: bool = overrides == null or overrides.has(key)
+		var control: Control
+		if value is String:
+			control = _shoreline_texture_control(value, descriptor[0], commit.bind(key))
+		elif value is bool:
+			var checkbox := CheckBox.new()
+			checkbox.button_pressed = value
+			checkbox.disabled = not overridden
+			checkbox.toggled.connect(commit.bind(key))
+			control = checkbox
+		elif value is Color:
+			var picker := ColorPickerButton.new()
+			picker.color = value
+			picker.disabled = not overridden
+			picker.custom_minimum_size.x = 72
+			var gesture := {"started": false}
+			picker.color_changed.connect(func(color: Color):
+				commit.call("#" + color.to_html(), key, not gesture.started)
+				gesture.started = true)
+			picker.popup_closed.connect(func(): gesture.started = false)
+			control = picker
+		else:
+			var spin := SpinBox.new()
+			spin.min_value = descriptor[1]
+			spin.max_value = descriptor[2]
+			spin.step = descriptor[3]
+			spin.allow_greater = descriptor.size() > 4
+			spin.value = value
+			spin.editable = overridden
+			if key in ["wave_amplitude", "wave_seaward_extent", "wave_crest_width", "wet_sand_extent", "shallow_water_extent", "shoreline_blend_width"]:
+				spin.suffix = "units"
+			if key == "shoreline_blend_width":
+				spin.tooltip_text = "Blend the moving waterline into sand. Zero uses the original shoreline overlay."
+			if key == "wave_period":
+				spin.suffix = "s"
+			spin.value_changed.connect(commit.bind(key))
+			control = spin
+		control.name = key if overrides == null else "Cage_" + key
+		if overrides == null:
+			var label := Label.new()
+			label.text = descriptor[0]
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(label)
+		else:
+			var override_toggle := CheckBox.new()
+			override_toggle.name = "Override_" + key
+			override_toggle.text = descriptor[0]
+			override_toggle.tooltip_text = "Override the map default for this cage."
+			override_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			override_toggle.button_pressed = overridden
+			override_toggle.toggled.connect(func(enabled: bool):
+				var defaults: Resource = canvas.shoreline_preview.defaults
+				var current: Variant = defaults.with_settings(document.data.get(defaults.MAP_KEY, {})).get(key)
+				var stored: Variant = "#" + current.to_html() if current is Color else current
+				_set_cage_override(stored if enabled else null, key)
+				_refresh_metadata())
+			row.add_child(override_toggle)
+		row.add_child(control)
+		fields.add_child(row)
+
+func _shoreline_texture_control(path: String, label: String, commit: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var choose := Button.new()
+	choose.text = "Choose…" if path.is_empty() else path.get_file()
+	choose.clip_text = true
+	choose.custom_minimum_size.x = 74.0
+	choose.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choose.tooltip_text = path if not path.is_empty() else "Choose an image from the project’s assets folder."
+	row.custom_minimum_size.x = 120.0
+	row.add_child(choose)
+	var reset := _add_button(row, "Reset", func():
+		commit.call("")
+		_refresh_metadata())
+	reset.disabled = path.is_empty()
+	choose.pressed.connect(func():
+		var picker := FileDialog.new()
+		picker.title = "Choose " + label
+		picker.access = FileDialog.ACCESS_FILESYSTEM
+		picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		picker.add_filter("*.png, *.webp, *.jpg, *.jpeg", "Texture images")
+		picker.current_dir = project_root.path_join("assets") if path.is_empty() else project_root.path_join(path.trim_prefix("res://").get_base_dir())
+		picker.canceled.connect(picker.queue_free)
+		var opened_document := document
+		picker.file_selected.connect(func(selected: String):
+			if document == opened_document:
+				var relative := selected.replace("\\", "/").simplify_path()
+				var assets := project_root.replace("\\", "/").simplify_path().path_join("assets") + "/"
+				if relative.to_lower().begins_with(assets.to_lower()):
+					commit.call("res://assets/" + relative.substr(assets.length()))
+					_refresh_metadata()
+				else:
+					status_label.text = "Choose a texture under the project’s assets folder."
+			picker.queue_free())
+		add_child(picker)
+		picker.popup_centered_ratio(0.6))
+	return row
+
+func _cage_records() -> Array:
+	var records: Variant = document.data.get(canvas.shoreline_preview.cage_schema.MAP_KEY, [])
+	return records if records is Array else []
+
+func _sync_cage_canvas() -> void:
+	canvas.coastline_cages = _cage_records()
+	canvas.selected_coastline_cage = coastline_cage_index
+	canvas.show_coastline_cages = shoreline_panel_open and activity_tabs.current_tab == 2
+	canvas.queue_redraw()
+
+func _add_cage_controls(fields: VBoxContainer, base_profile: Resource) -> void:
+	var records := _cage_records()
+	if coastline_cage_index >= records.size():
+		coastline_cage_index = records.size() - 1
+	_sync_cage_canvas()
+	var buttons := HBoxContainer.new()
+	var options := OptionButton.new()
+	options.name = "CoastlineCageList"
+	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for index in records.size():
+		options.add_item("Cage %d" % (index + 1))
+	options.select(coastline_cage_index)
+	options.item_selected.connect(_select_coastline_cage)
+	buttons.add_child(options)
+	var draw_button := _add_button(buttons, "Draw Cage", func():
+		canvas.drawing_coastline_cage = true
+		canvas.grab_focus()
+		status_label.text = "Drag a rectangle across the shoreline. Esc cancels.")
+	draw_button.name = "DrawCoastlineCage"
+	fields.add_child(buttons)
+	var hint := Label.new()
+	hint.text = "Click a cage to select it. Drag inside to move it or drag a corner to resize it."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fields.add_child(hint)
+	if coastline_cage_index < 0 or not records[coastline_cage_index] is Dictionary:
+		return
+	var record: Dictionary = records[coastline_cage_index]
+	var rect: Rect2 = canvas.shoreline_preview.cage_schema.bounds(record)
+	if not rect.has_area():
+		_add_button(fields, "Remove Cage", _remove_coastline_cage)
+		return
+	var values := [rect.position.x, rect.position.y, rect.size.x, rect.size.y,
+		record.get("feather", canvas.shoreline_preview.cage_schema.DEFAULT_FEATHER)]
+	for axis in values.size():
+		var row := HBoxContainer.new()
+		var label := Label.new()
+		label.text = ["Left X", "Top Z", "Width", "Depth", "Edge Blend"][axis]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		var spin := SpinBox.new()
+		spin.min_value = [-1000.0, -1000.0, 0.1, 0.1, 0.0][axis]
+		spin.max_value = 1000.0
+		spin.allow_greater = true
+		spin.allow_lesser = axis < 2
+		spin.step = 0.05
+		spin.value = float(values[axis]) if values[axis] is float or values[axis] is int else 0.6
+		if axis == 4:
+			spin.tooltip_text = "World units to blend inward from the cage edge, up to half its smaller dimension."
+		spin.value_changed.connect(_set_cage_geometry.bind(axis))
+		row.add_child(spin)
+		fields.add_child(row)
+	_add_button(fields, "Remove Cage", _remove_coastline_cage)
+	var overrides: Variant = record.get("overrides", {})
+	if not overrides is Dictionary:
+		overrides = {}
+	_add_wave_properties(fields, base_profile.with_settings(overrides), _set_cage_override, overrides)
+	fields.add_child(HSeparator.new())
+
+func _commit_coastline_cages(records: Array, record_undo := true) -> void:
+	if record_undo:
+		_push_undo()
+	var preview := canvas.shoreline_preview
+	document.data[preview.cage_schema.MAP_KEY] = records
+	document.dirty = true
+	preview.set_cages(records, document.data.get(preview.defaults.MAP_KEY, {}))
+	_sync_cage_canvas()
+	_refresh_raw()
+	status_label.text = "● " + document.path.get_file() + " · Coastline cages updated"
+
+func _add_coastline_cage(bounds: Rect2) -> void:
+	var records := _cage_records().duplicate()
+	records.append({"bounds": [bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y], "overrides": {}})
+	coastline_cage_index = records.size() - 1
+	_commit_coastline_cages(records)
+	_refresh_metadata()
+
+func _select_coastline_cage(index: int) -> void:
+	coastline_cage_index = index
+	_refresh_metadata()
+
+func _cages_with_bounds(index: int, bounds: Rect2) -> Array:
+	var records := _cage_records().duplicate()
+	var record: Dictionary = records[index].duplicate()
+	record["bounds"] = [bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y]
+	records[index] = record
+	return records
+
+func _preview_coastline_cage_drag(index: int, bounds: Rect2) -> void:
+	var preview := canvas.shoreline_preview
+	preview.set_cages(_cages_with_bounds(index, bounds), document.data.get(preview.defaults.MAP_KEY, {}))
+
+func _finish_coastline_cage_drag(index: int, bounds: Rect2, commit: bool) -> void:
+	if commit:
+		_commit_coastline_cages(_cages_with_bounds(index, bounds))
+		_refresh_metadata()
+	else:
+		var preview := canvas.shoreline_preview
+		preview.set_cages(_cage_records(), document.data.get(preview.defaults.MAP_KEY, {}))
+
+func _remove_coastline_cage() -> void:
+	var records := _cage_records().duplicate()
+	records.remove_at(coastline_cage_index)
+	coastline_cage_index = mini(coastline_cage_index, records.size() - 1)
+	_commit_coastline_cages(records)
+	_refresh_metadata()
+
+func _set_cage_geometry(value: float, axis: int) -> void:
+	var records := _cage_records().duplicate(true)
+	var record: Dictionary = records[coastline_cage_index]
+	if axis == 4:
+		record["feather"] = value
+	else:
+		record.bounds[axis] = value
+	_commit_coastline_cages(records)
+
+func _set_cage_override(value: Variant, key: String, record_undo := true) -> void:
+	var records := _cage_records().duplicate(true)
+	var record: Dictionary = records[coastline_cage_index]
+	var overrides: Variant = record.get("overrides", {})
+	if not overrides is Dictionary:
+		overrides = {}
+	if value == null:
+		overrides.erase(key)
+	else:
+		overrides[key] = value
+	record["overrides"] = overrides
+	_commit_coastline_cages(records, record_undo)
+
+func _set_shoreline_setting(value: Variant, key: String, record_undo := true) -> void:
+	var preview := canvas.shoreline_preview
+	var settings_key: String = preview.defaults.MAP_KEY
+	var existing: Variant = document.data.get(settings_key, {})
+	var settings: Dictionary = existing.duplicate() if existing is Dictionary else {}
+	if settings.get(key) == value:
+		return
+	if record_undo:
+		_push_undo()
+	settings[key] = value
+	document.data[settings_key] = settings
+	document.dirty = true
+	preview.set_settings(settings)
+	if key in ["legacy_water_glisten_enabled", "offshore_glisten_intensity"]:
+		canvas.queue_redraw()
+	var inherited := metadata_box.find_child("Cage_" + key, true, false)
+	var override_toggle := metadata_box.find_child("Override_" + key, true, false) as CheckBox
+	if override_toggle != null and not override_toggle.button_pressed:
+		if inherited is SpinBox:
+			inherited.set_value_no_signal(value)
+		elif inherited is CheckBox:
+			inherited.set_pressed_no_signal(value)
+		elif inherited is ColorPickerButton:
+			inherited.color = Color.html(value)
+	_refresh_raw()
+	status_label.text = "● " + document.path.get_file() + " · Shoreline settings updated"
 
 func _refresh_metadata()->void:
 	for child in metadata_box.get_children(): metadata_box.remove_child(child); child.queue_free()
@@ -2557,6 +2981,8 @@ func _refresh_metadata()->void:
 	type_select.item_selected.connect(func(index):
 		_push_undo(); document.set_value("$.map_type", String(type_select.get_item_metadata(index))); _after_edit())
 	metadata_box.add_child(type_select)
+	if not _map_size_field().is_empty():
+		_add_shoreline_controls()
 	if document.data.get("origin") is Array:_add_metadata_vector("Origin", "origin", document.data.origin)
 	var size_field:=_map_size_field()
 	if not size_field.is_empty():_add_metadata_vector("Dimensions",size_field,document.data[size_field])

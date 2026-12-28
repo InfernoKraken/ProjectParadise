@@ -4,6 +4,7 @@ extends Control
 const BorderLayout := preload("res://core/map_border_layout.gd")
 const BridgeVisualLayout := preload("res://core/bridge_visual_layout.gd")
 const PolygonColliders := preload("res://core/polygon_colliders.gd")
+const ShorelinePreview := preload("res://ui/shoreline_preview.gd")
 
 const VIEWPORT_MARGIN_PIXELS := 128.0
 
@@ -150,11 +151,155 @@ var collision_polygon_selected_vertex:=-1
 var collision_polygon_drag_vertex:=-1
 var collision_polygon_drag_before:=PackedVector2Array()
 
+var terrain_layer: Node2D
+var shoreline_preview: ShorelinePreview
+signal coastline_cage_drawn(bounds: Rect2)
+signal coastline_cage_selected(index: int)
+signal coastline_cage_dragged(index: int, bounds: Rect2)
+signal coastline_cage_drag_finished(index: int, bounds: Rect2, commit: bool)
+const CAGE_CORNERS := [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]
+const CAGE_HANDLE_SIZE := 9.0
+var coastline_cages: Array = []
+var selected_coastline_cage := -1
+var show_coastline_cages := false
+var drawing_coastline_cage := false
+var _cage_start: Variant
+var _cage_rect := Rect2()
+var _cage_drag_index := -1
+var _cage_drag_corner := -1
+var _cage_drag_anchor := Vector2.ZERO
+var _cage_drag_original := Rect2()
+
+func cancel_coastline_draw() -> void:
+	drawing_coastline_cage = false
+	_cage_start = null
+	_cage_rect = Rect2()
+	if _cage_drag_index >= 0:
+		var index := _cage_drag_index
+		_cage_drag_index = -1
+		coastline_cage_drag_finished.emit(index, _cage_drag_original, false)
+	queue_redraw()
+
+func _coastline_input(event: InputEvent) -> bool:
+	if not show_coastline_cages:
+		return false
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if drawing_coastline_cage or _cage_drag_index >= 0:
+			cancel_coastline_draw()
+			return true
+	if _cage_drag_index >= 0:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			_update_cage_drag(event.position)
+			var index := _cage_drag_index
+			_cage_drag_index = -1
+			coastline_cage_drag_finished.emit(index, _cage_rect, not _cage_rect.is_equal_approx(_cage_drag_original))
+			_cage_rect = Rect2()
+			queue_redraw()
+			return true
+		if event is InputEventMouseMotion:
+			_update_cage_drag(event.position)
+			return true
+		return event is InputEventMouseButton
+	if not drawing_coastline_cage:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			return _begin_cage_drag(event.position)
+		return false
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			grab_focus()
+			_cage_start = screen_to_world(event.position).snapped(Vector2(0.1, 0.1))
+		elif _cage_start is Vector2:
+			var finish := screen_to_world(event.position).snapped(Vector2(0.1, 0.1))
+			var bounds := Rect2(_cage_start, finish - _cage_start).abs()
+			cancel_coastline_draw()
+			if bounds.size.x >= 0.1 and bounds.size.y >= 0.1:
+				coastline_cage_drawn.emit(bounds)
+		return true
+	if event is InputEventMouseMotion and _cage_start is Vector2:
+		_cage_rect = Rect2(_cage_start, screen_to_world(event.position) - _cage_start).abs()
+		queue_redraw()
+		return true
+	return false
+
+func _begin_cage_drag(screen_point: Vector2) -> bool:
+	var point := screen_to_world(screen_point)
+	var index := -1
+	var corner := -1
+	var rect := Rect2()
+	if selected_coastline_cage >= 0 and selected_coastline_cage < coastline_cages.size():
+		rect = shoreline_preview.cage_schema.bounds(coastline_cages[selected_coastline_cage])
+		if rect.has_area():
+			for slot in CAGE_CORNERS.size():
+				if _cage_handle_rect(rect.position + rect.size * CAGE_CORNERS[slot]).has_point(screen_point):
+					index = selected_coastline_cage
+					corner = slot
+					break
+			if index < 0 and _cage_handle_rect(rect.get_center()).has_point(screen_point):
+				index = selected_coastline_cage
+	if index < 0:
+		for candidate in range(coastline_cages.size() - 1, -1, -1):
+			rect = shoreline_preview.cage_schema.bounds(coastline_cages[candidate])
+			if rect.has_point(point):
+				index = candidate
+				break
+	if index < 0:
+		return false
+	grab_focus()
+	_cage_drag_index = index
+	_cage_drag_corner = corner
+	_cage_drag_anchor = point
+	_cage_drag_original = rect
+	_cage_rect = rect
+	if index != selected_coastline_cage:
+		coastline_cage_selected.emit(index)
+	return true
+
+func _update_cage_drag(screen_point: Vector2) -> void:
+	var delta := screen_to_world(screen_point) - _cage_drag_anchor
+	if snapping:
+		delta = delta.snapped(Vector2(0.05, 0.05))
+	var rect := _cage_drag_original
+	if _cage_drag_corner < 0:
+		rect.position += delta
+	else:
+		var corner: Vector2 = CAGE_CORNERS[_cage_drag_corner]
+		var moving := rect.position + rect.size * corner + delta
+		var fixed := rect.end - rect.size * corner
+		const MIN_SIZE := 0.1
+		moving.x = minf(moving.x, fixed.x - MIN_SIZE) if corner.x == 0.0 else maxf(moving.x, fixed.x + MIN_SIZE)
+		moving.y = minf(moving.y, fixed.y - MIN_SIZE) if corner.y == 0.0 else maxf(moving.y, fixed.y + MIN_SIZE)
+		rect = Rect2(fixed, moving - fixed).abs()
+	if not rect.is_equal_approx(_cage_rect):
+		_cage_rect = rect
+		coastline_cage_dragged.emit(_cage_drag_index, rect)
+		queue_redraw()
+
+func _cage_handle_rect(point: Vector2) -> Rect2:
+	var handle_size := Vector2.ONE * CAGE_HANDLE_SIZE
+	return Rect2(world_to_screen(point) - handle_size * 0.5, handle_size)
+
+func _draw_cage_outline(rect: Rect2, color: Color) -> void:
+	if rect.has_area():
+		draw_rect(Rect2(world_to_screen(rect.position), world_to_screen(rect.end) - world_to_screen(rect.position)), color, false, 2.0)
+
 func _ready() -> void:
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_CROSS
 	set_process_unhandled_key_input(true)
+	terrain_layer = Node2D.new()
+	terrain_layer.show_behind_parent = true
+	terrain_layer.draw.connect(_draw_terrain_layer)
+	add_child(terrain_layer)
+
+func set_shoreline_map(data: Dictionary) -> void:
+	if shoreline_preview == null:
+		shoreline_preview = ShorelinePreview.new()
+		shoreline_preview.show_behind_parent = true
+		add_child(shoreline_preview)
+		var animated_water := visual_texture(RUNTIME_TERRAIN_TEXTURES.water, "water_generic_glisten")
+		shoreline_preview.configure(project_root, _runtime_terrain_texture("sand"), animated_water, _texture_for)
+	shoreline_preview.set_map(data)
 
 func set_document_objects(new_objects: Array[Dictionary], new_map_size: Vector2, new_map_center:Vector2=Vector2.ZERO) -> void:
 	objects = new_objects
@@ -190,7 +335,7 @@ func _show_editor_geometry() -> bool:
 var habitat_preview: Dictionary = {}
 var habitat_pen_texture := ""
 
-func _draw() -> void:
+func _draw_terrain_layer() -> void:
 	water_clip_grid.clear();water_clip_walls.clear()
 	for object in objects:
 		if String(object.get("shape",""))=="terrain":water_clip_grid[Vector2i(roundi(object.position.x),roundi(object.position.z))]=String(object.get("label",""))
@@ -198,30 +343,51 @@ func _draw() -> void:
 			var points:Array=[]
 			for point:Vector2 in object.get("wall_points",[]):points.append([point.x,point.y])
 			water_clip_walls.append({"type":"wall.fence","points":points,"disabled_segments":object.get("disabled_segments",[])})
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#151a20"))
+	terrain_layer.draw_rect(Rect2(Vector2.ZERO, size), Color("#151a20"))
 	var bounds := _map_bounds_rect()
-	if placement_preview or script_read_only:
-		_draw_ground(bounds)
-	else:
-		_draw_ground(bounds)
+	_draw_ground(bounds)
+	if _show_editor_geometry():
 		_draw_grid()
+	if not habitat_preview.is_empty():
+		var pen := _texture_for(habitat_pen_texture)
+		if pen != null:
+			terrain_layer.draw_texture_rect(pen, bounds, false, Color(1, 1, 1, 0.45))
+	for object in _visible_draw_objects():
+		if _draw_rank(object) == 0:
+			_draw_object(object, terrain_layer)
+
+func _draw() -> void:
+	terrain_layer.queue_redraw()
+	if shoreline_preview != null:
+		shoreline_preview.position = world_to_screen(Vector2.ZERO)
+		shoreline_preview.scale = pixels_per_unit * zoom * _ground_projection()
+	var bounds := _map_bounds_rect()
+	if _show_editor_geometry():
 		draw_rect(bounds, Color("#7dab85"), false, 2.0)
 		if map_resize_enabled:
 			draw_rect(_resize_handle(bounds), Color("#a6f06c"), true)
 			draw_rect(_resize_handle(bounds), Color("#eaffd8"), false, 2.0)
-	if not habitat_preview.is_empty():
-		var pen := _texture_for(habitat_pen_texture)
-		if pen != null:
-			draw_texture_rect(pen, bounds, false, Color(1, 1, 1, 0.45))
 	var visible_objects:=_visible_draw_objects()
 	# Border billboards can extend over playable floor, especially on the south.
 	# Draw ground first so terrain cannot erase those inward-facing walls.
-	for object in visible_objects:
-		if _draw_rank(object)==0:_draw_object(object)
 	if placement_preview:_draw_map_borders(false)
 	for object in visible_objects:
 		if _draw_rank(object)!=0:_draw_object(object)
 	if placement_preview:_draw_map_borders(true)
+	if show_coastline_cages and shoreline_preview != null:
+		for index in coastline_cages.size():
+			if index != selected_coastline_cage:
+				_draw_cage_outline(shoreline_preview.cage_schema.bounds(coastline_cages[index]), Color("#83e2d9"))
+		if selected_coastline_cage >= 0 and selected_coastline_cage < coastline_cages.size():
+			var rect: Rect2 = _cage_rect if _cage_drag_index == selected_coastline_cage else shoreline_preview.cage_schema.bounds(coastline_cages[selected_coastline_cage])
+			var color := Color("#fff493")
+			_draw_cage_outline(rect, color)
+			if rect.has_area() and not drawing_coastline_cage:
+				for corner: Vector2 in CAGE_CORNERS:
+					draw_rect(_cage_handle_rect(rect.position + rect.size * corner), color)
+				draw_rect(_cage_handle_rect(rect.get_center()), color, false, 2.0)
+		if drawing_coastline_cage:
+			_draw_cage_outline(_cage_rect, Color.WHITE)
 	if not habitat_preview.is_empty():
 		draw_rect(bounds, Color("#e0ba82"), false, 3)
 		var wander: Array = habitat_preview.wander_bounds
@@ -310,8 +476,7 @@ func _draw_border_strip(strip: Rect2, anchor: Vector2, dimensions: Vector2i, cel
 		_draw_border_art(item.center, item.art, screen_strip)
 
 func _draw_border_tile(tile: Rect2, clipped: Rect2, terrain: String) -> void:
-	var animation := "water_generic_glisten" if terrain == "water" else ""
-	var texture := visual_texture(String(RUNTIME_TERRAIN_TEXTURES.get(terrain, "")), animation)
+	var texture := _runtime_terrain_texture(terrain)
 	if texture == null: return
 	var scale := pixels_per_unit * zoom * _ground_projection()
 	var destination := Rect2(world_to_screen(clipped.position), clipped.size * scale)
@@ -379,19 +544,20 @@ func _draw_ground(bounds: Rect2) -> void:
 	var texture := _runtime_terrain_texture(base_terrain_type)
 	if texture == null: texture = _texture_for(base_terrain_texture_path)
 	if texture != null:
-		_draw_preview_tiled_texture(texture,bounds,_runtime_terrain_tint(base_terrain_type))
+		_draw_preview_tiled_texture(texture,bounds,_runtime_terrain_tint(base_terrain_type),terrain_layer)
 	else:
-		draw_rect(bounds, Color("#294332"), true)
+		terrain_layer.draw_rect(bounds, Color("#294332"), true)
 
 func _ground_projection()->Vector2:
 	# All editor tools operate on the same 45-degree ground plane as gameplay.
 	return Vector2(1.0,sqrt(0.5))
 
-func _draw_preview_tiled_texture(texture:Texture2D,rect:Rect2,tint:Color=Color.WHITE)->void:
+func _draw_preview_tiled_texture(texture:Texture2D,rect:Rect2,tint:Color=Color.WHITE,target:CanvasItem=null)->void:
+	if target==null:target=self
 	var tile_scale:=Vector2.ONE*pixels_per_unit*zoom*_ground_projection()/texture.get_size()
-	draw_set_transform(rect.position,0.0,tile_scale)
-	draw_texture_rect(texture,Rect2(Vector2.ZERO,rect.size/tile_scale),true,tint)
-	draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+	target.draw_set_transform(rect.position,0.0,tile_scale)
+	target.draw_texture_rect(texture,Rect2(Vector2.ZERO,rect.size/tile_scale),true,tint)
+	target.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 
 func _draw_grid() -> void:
 	var spacing := grid_size * pixels_per_unit * zoom * _ground_projection()
@@ -399,12 +565,12 @@ func _draw_grid() -> void:
 	var center := size * 0.5 + pan
 	var x := fposmod(center.x, spacing.x)
 	while x < size.x:
-		draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#34404b"), 1.0); x += spacing.x
+		terrain_layer.draw_line(Vector2(x, 0), Vector2(x, size.y), Color("#34404b"), 1.0); x += spacing.x
 	var y := fposmod(center.y, spacing.y)
 	while y < size.y:
-		draw_line(Vector2(0, y), Vector2(size.x, y), Color("#34404b"), 1.0); y += spacing.y
-	draw_line(Vector2(center.x, 0), Vector2(center.x, size.y), Color("#6c8296"), 1.5)
-	draw_line(Vector2(0, center.y), Vector2(size.x, center.y), Color("#6c8296"), 1.5)
+		terrain_layer.draw_line(Vector2(0, y), Vector2(size.x, y), Color("#34404b"), 1.0); y += spacing.y
+	terrain_layer.draw_line(Vector2(center.x, 0), Vector2(center.x, size.y), Color("#6c8296"), 1.5)
+	terrain_layer.draw_line(Vector2(0, center.y), Vector2(size.x, center.y), Color("#6c8296"), 1.5)
 
 func begin_collision_polygon_editor(points: Array, closed: bool, reference: Vector2 = Vector2.ZERO) -> void:
 	active_collision_reference = reference
@@ -551,7 +717,8 @@ func _uncached_object_draw_bounds(object:Dictionary)->Rect2:
 		bounds=bounds.merge(Transform2D(deg_to_rad(float(object.get("rotation_degrees",0))),center)*Rect2(Vector2(-art_size.x*0.5,-art_size.y),art_size))
 	return bounds
 
-func _draw_object(object: Dictionary) -> void:
+func _draw_object(object: Dictionary, target: CanvasItem = null) -> void:
+	if target == null: target = self
 	if object.get("field") == "asset_collision": return
 	if (placement_preview or script_read_only) and not bool(object.get("preview_visible",true)):return
 	if String(object.get("shape",""))=="wall":
@@ -578,13 +745,13 @@ func _draw_object(object: Dictionary) -> void:
 		# Canonical painted cells use the same terrain source as the runtime base,
 		# rather than the catalog thumbnail. Transition seams remain runtime-derived
 		# data, but every authored terrain identity is now previewed faithfully.
-		if String(object.get("shape", ""))=="terrain" and (placement_preview or script_read_only):
+		if String(object.get("shape", ""))=="terrain" and (placement_preview or script_read_only or object.get("label") == "water"):
 			var runtime_texture:=_runtime_terrain_texture(String(object.get("label", "")))
 			if runtime_texture!=null:texture=runtime_texture
 		if texture != null:
 			if String(object.get("shape",""))=="terrain" and String(object.get("label",""))=="water" and (placement_preview or script_read_only):
 				var regions:=preload("res://core/wall_water_clip.gd").regions(Vector2i(roundi(position.x),roundi(position.z)),water_clip_grid,water_clip_walls)
-				for region:Rect2 in regions:_draw_preview_tiled_texture(texture,Rect2(world_to_screen(region.position),region.size*pixels_per_unit*zoom*_ground_projection()))
+				for region:Rect2 in regions:_draw_preview_tiled_texture(texture,Rect2(world_to_screen(region.position),region.size*pixels_per_unit*zoom*_ground_projection()),Color.WHITE,target)
 				return
 			# Gameplay repeats block textures across the serialized X/Z dimensions.
 			# Tile the same source art here so large interior floors and thin wall
@@ -592,16 +759,16 @@ func _draw_object(object: Dictionary) -> void:
 			if String(object.get("universal_type","")).begins_with("decal."):
 				var dimensions:=Vector2(object.size.x,object.size.z)*pixels_per_unit*zoom
 				var transform:=Transform2D(0,_ground_projection(),0,center)*Transform2D(-deg_to_rad(float(object.get("rotation_degrees",0.0))),Vector2.ZERO)
-				draw_set_transform_matrix(transform)
-				draw_texture_rect(texture,Rect2(-dimensions*0.5,dimensions),false)
-				draw_set_transform(Vector2.ZERO)
+				target.draw_set_transform_matrix(transform)
+				target.draw_texture_rect(texture,Rect2(-dimensions*0.5,dimensions),false)
+				target.draw_set_transform(Vector2.ZERO)
 			elif String(object.get("universal_type","")).begins_with("tile."):
-				draw_set_transform(center,deg_to_rad(float(object.get("rotation_degrees",0.0))),Vector2.ONE)
-				draw_texture_rect(texture,Rect2(-rect.size*0.5,rect.size),false,Color(1,1,1,0.96))
-				draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
-			else:_draw_preview_tiled_texture(texture,rect,_runtime_terrain_tint(String(object.get("label", ""))))
+				target.draw_set_transform(center,deg_to_rad(float(object.get("rotation_degrees",0.0))),Vector2.ONE)
+				target.draw_texture_rect(texture,Rect2(-rect.size*0.5,rect.size),false,Color(1,1,1,0.96))
+				target.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+			else:_draw_preview_tiled_texture(texture,rect,_runtime_terrain_tint(String(object.get("label", ""))),target)
 		else:
-			draw_rect(rect, Color(color, 0.32), true)
+			target.draw_rect(rect, Color(color, 0.32), true)
 	else:
 		var texture:Texture2D = object.get("resolved_texture") if object.has("resolved_texture") else _texture_for(String(object.get("texture", "")))
 		if texture != null:
@@ -614,21 +781,21 @@ func _draw_object(object: Dictionary) -> void:
 				var display_height := float(object.get("display_height", footprint.y))
 				draw_size = Vector2(display_height * aspect, display_height) * pixels_per_unit * zoom
 			var rotation_radians:=deg_to_rad(float(object.get("rotation_degrees",0.0)))
-			draw_set_transform(center,rotation_radians,Vector2(-1,1) if bool(object.get("mirror_x",false)) else Vector2.ONE)
-			draw_texture_rect(texture,Rect2(Vector2(-draw_size.x*0.5,-draw_size.y),draw_size),false,Color(1,1,1,0.9))
-			draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+			target.draw_set_transform(center,rotation_radians,Vector2(-1,1) if bool(object.get("mirror_x",false)) else Vector2.ONE)
+			target.draw_texture_rect(texture,Rect2(Vector2(-draw_size.x*0.5,-draw_size.y),draw_size),false,Color(1,1,1,0.9))
+			target.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 		else:
-			draw_circle(center, maxf(7.0, footprint.x * pixels_per_unit * zoom * 0.35), Color(color, 0.8))
-			draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), Color.WHITE, 2)
-			draw_line(center + Vector2(0, -6), center + Vector2(0, 6), Color.WHITE, 2)
+			target.draw_circle(center, maxf(7.0, footprint.x * pixels_per_unit * zoom * 0.35), Color(color, 0.8))
+			target.draw_line(center + Vector2(-6, 0), center + Vector2(6, 0), Color.WHITE, 2)
+			target.draw_line(center + Vector2(0, -6), center + Vector2(0, 6), Color.WHITE, 2)
 	if String(object.id) == selected_id and _show_editor_geometry() and not collision_polygon_active and edited_collision_id.is_empty():
-		draw_rect(rect.grow(3), Color("#ffe16b"), false, 3.0)
-		if _is_scalable(object): draw_rect(_resize_handle(rect), Color("#ffe16b"), true)
+		target.draw_rect(rect.grow(3), Color("#ffe16b"), false, 3.0)
+		if _is_scalable(object): target.draw_rect(_resize_handle(rect), Color("#ffe16b"), true)
 	elif selected_ids.has(String(object.id)) and _show_editor_geometry() and not collision_polygon_active and edited_collision_id.is_empty():
-		draw_rect(rect.grow(2), Color("#72d7ff"), false, 2.0)
-	if validation_error_ids.has(String(object.id)) and _show_editor_geometry():draw_rect(rect.grow(2),Color("#ff3344"),false,3.0)
+		target.draw_rect(rect.grow(2), Color("#72d7ff"), false, 2.0)
+	if validation_error_ids.has(String(object.id)) and _show_editor_geometry():target.draw_rect(rect.grow(2),Color("#ff3344"),false,3.0)
 	var label := String(object.get("label", object.get("field", "object")))
-	if _show_editor_geometry() and not _is_terrain_object(object): draw_string(get_theme_default_font(), center + Vector2(7, -7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	if _show_editor_geometry() and not _is_terrain_object(object): target.draw_string(get_theme_default_font(), center + Vector2(7, -7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 
 func _bridge_art_rect(object: Dictionary) -> Rect2:
 	var horizontal: bool = object.get("bridge_orientation", "horizontal") == "horizontal"
@@ -796,7 +963,10 @@ func _texture_for(relative_path: String) -> Texture2D:
 	return texture
 
 func _runtime_terrain_texture(terrain_type:String)->Texture2D:
-	return _texture_for(String(RUNTIME_TERRAIN_TEXTURES.get(terrain_type,"")))
+	var path := String(RUNTIME_TERRAIN_TEXTURES.get(terrain_type, ""))
+	if terrain_type == "water":
+		return shoreline_preview.water_texture() if shoreline_preview != null else visual_texture(path, "water_generic_glisten")
+	return _texture_for(path)
 
 func _runtime_terrain_tint(terrain_type:String)->Color:
 	# Keep the forest floor's runtime color treatment in the preview. Other
@@ -846,16 +1016,16 @@ func _draw_rank(object:Dictionary)->int:
 	# Navigation handles stay accessible over roofs in editing mode. Preview
 	# retains runtime depth ordering (including hidden warp sprites).
 	if _show_editor_geometry() and String(object.get("role", "")) == "marker": return 100
-	if int(object.get("render_band",0))>0:return 5
+	if int(object.get("render_band",0))>0:return 6
 	if _is_terrain_object(object):return 0
 	if String(object.get("universal_type","")).begins_with("decal."):return 1
-	if placement_preview and String(object.get("field","")) in ["wall_blocks","furnishings"]:return 4
-	if String(object.get("universal_type","")).begins_with("background.citybuilding"):return 1
-	if String(object.get("field",""))=="wall_blocks":return 1
-	if object.get("shape","")=="rectangle":return 2
-	if String(object.get("water_kind",""))=="submerged":return 3
-	if String(object.get("field",""))=="furnishings":return 3
-	return 4
+	if placement_preview and String(object.get("field","")) in ["wall_blocks","furnishings"]:return 5
+	if String(object.get("universal_type","")).begins_with("background.citybuilding"):return 2
+	if String(object.get("field",""))=="wall_blocks":return 2
+	if object.get("shape","")=="rectangle":return 3
+	if String(object.get("water_kind",""))=="submerged":return 4
+	if String(object.get("field",""))=="furnishings":return 4
+	return 5
 
 func _draws_before(a:Dictionary,b:Dictionary)->bool:
 	var rank_a:=_draw_rank(a);var rank_b:=_draw_rank(b)
@@ -930,6 +1100,7 @@ func _draw_script_paths() -> void:
 		if not points.is_empty(): draw_string(get_theme_default_font(),points[0]+Vector2(8,18),str(path.type)+" Â· "+str(path.name),HORIZONTAL_ALIGNMENT_LEFT,-1,12,color)
 
 func _gui_input(event: InputEvent) -> void:
+	if _coastline_input(event):accept_event();return
 	if _map_resize_input(event):accept_event();return
 	if script_read_only:
 		if event is InputEventMouseButton:
@@ -1289,7 +1460,7 @@ func _selection_mode_allows(object:Dictionary)->bool:
 func _is_terrain_object(object:Dictionary)->bool:
 	var field:=String(object.get("field",""))
 	var type_id:=String(object.get("universal_type",""))
-	return String(object.get("role",""))=="terrain" or field in ["terrain_tiles","water_blocks","sand_blocks","floor_blocks"] or type_id.begins_with("tile.") or type_id.begins_with("terrain.") or type_id=="block.water"
+	return String(object.get("role",""))=="terrain" or field in ["terrain_tiles","water_blocks","sand_blocks","floor_blocks"] or type_id.begins_with("tile.") or type_id.begins_with("terrain.") or type_id in ["block.water", "block.sand"]
 
 func _wall_anchor_at(object:Dictionary,screen_position:Vector2)->int:
 	var points:Array=object.get("wall_points",[])

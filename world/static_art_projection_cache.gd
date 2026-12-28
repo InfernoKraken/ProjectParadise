@@ -23,10 +23,17 @@ static func update(entry:Dictionary,camera:Camera3D,enabled:bool,geometry_key:Ar
 		entry["projection_sort_world"]=sort_world
 		entry["projection_bounds"]=Rect2(box.position-screen_origin,box.size)
 		entry["projection_rebuilds"]=int(entry.get("projection_rebuilds",0))+1
-	var bounds:Rect2=entry.projection_bounds
-	bounds.position+=screen_origin
 	var viewport:=Rect2(Vector2.ZERO,camera.get_viewport().get_visible_rect().size).grow(View.PRELOAD_MARGIN_PIXELS)
-	root.visible=viewport.intersects(bounds,true)
+	return pan(entry,camera,viewport,screen_origin)
+
+
+static func pan(entry: Dictionary, camera: Camera3D, viewport: Rect2, screen_origin: Vector2) -> bool:
+	var root: Node2D = entry.sort_root
+	var bounds: Rect2 = entry.projection_bounds
+	bounds.position += screen_origin
+	var visible := viewport.intersects(bounds, true)
+	if root.visible != visible:
+		root.visible = visible
 	if root.visible:
 		var position:=camera.unproject_position(entry.projection_sort_world)
 		if root.position!=position:root.position=position

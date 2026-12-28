@@ -1,7 +1,7 @@
 extends RefCounted
 
 const WaterClip := preload("res://tools/map_editor/core/wall_water_clip.gd")
-const CHUNK_SIZE := 16
+const CHUNK_SIZE := preload("res://world/shoreline_wave_field.gd").CHUNK_SIZE
 
 # Keep per-cell UVs and clipped shore geometry, but submit one mesh per terrain
 # per chunk. Authoring and gameplay continue to use the original terrain grid.
@@ -45,7 +45,8 @@ static func build_transitions(cells:Array[Dictionary],clip:PackedVector2Array=Pa
 			builders[key]={"texture":texture,"surface":surface,"chunk":chunk,"cells":[],"operation_count":0}
 		var batch:Dictionary=builders[key]
 		var rect:Rect2=cell.rect
-		_append_plane(batch.surface,rect,0.405+float(cell.priority)*0.002,clip)
+		for region: Rect2 in cell.get("regions", [rect]):
+			_append_plane(batch.surface,region,0.405+float(cell.priority)*0.002,clip)
 		batch.cells.append({"tile":tile,"rect":rect,"priority":cell.priority,"patches":cell.get("patches",[])})
 		batch.operation_count+=cell.get("patches",[]).size()
 	var result:Array[Dictionary]=[]

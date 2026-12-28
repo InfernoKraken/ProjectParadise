@@ -17,7 +17,12 @@ static func load_catalog(path: String) -> AssetCatalog:
 	catalog.entries.append({"type_id":"structure.canal_lock", "display_name":"Canal Lock (Animated)", "category":"Watercraft & Canal", "preview_texture":"assets/animations/canal_locks_main_frame_0.png", "scale_mode":"target_height", "display_height":4.0, "default_size":[6.0,2.0,0.4], "default_y":0.0, "footprint":"serialized size.xz", "snap":0.1, "collision":{"shape":"box","from_serialized_size":true}, "serialization":{"kind":"object","fields":["objects"],"object_type":"structure.canal_lock"}, "coordinate_space":"map_local"})
 	catalog._append_imported_overworld_sprites(path)
 	catalog._apply_animation_previews(path)
-	for entry in catalog.entries: catalog.by_id[String(entry.get("type_id", ""))] = entry
+	for entry: Dictionary in catalog.entries:
+		catalog.by_id[String(entry.get("type_id", ""))] = entry
+		for variant: Dictionary in entry.get("variants", []):
+			var legacy_type := String(variant.get("legacy_type_id", ""))
+			if not legacy_type.is_empty():
+				catalog.by_id[legacy_type] = entry
 	return catalog
 
 func _append_imported_overworld_sprites(catalog_path: String) -> void:
@@ -27,9 +32,14 @@ func _append_imported_overworld_sprites(catalog_path: String) -> void:
 	var project_root := catalog_path.get_base_dir().get_base_dir().get_base_dir().get_base_dir()
 	var asset_root := project_root.path_join("assets/overworld")
 	water_decoration = load(project_root.path_join("world/water_decoration.gd"))
-	_append_imported_directory(asset_root, project_root)
+	var catalog_textures := {}
+	for entry: Dictionary in entries:
+		catalog_textures[String(entry.get("preview_texture", ""))] = true
+		for variant: Dictionary in entry.get("variants", []):
+			catalog_textures[String(variant.get("preview_texture", ""))] = true
+	_append_imported_directory(asset_root, project_root, catalog_textures)
 
-func _append_imported_directory(directory_path: String, project_root: String) -> void:
+func _append_imported_directory(directory_path: String, project_root: String, catalog_textures: Dictionary) -> void:
 	var directory := DirAccess.open(directory_path)
 	if directory == null: return
 	directory.list_dir_begin()
@@ -39,7 +49,7 @@ func _append_imported_directory(directory_path: String, project_root: String) ->
 			var absolute_path := directory_path.path_join(name)
 			var relative_path := absolute_path.trim_prefix(project_root.path_join(""))
 			if relative_path.begins_with("/") or relative_path.begins_with("\\"): relative_path = relative_path.substr(1)
-			if not relative_path.contains("terrain_masks/") and not relative_path.begins_with("assets/overworld/anim/") and not entries.any(func(entry): return String(entry.get("preview_texture", "")) == relative_path):
+			if not relative_path.contains("terrain_masks/") and not relative_path.begins_with("assets/overworld/anim/") and not catalog_textures.has(relative_path):
 				_append_imported_sprite(relative_path,name.get_basename(),project_root)
 		name = directory.get_next()
 	directory.list_dir_end()
@@ -50,7 +60,7 @@ func _append_imported_directory(directory_path: String, project_root: String) ->
 	name = directory.get_next()
 	while not name.is_empty():
 		if directory.current_is_dir() and not name.begins_with("."):
-			_append_imported_directory(directory_path.path_join(name), project_root)
+			_append_imported_directory(directory_path.path_join(name), project_root, catalog_textures)
 		name = directory.get_next()
 	directory.list_dir_end()
 

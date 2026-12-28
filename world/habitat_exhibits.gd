@@ -232,7 +232,6 @@ func install(slot: String, species: String, prepared: Dictionary) -> bool:
 	game._attach_sorted_world_entries()
 	game.collision_regions_dirty = true
 	game._set_active_visual_region(game._current_location())
-	game._update_sort_canvas()
 	return true
 
 func _update_lectern(slot: String) -> void:

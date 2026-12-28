@@ -10,5 +10,11 @@
 		"interaction_text": "",
 		"sprite": "Tug",
 		"type": "vehicle"
+	},
+	"4": {
+		"hidden": false,
+		"interaction_text": "",
+		"sprite": "Young Man",
+		"type": "human"
 	}
 }

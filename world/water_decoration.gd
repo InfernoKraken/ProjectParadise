@@ -1,5 +1,7 @@
 extends RefCounted
 
+const SURFACE_TINT := Color(0.12, 0.52, 0.72, 0.32)
+
 # Filename families are the authoring contract. Semi-submerged is a later step.
 static func kind(asset_path: String) -> String:
 	var filename := asset_path.get_file().get_basename()

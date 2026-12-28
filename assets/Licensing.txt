@@ -1,0 +1,10 @@
+Water Caustic Textures:
+- License: CC0 (public domain dedication).
+- Format: PNG.
+- Seamless: Yes.
+- Package: Multiple caustic textures in a 770.9 KB ZIP archive.
+- Submitted by: Calinou, March 8, 2015. 
+  opengameart.org
+
+
+All other assets generated with ChatGPT's Image model 2.0 and later, with significant human edits using Gimp.

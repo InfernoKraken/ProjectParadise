@@ -30,6 +30,13 @@ func _run() -> void:
 	art.add_child(sprite)
 	controller.update_overworld_lights(camera,art,[])
 	assert(controller.shared_light_values.size() == 4)
+	_check_world_registration(controller, camera, art, world, texture)
+	var local_light := {"position": Vector3.ZERO, "radius": 2.0}
+	controller.update_overworld_lights(camera, art, [local_light, local_light])
+	var light_texture := controller.light_texture
+	controller.update_overworld_lights(camera, art, [local_light])
+	assert(controller.light_texture == light_texture and controller.light_count == 1)
+	controller.update_overworld_lights(camera, art, [])
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		var dark := root.get_texture().get_image().get_pixelv(Vector2i(center))
@@ -56,8 +63,58 @@ func _run() -> void:
 		var indoor := root.get_texture().get_image().get_pixelv(Vector2i(center))
 		assert(indoor.get_luminance() > 0.95)
 		assert(controller.shared_light_values.overworld_light_count == 0)
+		var submerged := Sprite2D.new()
+		submerged.texture = texture
+		submerged.position = center - Vector2(80, 0)
+		submerged.set_meta("overworld_submerged", true)
+		art.add_child(submerged)
+		controller.update_overworld_lights(camera, art, [])
+		await RenderingServer.frame_post_draw
+		var rendered := root.get_texture().get_image()
+		var tinted := rendered.get_pixelv(Vector2i(submerged.position))
+		assert(tinted.b > tinted.r + 0.08 and tinted.get_luminance() < indoor.get_luminance())
+		assert(rendered.get_pixelv(Vector2i(center)) == indoor)
+		assert(submerged.material == controller.submerged_material)
+		controller.set_canvas_light_source(submerged, true)
+		assert(submerged.material == controller.submerged_emissive_material)
+		controller.set_canvas_light_source(submerged, false)
+		assert(submerged.material == controller.submerged_material)
 	controller.free()
 	art.free()
 	world.free()
 	print("SHARED_OVERWORLD_LIGHTING_PASSED: shared state, late materials, rendered night, local light and indoor reset")
 	quit()
+
+
+func _check_world_registration(controller: DayNightController, camera: Camera3D, art: Node2D, world: Node3D, texture: Texture2D) -> void:
+	var sprite := Sprite3D.new()
+	sprite.position.x = 100.0
+	sprite.texture = texture
+	world.add_child(sprite)
+	sprite.add_to_group("day_night_world_sprites")
+	var terrain := MeshInstance3D.new()
+	terrain.material_override = StandardMaterial3D.new()
+	terrain.add_to_group("day_night_terrain")
+	world.add_child(terrain)
+	controller.update_overworld_lights(camera, art, [])
+	var material := sprite.material_override as ShaderMaterial
+	assert(material != null and material.get_shader_parameter("albedo_texture") == texture)
+	assert(terrain.material_override is ShaderMaterial)
+
+	var next_texture := ImageTexture.create_from_image(texture.get_image())
+	sprite.texture = next_texture
+	assert(material.get_shader_parameter("albedo_texture") == next_texture)
+	sprite.hide()
+	sprite.texture = texture
+	assert(material.get_shader_parameter("albedo_texture") == next_texture)
+	sprite.show()
+	assert(material.get_shader_parameter("albedo_texture") == texture)
+
+	var generation := controller.material_update_generation
+	var unrelated := MeshInstance3D.new()
+	world.add_child(unrelated)
+	controller.update_overworld_lights(camera, art, [])
+	assert(controller.material_update_generation == generation and sprite.material_override == material)
+	unrelated.free()
+	terrain.free()
+	sprite.free()

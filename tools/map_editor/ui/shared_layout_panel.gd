@@ -26,26 +26,37 @@ func _rebuild() -> void:
 	for child in get_children(): remove_child(child); child.queue_free()
 	_label("SHARED INSTANCES")
 	var picker := OptionButton.new(); picker.name = "SharedInstancePicker"; picker.fit_to_longest_item = false; add_child(picker)
+	picker.add_item("Base layout")
+	picker.set_item_metadata(0, -1)
+	picker.select(0)
 	var selected := -1
 	for index in instances.size():
-		picker.add_item(String(instances[index].get("id", "Invalid instance")))
-		if String(instances[index].get("id", "")) == selected_id: selected = index
-	if selected < 0 and not instances.is_empty(): selected = 0
-	if selected >= 0:
-		picker.select(selected); selected_id = String(instances[selected].id)
-	picker.disabled = instances.is_empty()
-	picker.item_selected.connect(func(index): selected_id = String(instances[index].id); selection_changed.emit(selected_id); _rebuild())
+		var instance: Variant = instances[index]
+		if not instance is Dictionary or not instance.get("id") is String or instance.id.is_empty(): continue
+		picker.add_item(instance.id)
+		picker.set_item_metadata(picker.item_count - 1, index)
+		if instance.id == selected_id:
+			selected = index
+			picker.select(picker.item_count - 1)
+	picker.disabled = picker.item_count == 1
+	picker.item_selected.connect(func(item):
+		var index := int(picker.get_item_metadata(item))
+		selected_id = String(instances[index].id) if index >= 0 else ""
+		selection_changed.emit(selected_id)
+		_rebuild())
 	var add := Button.new(); add.name = "AddSharedInstance"; add.text = "+ Add Instance"; add_child(add)
 	add.pressed.connect(_add_instance)
 	if selected < 0:
-		_label("Add an instance, then choose its NPCs and exit. Changes are saved with the map.")
+		if picker.disabled: _label("Add an instance to choose its NPCs and exit.")
 		return
 	details = VBoxContainer.new(); add_child(details)
-	_label("Editing: " + selected_id + " (canvas shows the base layout)", details)
+	_label("Select an NPC on the canvas to edit it.", details)
+	if not instances[selected].has("npcs"):
+		_label("This instance inherits NPC placements from the base layout.", details)
 	_label("NPCs in this instance", details)
 	var placements := _npc_choices()
 	if placements.is_empty(): _label("Add NPCs using the normal NPC tools first.", details)
-	var current: Array = instances[selected].get("npcs", map_data.get("npcs", []))
+	var current := _placements(instances[selected].get("npcs", map_data.get("npcs", [])))
 	for placement: Dictionary in placements:
 		var id := int(placement.id)
 		var enabled := CheckBox.new(); enabled.name = "InstanceNpc%d" % id
@@ -58,13 +69,18 @@ func _rebuild() -> void:
 	for field: String in fields:
 		_add_exit(selected, field)
 	_label("In the city warp Inspector, select this map and instance: " + selected_id + ". Save both maps.", details)
-	_label("Unchecked NPCs are excluded explicitly. NPC positions come from existing placements; scripts and custom positions remain available in Advanced JSON.", details)
+	_label("Unchecked NPCs are excluded from this instance. Instance scripts can be edited in Advanced JSON.", details)
+
+func _placements(value: Variant) -> Array:
+	if not value is Array: return []
+	return value.filter(func(record): return record is Dictionary and (record.get("id") is int or record.get("id") is float))
 
 func _npc_choices() -> Array:
 	var choices := {}
-	for record: Dictionary in map_data.get("npcs", []): choices[int(record.id)] = record
-	for instance: Dictionary in instances:
-		for record: Dictionary in instance.get("npcs", []):
+	for record: Dictionary in _placements(map_data.get("npcs", [])): choices[int(record.id)] = record
+	for instance: Variant in instances:
+		if not instance is Dictionary: continue
+		for record: Dictionary in _placements(instance.get("npcs", [])):
 			if not choices.has(int(record.id)): choices[int(record.id)] = record
 	for key: String in definitions:
 		if key.is_valid_int() and not choices.has(int(key)):
@@ -76,14 +92,15 @@ func _npc_choices() -> Array:
 
 func _add_instance() -> void:
 	var number := 1
-	while instances.any(func(record): return String(record.get("id", "")) == "house_%d" % number): number += 1
+	while instances.any(func(record): return record is Dictionary and record.get("id") == "house_%d" % number): number += 1
 	selected_id = "house_%d" % number
 	instances.append({"id":selected_id, "npcs":[], "warp_destinations":{}})
 	instances_changed.emit(instances.duplicate(true), selected_id)
 
 func _set_npc(index: int, placement: Dictionary, included: bool) -> void:
-	var current: Array = instances[index].get("npcs", map_data.get("npcs", [])).duplicate(true)
-	current = current.filter(func(record): return int(record.get("id", 0)) != int(placement.id))
+	var current: Variant = instances[index].get("npcs", map_data.get("npcs", []))
+	if not current is Array: return
+	current = current.filter(func(record): return not record is Dictionary or record.get("id") != placement.id)
 	if included: current.append(placement.duplicate(true))
 	instances[index]["npcs"] = current
 	instances_changed.emit(instances.duplicate(true), selected_id)

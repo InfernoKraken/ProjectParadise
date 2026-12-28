@@ -11,6 +11,8 @@ const WINDOW_STEP := 4.0
 var _overlay_shader:Shader
 
 var _layer := 1
+var _animated_water := true
+var _offshore_glisten := 1.0
 var _states: Dictionary = {}
 var _textures: Dictionary = {}
 var _art_meshes: Dictionary = {}
@@ -18,13 +20,16 @@ var _view_signature: Array = []
 var _light_generation := -1
 var _foreground: Node2D
 
-func configure(map: Dictionary, origin: Vector3, layer: int, canvas: CanvasLayer = null) -> void:
+func configure(map: Dictionary, origin: Vector3, layer: int, canvas: CanvasLayer = null,
+		animated_water := true, offshore_glisten := 1.0) -> void:
 	var bounds := Bounds.rect(map)
 	var local_bounds := bounds
 	var offset := Vector2(origin.x, origin.z)
 	bounds.position += offset
 	var canonical: bool = not map.get("_terrain_grid", {}).is_empty()
 	_layer = layer
+	_animated_water = animated_water
+	_offshore_glisten = offshore_glisten
 	_view_signature.clear()
 	_art_meshes.clear()
 	_light_generation = -1
@@ -134,7 +139,7 @@ func _rebuild(state: Dictionary) -> void:
 			if art_window.has_point(point) and cell.get("art") is Dictionary:
 				_add_art(state, Layout.art_anchor(tile.get_center(), cell.art), cell.art)
 	for terrain in batches:
-		var texture := TerrainTextures.base_texture(terrain)
+		var texture := TerrainTextures.base_texture(terrain, _animated_water, _offshore_glisten)
 		if texture == null: continue
 		var mesh := _add_mesh(state, batches[terrain].commit(), texture, false, false)
 		mesh.set_meta("border_terrain", terrain)

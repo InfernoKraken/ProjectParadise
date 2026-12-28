@@ -14,9 +14,11 @@ float illumination(vec2 pixel) {
 }
 global uniform vec2 overworld_viewport_size;
 uniform bool light_source = false;
+uniform vec4 water_tint : source_color = vec4(0.0);
 varying vec4 vertex_color;
 void vertex() { vertex_color = COLOR; }
 void fragment() {
  COLOR = vertex_color * texture(TEXTURE, UV);
+ COLOR.rgb = mix(COLOR.rgb, water_tint.rgb, water_tint.a);
  COLOR.rgb *= mix(overworld_night_tint.rgb, vec3(1.0), light_source ? 1.0 : illumination(SCREEN_UV * overworld_viewport_size));
 }

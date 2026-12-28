@@ -5,8 +5,9 @@ identified interiors. Existing maps and warps keep their behavior.
 
 In the map editor's MAP header, enable **Shared Layout**. Edit the instance JSON
 array and click **Apply Instances**, then save the map normally. Layout editing
-still edits the common map. Instance editing currently uses JSON rather than
-canvas selection. Disabling sharing retains the array but stops loading instances.
+still edits the common map. Choose a shared instance in the MAP panel to view
+and edit its NPCs on the canvas. Disabling sharing retains the array but stops
+loading instances.
 
 For `jalovea_city_house_standard.json`, an example array is:
 
@@ -65,6 +66,12 @@ The example warp IDs and NPC IDs must match the actual authored city and compani
 ## Instance UI helper
 
 With Shared Layout enabled, choose an instance from the SHARED INSTANCES list.
+The canvas shows that instance's NPC placements, including any it inherits from
+the base layout. Choose **Base layout** to return to the base map's NPCs.
+Click an NPC to edit its **Interaction text** in the Inspector. Dialogue and
+other definition edits apply wherever that NPC ID is used. Position and facing
+edits apply to the displayed placement. For inherited placements, that is the
+base layout.
 Use + Add Instance to create another named house with an explicitly empty NPC
 list. Tick the NPCs that belong in the selected instance. The checklist includes
 NPCs from the base layout, other instances, and the shared NPC companion file.
@@ -81,7 +88,6 @@ choice. Save the city as well as the interior; setting an interior exit does not
 automatically modify the city's entrance. Custom instance ID remains available
 for advanced cases.
 
-Advanced JSON is collapsed by default. It preserves script overrides and allows
-custom NPC coordinates. The canvas continues to show the base map, not a preview
-of the selected instance. The helper updates the existing layout_instances JSON
-array and does not introduce another data format.
+Advanced JSON is collapsed by default. Use it to edit instance script overrides
+or NPC placements directly. The helper updates the existing layout_instances JSON
+array.

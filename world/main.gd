@@ -68,6 +68,13 @@ const ACTOR_COLLISION_LAYER := 8
 const FENCE_COLLISION_LAYER := 16
 const MapDataLoader := preload("res://world/map_data_loader.gd")
 const TerrainTransitionResolver := preload("res://world/terrain_transition_resolver.gd")
+const CanonicalShoreline := preload("res://world/canonical_shoreline.gd")
+const ShorelineWallClip := preload("res://tools/map_editor/core/wall_water_clip.gd")
+const ShorelineWaveMesh := preload("res://world/shoreline_wave_mesh.gd")
+const FootprintPool := preload("res://world/footprint_pool.gd")
+const CoastalFootprintWash := preload("res://world/coastal_footprint_wash.gd")
+const ShorelineWaveProfile := preload("res://world/shoreline_wave_profile.gd")
+@export var shoreline_wave_profile: ShorelineWaveProfile = ShorelineWaveProfile.new()
 const PolygonColliders := preload("res://tools/map_editor/core/polygon_colliders.gd")
 const MapBounds := preload("res://tools/map_editor/core/map_bounds.gd")
 const MapBorderRenderer := preload("res://world/map_border_renderer.gd")
@@ -81,6 +88,7 @@ const PlayerSpriteFrames := preload("res://world/player_sprite_frames.gd")
 const SwimSpriteFrames := preload("res://world/swim_sprite_frames.gd")
 const NpcMovement := preload("res://world/npc_movement.gd")
 const WaterDecoration := preload("res://world/water_decoration.gd")
+const GroundDecalLayout := preload("res://world/ground_decal_layout.gd")
 var npc_movement_states: Dictionary = {}
 var npc_script_movement = preload("res://world/npc_script_movement.gd").new(self)
 var npc_water_surfaces: Dictionary = {}
@@ -223,11 +231,16 @@ var player_occlusion_material: ShaderMaterial
 var player_outfit_visual: Sprite2D
 var player_sort_root: Node2D
 var follower_sort_root: Node2D
+var follower_ground_movement := true
+var footprints: FootprintPool
+var footprint_coasts: Dictionary[Vector3, CoastalFootprintWash] = {}
 var npc_sort_entries: Array[Dictionary] = []
 var tree_sort_entries: Array[Dictionary] = []
 # Clear this signature after runtime edits to static artwork. Script visibility
 # and camera/map changes are detected by the static pass automatically.
 var static_art_view_signature:Array=[]
+var static_art_camera_position := Vector3.ZERO
+var static_art_pan_entries: Array[Dictionary] = []
 var map_border_renderer: Node3D
 var map_border_location := ""
 var object_sort_entries: Array[Dictionary] = []
@@ -368,6 +381,14 @@ var burn_dialogue := [
 ]
 
 
+func _enter_tree() -> void:
+	RenderingServer.frame_pre_draw.connect(_update_overworld_frame)
+
+
+func _exit_tree() -> void:
+	RenderingServer.frame_pre_draw.disconnect(_update_overworld_frame)
+
+
 func _ready() -> void:
 	var profile_startup := "--profile-startup" in OS.get_cmdline_user_args()
 	var startup_started := Time.get_ticks_usec()
@@ -377,6 +398,9 @@ func _ready() -> void:
 	trainer_catalog=MapDataLoader._load_json_object("res://data/trainers.json").get("trainers",{})
 	if map_data.is_empty():
 		return
+	footprints = FootprintPool.new()
+	footprints.name = "Footprints"
+	world.add_child(footprints)
 	build_rainforest()
 	var world_built := Time.get_ticks_usec()
 	battle.battle_finished.connect(_on_battle_finished)
@@ -434,14 +458,17 @@ func _set_overworld_visuals_visible(is_visible: bool) -> void:
 		sort_canvas.visible = is_visible
 
 
+func _update_overworld_frame() -> void:
+	# Use the latest state after physics catch-up and idle tweens, including dives.
+	if adventure_started and sort_canvas != null and sort_canvas.visible:
+		_update_sort_canvas()
+
+
 func _physics_process(delta: float) -> void:
 	patrols.update(delta)
 	npc_script_movement.update(delta)
 	if script_input_locked and not npc_script_movement.waiters.is_empty(): _update_placed_npcs(delta)
 	if (script_input_locked and not npc_script_movement.player_can_yield()) or not adventure_started or in_battle or dialog_open or exhibit_transition or (exhibit_menu != null and exhibit_menu.visible) or swim_transitioning or player == null or (party_panel != null and party_panel.visible) or (settings_panel != null and settings_panel.visible) or (bag_panel != null and bag_panel.visible) or (cloud_dialog != null and cloud_dialog.visible) or (dex_panel != null and dex_panel.visible) or (move_learning_panel != null and move_learning_panel.visible) or (evolution_screen != null and evolution_screen.visible):
-		# Script movement and facing still update world state while input is locked.
-		# Keep the projected sprites synchronized during locks and dialogue.
-		if adventure_started and player != null: _update_sort_canvas()
 		return
 	_set_active_visual_region(_current_location())
 	var guided := npc_script_movement.controls(player)
@@ -458,12 +485,17 @@ func _physics_process(delta: float) -> void:
 			_report_collision_blocker(player.get_slide_collision(index).get_collider())
 	if not swimming:
 		_update_traversal_surface(player.position, input_vector)
-	_update_swim_animation(input_vector, delta) if swimming else _update_player_animation(input_vector, delta)
+	if swimming:
+		_update_swim_animation(input_vector, delta)
+	elif not guided or input_vector.is_zero_approx():
+		_update_player_animation(input_vector, delta, player.position - position_before_move)
 	if player.velocity.length_squared() > 0.01:
 		follower_target = player.position - player.velocity.normalized() * 1.25
 		_update_follower_facing(player.velocity)
 	if follower != null and follower.visible:
+		var previous := follower.position
 		follower.position = follower.position.move_toward(follower_target, MOVE_SPEED * 0.85 * delta)
+		_update_follower_gait(follower.position - previous, delta)
 	_update_family_children(delta)
 	_update_placed_npcs(delta)
 	if inside_medical_ward:
@@ -497,7 +529,6 @@ func _physics_process(delta: float) -> void:
 	var is_inside := inside_medical_ward or inside_house or inside_east_cave or inside_city_ward or inside_orchid_house or inside_family_house
 	camera.position.y = 7.0 if is_inside else 18.0
 	camera.position.z = player.position.z + (7.0 if is_inside else 18.0)
-	_update_sort_canvas()
 
 
 func _terrain_constrained_velocity(desired:Vector3,delta:float)->Vector3:
@@ -1489,6 +1520,44 @@ func _build_outdoor_terrain_assets(region_data: Dictionary, origin: Vector3, pre
 	_build_universal_objects(region_data, origin, prefix, true)
 
 
+func _build_shoreline_waves(region_data: Dictionary, origin: Vector3, prefix: String) -> void:
+	if shoreline_wave_profile == null:
+		return
+	var profile := shoreline_wave_profile.with_settings(region_data.get(ShorelineWaveProfile.MAP_KEY, {}))
+	var cages := ShorelineWaveMesh.Cages.new(region_data.get(ShorelineWaveMesh.Cages.MAP_KEY), profile)
+	if cages.reach == Vector2.ZERO:
+		return
+	var shoreline := CanonicalShoreline.new(region_data, ShorelineWallClip)
+	if not shoreline.segments.is_empty():
+		footprint_coasts[origin] = CoastalFootprintWash.new(shoreline, profile, cages)
+	for overlay: MeshInstance3D in ShorelineWaveMesh.build(shoreline.segments, shoreline.side_at, profile, cages,
+			Vector2(origin.x, origin.z), shoreline.barrier_sampler()):
+		overlay.name = prefix + String(overlay.name)
+		overlay.position = origin
+		world.add_child(overlay)
+		if cages.has_shallow_water and profile.legacy_water_glisten_enabled:
+			OverworldTextureAnimation.register_terrain(
+				TerrainTransitionTextureCache.base_texture("water", true, profile.offshore_glisten_intensity), overlay)
+
+func _legacy_water_glisten(region_data: Dictionary) -> bool:
+	var settings: Variant = region_data.get(ShorelineWaveProfile.MAP_KEY)
+	if settings is Dictionary and settings.get("legacy_water_glisten_enabled") is bool:
+		return settings.legacy_water_glisten_enabled
+	return shoreline_wave_profile == null or shoreline_wave_profile.legacy_water_glisten_enabled
+
+func _uses_moving_waterline(region_data: Dictionary) -> bool:
+	if shoreline_wave_profile == null or bool(ProjectSettings.get_setting("debug/terrain/show_canonical_grid", false)):
+		return false
+	var profile := shoreline_wave_profile.with_settings(region_data.get(ShorelineWaveProfile.MAP_KEY, {}))
+	return profile.shallow_extent() > 0.0 and profile.shoreline_blend_width > 0.0
+
+func _offshore_glisten(region_data: Dictionary) -> float:
+	var settings: Variant = region_data.get(ShorelineWaveProfile.MAP_KEY)
+	var value: Variant = settings.get("offshore_glisten_intensity") if settings is Dictionary else null
+	if (value is float or value is int) and is_finite(value):
+		return clampf(value, 0.0, 1.0)
+	return shoreline_wave_profile.offshore_glisten_intensity if shoreline_wave_profile != null else 1.0
+
 func _build_universal_terrain_layers(region_data: Dictionary, origin: Vector3, prefix: String) -> void:
 	var grass_zones: Array = region_data.get("grass_zones", [])
 	# Supports legacy data while all current outdoor maps use grass_zones.
@@ -1503,6 +1572,8 @@ func _build_universal_terrain_layers(region_data: Dictionary, origin: Vector3, p
 		placed_grass["species"] = region_data.get("tall_grass_species", [])
 		_build_grass_tiles(placed_grass)
 	_build_canonical_terrain_bases(region_data,origin,prefix)
+	if not bool(ProjectSettings.get_setting("debug/terrain/show_canonical_grid", false)):
+		_build_shoreline_waves(region_data, origin, prefix)
 	# Legacy sand rectangles are migration hints only. Canonical terrain tiles now
 	# provide all visible ground topology, so drawing these would restore rigid edges.
 	_build_canonical_water_collision(region_data,origin,prefix)
@@ -1511,11 +1582,13 @@ func _build_universal_terrain_layers(region_data: Dictionary, origin: Vector3, p
 func _build_canonical_terrain_bases(region_data:Dictionary,origin:Vector3,prefix:String)->void:
 	var grid:Dictionary=region_data.get("_terrain_grid",{})
 	var base_terrain:=String(region_data.get("base_terrain_type","forest_floor"))
+	var animated_water := _legacy_water_glisten(region_data)
+	var offshore_glisten := _offshore_glisten(region_data)
 	var batches:Dictionary=preload("res://world/terrain_mesh_batcher.gd").build(grid,base_terrain,region_data.get("objects",[]),region_data.get("_habitat_floor_clip", PackedVector2Array()), region_data.has("habitat_type"))
 	for key in batches:
 		var batch:Dictionary=batches[key]
 		var terrain_type:=String(batch.terrain_type)
-		var texture:=TerrainTransitionTextureCache.base_texture(terrain_type)
+		var texture:=TerrainTransitionTextureCache.base_texture(terrain_type, animated_water, offshore_glisten)
 		if texture==null:continue
 		var tile:=MeshInstance3D.new()
 		tile.name="%sCanonicalBase_%s"%[prefix,key]
@@ -1589,21 +1662,33 @@ func _build_terrain_transition_overlays(region_data: Dictionary, origin: Vector3
 			if not tile_patches.has(tile):tile_patches[tile]=[]
 			tile_patches[tile].append({"terrain_a":String(value.terrain_a),"terrain_b":String(value.terrain_b),"mask_type":String(value.piece.mask_type),"mask_variant":int(value.piece.get("mask_variant",0)),"orientation":String(value.piece.orientation),"slice":_transition_slice(value,tile_index)})
 	var positions:Array=tile_patches.keys();positions.sort_custom(func(a:Vector2i,b:Vector2i):return a.y<b.y or (a.y==b.y and a.x<b.x));var grid:Dictionary=region_data.get("_terrain_grid",{})
+	var walls: Array = region_data.get("objects", [])
+	var coastal: Resource = shoreline_wave_profile.with_settings(region_data.get(ShorelineWaveProfile.MAP_KEY, {})) if shoreline_wave_profile != null else null
+	var shades_shallows: bool = coastal != null and coastal.shallow_extent() > 0.0
+	var animated_water := _legacy_water_glisten(region_data)
+	var offshore_glisten := _offshore_glisten(region_data)
 	var cells:Array[Dictionary]=[]
 	for transition_index in positions.size():
 		var tile:Vector2i=positions[transition_index];var patches:Array=tile_patches[tile]
-		var hard_boundary:=preload("res://tools/map_editor/core/wall_water_clip.gd").near_wall(tile,region_data.get("objects",[]))
+		var hard_boundary := ShorelineWallClip.near_wall(tile, walls)
 		if TerrainTransitionResolver.solid_sand_fill(String(grid.get(tile,"forest_floor")),patches,hard_boundary):continue
 		if hard_boundary:
 			patches=patches.filter(func(patch:Dictionary)->bool:return String(patch.terrain_a)!="water" and String(patch.terrain_b)!="water")
-			if patches.is_empty():continue
-		var texture := TerrainTransitionTextureCache.texture_for_tile(String(grid.get(tile,"forest_floor")),patches)
+		var water_tile: bool = grid.get(tile) == "water"
+		if shades_shallows and (water_tile or grid.get(tile) == "sand"):
+			# Let the shared coast field own this interface. Sand baked into water
+			# tiles and water baked into sand tiles otherwise show through each
+			# side's overlay, especially at the corner of two transition tiles.
+			patches = patches.filter(func(patch: Dictionary) -> bool:
+				return TerrainTransitionResolver.pair_key(patch.terrain_a, patch.terrain_b) != "water|sand")
+		if patches.is_empty(): continue
+		var texture := TerrainTransitionTextureCache.texture_for_tile(String(grid.get(tile,"forest_floor")),patches, animated_water, offshore_glisten)
 		if texture == null: continue
 		var highest_priority:=0
 		for patch:Dictionary in patches:highest_priority=maxi(highest_priority,TerrainTransitionResolver.priority(String(patch.terrain_a)))
-		var rect:=Rect2(Vector2(tile)-Vector2.ONE*0.5,Vector2.ONE)
-		if String(grid.get(tile,""))=="water":rect=preload("res://tools/map_editor/core/wall_water_clip.gd").bounds(tile,grid,region_data.get("objects",[]))
-		cells.append({"tile":tile,"rect":rect,"texture":texture,"priority":highest_priority,"patches":patches})
+		var rect := Rect2(Vector2(tile) - Vector2.ONE * 0.5, Vector2.ONE)
+		var regions: Array = ShorelineWallClip.regions(tile, grid, walls) if water_tile else [rect]
+		cells.append({"tile":tile,"rect":rect,"regions":regions,"texture":texture,"priority":highest_priority,"patches":patches})
 	var batches:Array[Dictionary]=preload("res://world/terrain_mesh_batcher.gd").build_transitions(cells, region_data.get("_habitat_floor_clip", PackedVector2Array()))
 	for batch_index in batches.size():
 		var batch:Dictionary=batches[batch_index]
@@ -1662,6 +1747,9 @@ func _build_universal_objects(region_data: Dictionary, origin: Vector3, prefix: 
 		if not value is Dictionary: continue
 		var object: Dictionary = value
 		var type_id := String(object.get("type", ""))
+		var legacy_blanket_size := GroundDecalLayout.legacy_blanket_size(object)
+		if legacy_blanket_size != Vector3.ZERO:
+			type_id = GroundDecalLayout.BEACH_BLANKET_TYPE
 		var instance_id:=prefix+"|"+String(object.get("instance_id","")) if not String(object.get("instance_id","")).is_empty() else ""
 		var node_name := "%sUniversalObject%d" % [prefix, index]
 		# Geometry-based walls are anchored by their polyline points, not a single
@@ -1682,19 +1770,30 @@ func _build_universal_objects(region_data: Dictionary, origin: Vector3, prefix: 
 			if clipped.is_empty(): continue
 			position = origin + clipped.position
 			size = clipped.size
-			var texture := TerrainTransitionTextureCache.base_texture("water") if type_id == "block.water" else (TEX_SAND if type_id == "block.sand" else TEX_STONE)
+			var texture := TerrainTransitionTextureCache.base_texture("water", _legacy_water_glisten(region_data), _offshore_glisten(region_data)) if type_id == "block.water" else (TEX_SAND if type_id == "block.sand" else TEX_STONE)
 			var color := Color.WHITE if type_id == "block.water" else (Color.WHITE if type_id == "block.sand" else Color("#777970"))
 			_add_textured_block(node_name, position, size, texture, color, type_id != "block.sand", TERRAIN_OBSTACLE_LAYER if type_id == "block.water" else 1)
 		elif type_id.begins_with("decal."):
 			var texture:=load(String(object.get("asset_path",""))) as Texture2D
 			if texture==null:continue
 			var dimensions:Variant=object.get("size",[2.0,0.02,2.0])
-			var visual:=MeshInstance3D.new();visual.name=node_name
-			var plane:=PlaneMesh.new();plane.size=Vector2(float(dimensions[0]),float(dimensions[2]));visual.mesh=plane
-			visual.position=Vector3(position.x,maxf(position.y,origin.y+0.43),position.z)
-			visual.rotation.y=deg_to_rad(float(object.get("rotation_degrees",0.0)))
-			visual.material_override=_textured_material(texture)
-			visual.add_to_group("day_night_terrain");visual.set_meta("ground_decal",true);world.add_child(visual)
+			var is_blanket := type_id == GroundDecalLayout.BEACH_BLANKET_TYPE
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(legacy_blanket_size.x, legacy_blanket_size.z) if legacy_blanket_size != Vector3.ZERO else Vector2(float(dimensions[0]), float(dimensions[2]))
+			var material := _textured_material(texture)
+			var surface_y := GroundDecalLayout.BEACH_BLANKET_SURFACE_Y if is_blanket else 0.43
+			var visual := MeshInstance3D.new()
+			visual.name = node_name
+			visual.mesh = plane
+			visual.position = Vector3(position.x, maxf(position.y, origin.y + surface_y), position.z)
+			visual.rotation.y = deg_to_rad(float(object.get("rotation_degrees", 0.0)))
+			if is_blanket:
+				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			visual.material_override = material
+			visual.add_to_group("day_night_terrain")
+			visual.set_meta("ground_decal", true)
+			world.add_child(visual)
 		elif type_id.begins_with("tile."):
 			var asset_texture:=load(String(object.get("asset_path",""))) as Texture2D
 			var size_data:Variant=object.get("size",[1.0,0.2,1.0])
@@ -1745,8 +1844,12 @@ func _build_universal_objects(region_data: Dictionary, origin: Vector3, prefix: 
 			var art := _add_world_billboard(node_name,position,texture,height*float(texture.get_width())/float(texture.get_height()),0.0)
 			_register_overlay_object(art,node_name+"WaterDecorationRoot",position,art.global_position,height,float(object.get("rotation_degrees",0.0)),WaterDecoration.render_band(water_kind))
 			# Pure art never builds collision or navigation from copied sidecars.
-			if water_kind == "submerged": _ensure_water_surface(region_data,origin,prefix)
-		elif type_id.begins_with("overlay."):
+			if water_kind == "submerged":
+				if _uses_moving_waterline(region_data):
+					overlay_sort_entries[-1]["tint_submerged_art"] = true
+				else:
+					_ensure_water_surface(region_data, origin, prefix)
+		elif type_id.begins_with("overlay.") or type_id in ["asset.beach_beach_shell_conch", "asset.beach_beach_shell_scallop"]:
 			var asset_path:=String(object.get("asset_path",""))
 			var asset_texture:=load(asset_path) as Texture2D
 			if asset_texture==null:continue
@@ -2432,7 +2535,7 @@ func _build_authored_maps() -> void:
 			authored_visual_regions.append({"id":String(map_id),"origin":origin+MapBounds.offset(authored),"size":Vector2(float(size[0]),float(size[1])),"layer":next_layer})
 			next_layer += 1
 		if size is Array and size.size()>=2:
-			var ground_texture:=TerrainTransitionTextureCache.base_texture(String(authored.get("base_terrain_type","indoor_floor_tile" if indoors else "forest_floor")))
+			var ground_texture:=TerrainTransitionTextureCache.base_texture(String(authored.get("base_terrain_type","indoor_floor_tile" if indoors else "forest_floor")), _legacy_water_glisten(authored), _offshore_glisten(authored))
 			if indoors:
 				var ground:=MeshInstance3D.new()
 				ground.name="AuthoredMap_%s_Ground"%String(map_id).validate_node_name()
@@ -2674,6 +2777,8 @@ func _attach_sorted_world_entries() -> void:
 		(entry.sort_root.get_node("Visual") as Sprite2D).flip_h=bool(entry.get("mirror_x",false))
 		(entry.sort_root as Node2D).rotation_degrees=float(entry.get("rotation_degrees",0.0))
 		(entry.sort_root as CanvasItem).z_index=int(entry.get("render_band",0))
+		if entry.get("tint_submerged_art", false):
+			entry.sort_root.get_node("Visual").set_meta("overworld_submerged", true)
 	if player_sort_root == null:
 		player_sort_root = _create_sorted_sprite("PlayerSortRoot", player_sprite.texture)
 		player_outfit_visual = Sprite2D.new()
@@ -2708,6 +2813,8 @@ func _attach_sorted_world_entries() -> void:
 		var npc_visual := entry["visual"] as Sprite3D
 		if not entry.has("visual_layer"):entry["visual_layer"] = _visual_layer_for_position((entry["node"] as Area3D).global_position)
 		entry["sort_root"] = _create_sorted_sprite(String(entry["name"]), npc_visual.texture)
+		if entry.get("tint_submerged_art", false):
+			entry.sort_root.get_node("Visual").set_meta("overworld_submerged", true)
 		npc_visual.hide()
 	for entry: Dictionary in bridge_sort_entries:
 		if entry.has("sort_root"): continue
@@ -2736,7 +2843,8 @@ func _update_sort_canvas() -> void:
 	if camera == null or sort_root == null:
 		return
 	var pixels_per_world_unit := get_viewport().get_visible_rect().size.y / camera.size
-	var projection_signature:Array=preload("res://world/terrain_camera_view.gd").signature(camera)
+	var camera_view := preload("res://world/terrain_camera_view.gd")
+	var projection_signature: Array = camera_view.signature(camera)
 	if camera.projection==Camera3D.PROJECTION_ORTHOGONAL:projection_signature[1]=camera.global_basis
 	var projection_origin:=camera.unproject_position(Vector3.ZERO)
 	var static_cache:=preload("res://world/static_art_projection_cache.gd")
@@ -2764,6 +2872,7 @@ func _update_sort_canvas() -> void:
 	follower_sort_root.visible=follower.visible
 	if follower.visible:
 		_update_sorted_art(follower_sort_root, _bridge_actor_sort_feet(follower_feet, active_traversal_surface), follower.global_position, 0.9 * follower_sprite.scale.y, pixels_per_world_unit, contact_elevation)
+		_apply_ground_gait(follower, follower_sort_root.get_node("Visual"), pixels_per_world_unit)
 	for entry: Dictionary in npc_sort_entries:
 		var npc := entry["node"] as Area3D
 		var npc_visual := entry["visual"] as Sprite3D
@@ -2780,15 +2889,21 @@ func _update_sort_canvas() -> void:
 		_update_sorted_art(npc_sort, feet, center, float(entry["height"]), pixels_per_world_unit)
 		if npc.has_meta("movement_mode"):
 			art.position = camera.unproject_position(npc.global_position) - npc_sort.position - Vector2(0,float(entry["height"])*pixels_per_world_unit*0.5)
+			if npc.has_meta("ground_gait_frame"):
+				_apply_ground_gait(npc, art, pixels_per_world_unit)
 			if npc.has_meta("habitat_flight_frame"):
 				_bound_habitat_flight_art(npc, art)
 			_set_npc_water_draw_order(npc, npc_sort)
 	_update_npc_water_surfaces(active_visual_layer)
-	var view_signature:Array=preload("res://world/terrain_camera_view.gd").signature(camera)+[active_visual_layer,script_host.hidden_objects.hash(),tree_sort_entries.size(),object_sort_entries.size(),overlay_sort_entries.size(),attached_overlay_entries.size(),background_object_sort_entries.size(),bridge_sort_entries.size()]
-	if view_signature!=static_art_view_signature:
-		static_art_view_signature=view_signature
+	var view_signature := projection_signature + [active_visual_layer, script_host.hidden_objects.hash(), tree_sort_entries.size(), object_sort_entries.size(), overlay_sort_entries.size(), attached_overlay_entries.size(), background_object_sort_entries.size(), bridge_sort_entries.size()]
+	var camera_position := camera.global_position
+	if view_signature != static_art_view_signature:
+		static_art_view_signature = view_signature
+		static_art_camera_position = camera_position
+		static_art_pan_entries.clear()
 		for entry:Dictionary in tree_sort_entries:
 			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
+			if enabled: static_art_pan_entries.append(entry)
 			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
 				var placement:Vector3=entry.placement
 				var effective:=Vector3(placement.x,0,placement.z+float(entry.get("sort_offset_y",0)))
@@ -2796,6 +2911,7 @@ func _update_sort_canvas() -> void:
 				return effective)
 		for entry:Dictionary in object_sort_entries:
 			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
+			if enabled: static_art_pan_entries.append(entry)
 			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
 				if entry.has("wall_size"):
 					_update_sorted_wall(entry)
@@ -2811,15 +2927,27 @@ func _update_sort_canvas() -> void:
 				if entry.has("wall_scale_x"):(entry.sort_root.get_node("Visual") as Sprite2D).scale.x*=float(entry.wall_scale_x)
 				return effective)
 		for entry:Dictionary in overlay_sort_entries:
-			static_cache.update(entry,camera,_sort_entry_layer(entry,entry.placement)==active_visual_layer,projection_signature,projection_origin,pixels_per_world_unit,func():
+			var enabled := _sort_entry_layer(entry, entry.placement) == active_visual_layer
+			if enabled: static_art_pan_entries.append(entry)
+			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
 				var placement:Vector3=entry.placement
 				var effective:=Vector3(placement.x,0,placement.z)
 				_update_sorted_art(entry.sort_root,effective,entry.visual_center,float(entry.height),pixels_per_world_unit)
 				return effective)
+		for entry:Dictionary in background_object_sort_entries:
+			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
+			if enabled: static_art_pan_entries.append(entry)
+			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
+				_update_sorted_art(entry.sort_root,entry.placement,entry.visual_center,float(entry.height),pixels_per_world_unit)
+				return entry.placement)
 		for entry:Dictionary in attached_overlay_entries:
 			if not entry.has("pivot"):continue
-			var host:Dictionary=entry.host_entry;var host_root:=host.get("sort_root") as Node2D;var pivot:=entry.pivot as Node2D;var visual:=entry.visual as Sprite2D
-			pivot.visible=host_root.visible
+			var host: Dictionary = entry.host_entry
+			var pivot: Node2D = entry.pivot
+			var visual: Sprite2D = entry.visual
+			# The host handles culling. Prepare attachments even for offscreen
+			# hosts so they are positioned when the next pan brings them into view.
+			pivot.visible = _sort_entry_layer(host, host.placement) == active_visual_layer and not script_host.object_hidden(host)
 			if not pivot.visible:continue
 			var attachment_key:Array=[host.get("projection_key",[]),entry.local_position,entry.height,visual.texture,pivot.rotation]
 			if entry.get("attachment_projection_key",[])==attachment_key:continue
@@ -2830,16 +2958,13 @@ func _update_sort_canvas() -> void:
 			# compresses it with camera pitch and using placement.y raises it again.
 			var contact_screen:=camera.unproject_position(Vector3(placement.x,0,placement.z))
 			var local_screen:=local*pixels_per_world_unit
-			pivot.position=contact_screen-host_root.position+local_screen
+			pivot.position=contact_screen-camera.unproject_position(host.projection_sort_world)+local_screen
 			visual.position=Vector2(0,-float(entry.height)*pixels_per_world_unit*0.5)
 			visual.scale=Vector2.ONE*(float(entry.height)*pixels_per_world_unit/maxf(float(visual.texture.get_height()),1.0))
-		for entry:Dictionary in background_object_sort_entries:
-			var enabled:=_sort_entry_layer(entry,entry.placement)==active_visual_layer and not script_host.object_hidden(entry)
-			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
-				_update_sorted_art(entry.sort_root,entry.placement,entry.visual_center,float(entry.height),pixels_per_world_unit)
-				return entry.placement)
 		for entry:Dictionary in bridge_sort_entries:
-			static_cache.update(entry,camera,_sort_entry_layer(entry,entry.position)==active_visual_layer,projection_signature,projection_origin,pixels_per_world_unit,func():
+			var enabled := _sort_entry_layer(entry, entry.position) == active_visual_layer
+			if enabled: static_art_pan_entries.append(entry)
+			static_cache.update(entry,camera,enabled,projection_signature,projection_origin,pixels_per_world_unit,func():
 				var visual:Sprite2D=entry.sort_root.get_node("Visual")
 				var tile_center: Vector3 = entry.position
 				var size: Vector2 = entry.size
@@ -2848,9 +2973,14 @@ func _update_sort_canvas() -> void:
 				visual.position = camera.unproject_position(tile_center) - entry.sort_root.position
 				visual.scale=Vector2(entry.size.x,entry.size.y*BridgeVisualLayout.DEPTH_PROJECTION)*pixels_per_world_unit/Vector2(visual.texture.get_size())
 				return front_edge)
+	elif camera_position != static_art_camera_position:
+		# The projection signature contains the full transform for perspective.
+		# Only orthographic translation can reach this path.
+		static_art_camera_position = camera_position
+		var viewport := Rect2(Vector2.ZERO, projection_signature[8]).grow(camera_view.PRELOAD_MARGIN_PIXELS)
+		for entry in static_art_pan_entries:
+			static_cache.pan(entry, camera, viewport, projection_origin)
 	_update_platform_art_layers()
-
-
 	_update_fakemon_lights()
 
 
@@ -3461,6 +3591,16 @@ func _build_party_menu() -> void:
 	battle_speed.tooltip_text = "Speeds up battle effects and messages. Default: 2x."
 	battle_speed.value_changed.connect(preload("res://battle/battle_speed.gd").set_multiplier)
 	settings_list.add_child(battle_speed)
+	var footprints_label := Label.new()
+	footprints_label.text = "Footprints"
+	settings_list.add_child(footprints_label)
+	var footprint_options := OptionButton.new()
+	footprint_options.name = "FootprintOptions"
+	for option in ["On", "Player Only", "Off"]:
+		footprint_options.add_item(option)
+	footprint_options.select(footprints.mode)
+	footprint_options.item_selected.connect(footprints.set_mode)
+	settings_list.add_child(footprint_options)
 	save_slot_selector = OptionButton.new()
 	save_slot_selector.name = "SaveSlotSelector"
 	for slot in SAVE_SLOT_COUNT:
@@ -3492,7 +3632,7 @@ func _build_party_menu() -> void:
 	settings_panel.anchor_top = 1.0
 	settings_panel.anchor_bottom = 1.0
 	settings_panel.offset_left = 24.0
-	settings_panel.offset_top = -364.0
+	settings_panel.offset_top = -420.0
 	settings_panel.offset_right = 244.0
 	settings_panel.offset_bottom = -72.0
 
@@ -3763,6 +3903,8 @@ func _cardinal_direction(vector:Vector3)->String:
 
 
 func _set_npc_pose(npc:Area3D,direction:String,walk_frame:int=-1)->void:
+	if walk_frame < 0 and npc.has_meta("ground_gait_frame"):
+		_advance_ground_gait(npc, false, 0.0)
 	var sprite_id:=String(npc.get_meta("sprite_id",""))
 	if sprite_id.is_empty() or npc.get_child_count()==0:return
 	var texture:Texture2D
@@ -3891,7 +4033,6 @@ func _start_swimming(water_position: Vector3, direction: String) -> void:
 		var movement := player.position - previous_position
 		camera.position += Vector3(movement.x, 0.0, movement.z)
 		swim_jump_height = sin(progress * PI) * 0.6
-		_update_sort_canvas()
 	, 0.0, 1.0, DIVE_JUMP_TIME)
 	await jump.finished
 	swim_jump_height = 0.0
@@ -3913,7 +4054,6 @@ func _start_swimming(water_position: Vector3, direction: String) -> void:
 	_set_player_visual(_player_swim_frames(swim_direction)[0], false)
 	player_sort_root.show()
 	hint_label.text = "Swimming! Each new water tile has a 5% Moach encounter chance; swim onto shore to leave."
-	_update_sort_canvas()
 
 
 func _set_swim_transition_effect(texture: Texture2D, world_position: Vector3, visual_height: float, flip_h: bool) -> void:
@@ -3925,8 +4065,6 @@ func _set_swim_transition_effect(texture: Texture2D, world_position: Vector3, vi
 	swim_transition_effect_position = world_position
 	swim_transition_effect_height = visual_height
 	swim_transition_effect_root.show()
-	var pixels_per_world_unit := get_viewport().get_visible_rect().size.y / camera.size
-	_update_sorted_art(swim_transition_effect_root, world_position, world_position, visual_height, pixels_per_world_unit)
 
 
 func _hide_swim_transition_effect() -> void:
@@ -3944,7 +4082,6 @@ func _finish_swimming(exit_position: Vector3) -> void:
 		follower.show()
 		_place_follower_behind_player()
 	hint_label.text = "Back on dry land."
-	_update_sort_canvas()
 
 
 func _update_swim_animation(input_vector: Vector2, delta: float) -> void:
@@ -4015,7 +4152,7 @@ func _update_map_borders(layer: int) -> void:
 			map_border_renderer.name = "MapBorders"
 			world.add_child(map_border_renderer)
 		if map_border_renderer != null:
-			map_border_renderer.configure(region, context.get("origin", Vector3.ZERO), layer, sort_canvas)
+			map_border_renderer.configure(region, context.get("origin", Vector3.ZERO), layer, sort_canvas, _legacy_water_glisten(region), _offshore_glisten(region))
 	if map_border_renderer != null:
 		map_border_renderer.update_view(camera, day_night_controller)
 
@@ -4149,6 +4286,8 @@ func _update_follower_appearance() -> void:
 	if follower_sprite == null or party.is_empty():
 		return
 	var leading_mon: Dictionary = party[active_party_index]
+	var species := _overworld_light_species(String(leading_mon.get("name", "")))
+	follower_ground_movement = species.get("movement_mode", "ground") == "ground"
 	var art_id := String(leading_mon.get("art_id", ""))
 	var path := "res://assets/fakemon/overworld/%s_Follow_%s.png" % [art_id, follower_facing]
 	if not art_id.is_empty() and ResourceLoader.exists(path):
@@ -4174,6 +4313,59 @@ func _update_follower_facing(velocity: Vector3) -> void:
 	if next_facing != follower_facing:
 		follower_facing = next_facing
 		_update_follower_appearance()
+
+func _update_follower_gait(travel: Vector3, delta: float) -> void:
+	var moving := follower_ground_movement and not swimming and active_traversal_layer == 0
+	moving = moving and Vector2(travel.x, travel.z).length_squared() > 0.000001
+	if _advance_ground_gait(follower, moving, delta):
+		_region_footfall(follower, travel, false)
+
+# Directional Fakemon art has no walk sheet. Two planted poses alternate
+# with lifted poses; the same frame drives the visual and the footprint.
+func _advance_ground_gait(actor: Node3D, moving: bool, delta: float) -> bool:
+	if not moving:
+		if actor.has_meta("ground_gait_frame"):
+			actor.remove_meta("ground_gait_frame")
+			actor.remove_meta("ground_gait_time")
+		return false
+	var previous := int(actor.get_meta("ground_gait_frame", -1))
+	var time := float(actor.get_meta("ground_gait_time", 0.0)) + delta
+	var frame := int(time / 0.12) % 4
+	actor.set_meta("ground_gait_time", fposmod(time, 0.48))
+	actor.set_meta("ground_gait_frame", frame)
+	return frame != previous and frame % 2 == 0
+
+func _apply_ground_gait(actor: Node3D, art: Sprite2D, pixels_per_world_unit: float) -> void:
+	var frame := int(actor.get_meta("ground_gait_frame", -1))
+	if frame == 1 or frame == 3:
+		art.position.y -= maxf(1.0, roundf(0.035 * pixels_per_world_unit))
+
+func _region_footfall(actor: Node3D, travel: Vector3, is_player: bool) -> void:
+	if not footprints.allows(is_player):
+		return
+	var context := _terrain_context()
+	if not context.is_empty():
+		_place_footfall(actor, travel, context.origin, context.data.get("_terrain_grid", {}), is_player)
+
+func _place_footfall(actor: Node3D, travel: Vector3, origin: Vector3, grid: Dictionary, is_player: bool) -> void:
+	var direction := Vector2(travel.x, travel.z)
+	if direction.length_squared() <= 0.000001:
+		return
+	direction = direction.normalized()
+	var left := bool(actor.get_meta("next_footprint_left", true))
+	actor.set_meta("next_footprint_left", not left)
+	var side := Vector2(direction.y, -direction.x) * (0.11 if left else -0.11)
+	var point := Vector2(actor.global_position.x, actor.global_position.z) + side - direction * 0.06
+	var local := point - Vector2(origin.x, origin.z)
+	var cell := Vector2i((local + Vector2.ONE * 0.5).floor())
+	var soil: String = grid.get(cell, "")
+	if soil != "sand" and soil != "mud":
+		return
+	var wash := Callable()
+	var coast: CoastalFootprintWash = footprint_coasts.get(origin)
+	if soil == "sand" and coast != null:
+		wash = coast.at(local, point)
+	footprints.stamp(Vector3(point.x, origin.y + FootprintPool.HEIGHT, point.y), direction, left, soil == "mud", is_player, wash)
 
 
 func _place_follower_behind_player() -> void:
@@ -4326,7 +4518,8 @@ func _face_script_player(facing: String) -> void:
 	_update_player_animation(Vector2.ZERO, 0.0)
 
 
-func _update_player_animation(input_vector: Vector2, delta: float) -> void:
+func _update_player_animation(input_vector: Vector2, delta: float, travel := Vector3.ZERO) -> void:
+	var was_walking := player_animation.begins_with("walk_")
 	var facing := player_animation.substr(player_animation.find("_") + 1)
 	var next_animation := "idle_" + facing
 	if input_vector.length_squared() > 0.01:
@@ -4340,17 +4533,22 @@ func _update_player_animation(input_vector: Vector2, delta: float) -> void:
 			next_animation = "walk_down"
 	if next_animation != player_animation:
 		player_animation = next_animation
-		player_frame_index = 0
-		player_animation_time = 0.0
+		# Frame 0 is the standing pose. Show a stride as soon as movement starts.
+		if not was_walking or not player_animation.begins_with("walk_"):
+			player_frame_index = 1 if player_animation.begins_with("walk_") else 0
+			player_animation_time = 0.0
 	player_animation_time += delta
 	var animation_frames := _player_animation_frames(player_animation)
+	var footfall := not was_walking and player_frame_index == 1
 	if player_animation.begins_with("walk_"):
 		while player_animation_time >= PlayerSpriteFrames.WALK_FRAME_DURATIONS[player_frame_index]:
 			player_animation_time -= PlayerSpriteFrames.WALK_FRAME_DURATIONS[player_frame_index]
-			# Frame 1 is the standing/start pose; continuous strides loop 2-5.
 			player_frame_index += 1
 			if player_frame_index >= animation_frames.size():
 				player_frame_index = 1
+			footfall = footfall or player_frame_index in [1, 3]
+	if footfall and not swimming and active_traversal_layer == 0:
+		_region_footfall(player, travel, true)
 	var frame: Texture2D = animation_frames[player_frame_index]
 	var frame_changed := player_sprite.texture != frame
 	if frame_changed:
@@ -4859,8 +5057,12 @@ func _set_active_visual_region(location: String) -> void:
 	if camera == null or (applied_visual_location == location and not collision_regions_dirty):
 		return
 	var previous_layer:=_active_visual_layer(applied_visual_location) if not applied_visual_location.is_empty() else -1
+	var location_changed := applied_visual_location != location
 	applied_visual_location = location
 	var active_layer := _active_visual_layer(location)
+	if footprints != null and location_changed:
+		footprints.clear()
+		_assign_visual_region(footprints, active_layer)
 	camera.cull_mask = (1 << (mini(active_layer, DYNAMIC_VISUAL_LAYER - 1) - 1)) | (1 << (DYNAMIC_VISUAL_LAYER - 1))
 	if collision_regions_dirty:
 		collision_regions.clear()
@@ -5038,7 +5240,10 @@ func _spawn_placed_npc(region_data: Dictionary, origin: Vector3, record: Diction
 		npc.set_meta("border_playable_bounds", bounds)
 	if npc.get_meta("movement_mode") == "swimming":
 		if not _npc_in_water(npc,npc.position): push_warning("Swimming NPC %d is outside canonical water; movement is paused." % int(record.id))
-		_ensure_water_surface(region_data,origin,map_file)
+		if _uses_moving_waterline(region_data):
+			npc_sort_entries[-1]["tint_submerged_art"] = record.type != "vehicle"
+		else:
+			_ensure_water_surface(region_data, origin, map_file)
 	npc.set_meta("script_movement_owned", preload("res://world/scripting/script_paths.gd").movement_actors(region_data).has(int(record.id)))
 	npc.set_meta("npc_id", int(record.id))
 	npc.set_meta("facing", String(record.facing))
@@ -5103,25 +5308,40 @@ func _npc_bed_sort_position(npc: Area3D, feet: Vector3) -> Vector3:
 
 func _move_script_player(motion: Vector3, delta: float) -> void:
 	if delta <= 0 or player == null: return
+	var previous := player.position
 	player.velocity = _swim_constrained_velocity(motion / delta, delta) if swimming else _terrain_constrained_velocity(motion / delta, delta)
 	player.move_and_slide()
-	if script_input_locked: _update_player_animation(Vector2(player.velocity.x,player.velocity.z).normalized(), delta)
+	if not swimming or script_input_locked:
+		_update_player_animation(Vector2(player.velocity.x, player.velocity.z).normalized(), delta, player.position - previous)
 	if follower != null:
 		follower_target = player.position - motion.normalized()*1.25
 
 func _animate_placed_npc(npc: Area3D, previous_position: Vector3, facing: String, delta: float) -> void:
 	var walk_frame := -1
 	var definition: Dictionary = npc.get_meta("npc_definition", {})
+	var travel := npc.position - previous_position
+	var moving := Vector2(travel.x, travel.z).length_squared() > 0.000001
+	var ground: bool = npc.get_meta("movement_mode", "ground") == "ground"
+	var footfall := false
 	if definition.get("type") == "vehicle":
-		walk_frame = 0 if npc.position.distance_squared_to(previous_position) > 0.000001 else -1
-	elif definition.get("type", "") == "human" and npc.position.distance_squared_to(previous_position) > 0.000001:
+		walk_frame = 0 if moving else -1
+	elif definition.get("type") == "fakemon" and ground:
+		footfall = _advance_ground_gait(npc, moving, delta)
+		walk_frame = int(npc.get_meta("ground_gait_frame", -1))
+	elif definition.get("type") == "human" and moving:
 		var frame_count := NpcSpriteLibrary.walk_frame_count(String(definition.sprite))
 		if frame_count > 0:
 			var animation_time := float(npc.get_meta("walk_animation_time", 0.0)) + delta
 			npc.set_meta("walk_animation_time", fmod(animation_time, 0.16 * frame_count))
 			walk_frame = int(animation_time / 0.16) % frame_count
+			footfall = walk_frame != int(npc.get_meta("walk_animation_frame", -1)) and walk_frame % 2 == 1
 	else: npc.set_meta("walk_animation_time", 0.0)
+	if definition.get("type") == "human":
+		npc.set_meta("walk_animation_frame", walk_frame)
 	_set_npc_pose(npc, facing, walk_frame)
+	if footfall and ground and footprints.allows(false) and not script_host.sprite_hidden(npc):
+		if int(npc.get_meta("visual_layer", -1)) == _active_visual_layer():
+			_place_footfall(npc, travel, npc.get_meta("map_origin", Vector3.ZERO), npc.get_meta("water_grid", {}), false)
 
 func _npc_motion_fraction(npc: Area3D, motion: Vector3, from_position: Variant = null, ignore: Array[RID] = []) -> float:
 	var start:Vector3 = npc.position if from_position == null else from_position
@@ -5257,7 +5477,7 @@ func _update_npc_water_surfaces(active_layer: int) -> void:
 				if surface.grid[cell] != "water": continue
 				for region:Rect2 in preload("res://tools/map_editor/core/wall_water_clip.gd").regions(cell,surface.grid,surface.get("walls",[])):
 					for polygon in HabitatExhibits.water_tint_polygons(cell, region, surface.grid, surface.floor_clip):
-						var patch := Polygon2D.new();patch.color = Color(0.12,0.52,0.72,0.32);patch.set_meta("cell",cell);patch.set_meta("region_polygon",polygon);container.add_child(patch)
+						var patch := Polygon2D.new();patch.color = WaterDecoration.SURFACE_TINT;patch.set_meta("cell",cell);patch.set_meta("region_polygon",polygon);container.add_child(patch)
 		container.visible = int(surface.visual_layer) == active_layer
 		if not container.visible: continue
 		var anchor:Vector3=surface.origin+Vector3(0,0.401,0)
@@ -5296,8 +5516,7 @@ func _update_fakemon_lights() -> void:
 		var species := _overworld_light_species(String(party[active_party_index].get("name", ""))) if not party.is_empty() else {}
 		var emits := bool(species.get("light_source", false))
 		var follower_art := follower_sort_root.get_node("Visual") as Sprite2D
-		follower_art.set_meta("overworld_light_source", emits)
-		follower_art.material = day_night_controller.emissive_material if emits else day_night_controller.canvas_light_material
+		day_night_controller.set_canvas_light_source(follower_art, emits)
 		if emits and follower_sort_root.is_visible_in_tree():
 			sources.append({"position": follower.global_position, "radius": float(species.get("light_strength", 0.5))})
 	for entry: Dictionary in npc_sort_entries:
@@ -5306,16 +5525,14 @@ func _update_fakemon_lights() -> void:
 		var species := _overworld_light_species(String(definition.get("sprite", ""))) if definition.get("type", "") == "fakemon" else {}
 		var emits := bool(species.get("light_source", false))
 		var art: Sprite2D = entry.sort_root.get_node("Visual")
-		art.set_meta("overworld_light_source", emits)
-		art.material = day_night_controller.emissive_material if emits else day_night_controller.canvas_light_material
+		day_night_controller.set_canvas_light_source(art, emits)
 		if emits and art.is_visible_in_tree():
 			sources.append({"position": npc.global_position + Vector3(0, float(entry.height) * 0.5, 0), "radius": float(species.get("light_strength", 0.5))})
 	for entry: Dictionary in object_sort_entries:
 		if not bool(entry.get("light_source", false)):
 			continue
 		var art: Sprite2D = entry.sort_root.get_node("Visual")
-		art.set_meta("overworld_light_source", true)
-		art.material = day_night_controller.emissive_material
+		day_night_controller.set_canvas_light_source(art, true)
 		if art.is_visible_in_tree():
 			sources.append({"position": entry.visual_center, "radius": float(entry.get("light_strength", 0.5))})
 	day_night_controller.update_overworld_lights(camera, sort_root, sources)
@@ -5459,7 +5676,8 @@ func _build_habitat_layout(layout: Dictionary, origin: Vector3, prefix: String) 
 	if layout.has("habitat_type"):
 		_add_map_blocks(origin, layout.get("floor_blocks", []), prefix + "Floor", TEX_INTERIOR_FLOOR, Color.WHITE, false)
 		_add_map_blocks(origin, layout.get("wall_blocks", []), prefix + "Wall", TEX_WALL_GENERIC, Color.WHITE, true)
-		_add_map_blocks(origin, layout.get("water_blocks", []), prefix + "Water", TerrainTransitionTextureCache.base_texture("water"), Color.WHITE, true)
+		_add_map_blocks(origin, layout.get("water_blocks", []), prefix + "Water",
+			TerrainTransitionTextureCache.base_texture("water", _legacy_water_glisten(layout), _offshore_glisten(layout)), Color.WHITE, true)
 		_add_map_blocks(origin, layout.get("sand_blocks", []), prefix + "Sand", TEX_SAND, Color.WHITE, false)
 		_add_map_blocks(origin, layout.get("rocks", []), prefix + "Rock", TEX_STONE, Color.WHITE, true)
 		_add_serialized_furnishings(origin, layout.get("furnishings", []), prefix)
