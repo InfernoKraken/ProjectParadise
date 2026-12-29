@@ -2,6 +2,7 @@ class_name DayNightController
 extends Node
 
 const INDOOR_MAP_TYPE := "Indoor"
+const INITIAL_LIGHT_CAPACITY := 16
 
 const CANVAS_LIGHT_SHADER := preload("res://world/overworld_light_canvas.gdshader")
 const TERRAIN_LIGHT_SHADER := preload("res://world/overworld_light_terrain.gdshader")
@@ -57,6 +58,9 @@ func _ready() -> void:
 	canvas_modulate = CanvasModulate.new()
 	canvas_modulate.name = "DayNightCanvasModulate"
 	add_child(canvas_modulate)
+	# Reserve the small light texture at setup so the first camera pan can add lights in place.
+	light_data_image = Image.create(INITIAL_LIGHT_CAPACITY, 1, false, Image.FORMAT_RGBAF)
+	light_texture = ImageTexture.create_from_image(light_data_image)
 	for group in ["day_night_terrain", "day_night_world_sprites"]:
 		for node in get_tree().get_nodes_in_group(group):
 			if node is Node3D:
@@ -144,12 +148,12 @@ func _sync_world_sprite_texture(sprite: Sprite3D) -> void:
 # are reflected in this frame's light field. No persistent terrain state is changed.
 func update_overworld_lights(camera: Camera3D, art_root: Node2D, sources: Array) -> void:
 	var image := light_data_image
-	var required_width := maxi(1, sources.size())
-	# Shaders only read light_count texels. Keep capacity when lights leave view.
-	var grew := image == null or image.get_width() < required_width
+	var grew := image.get_width() < sources.size()
 	var image_changed := grew
 	if grew:
-		image = Image.create(required_width, 1, false, Image.FORMAT_RGBAF)
+		# Grow with headroom for denser maps. Shaders only read light_count texels.
+		var capacity := maxi(sources.size(), image.get_width() * 2)
+		image = Image.create(capacity, 1, false, Image.FORMAT_RGBAF)
 	var pixels_per_unit := get_viewport().get_visible_rect().size.y / camera.size
 	light_count = sources.size() if is_day_night_enabled() else 0
 	for index in sources.size():
@@ -161,8 +165,8 @@ func update_overworld_lights(camera: Camera3D, art_root: Node2D, sources: Array)
 			image.set_pixel(index, 0, value)
 			image_changed = true
 	light_data_image = image
-	if grew or light_texture == null:
-		light_texture = ImageTexture.create_from_image(image)
+	if grew:
+		light_texture.set_image(image)
 	elif image_changed:
 		light_texture.update(image)
 	_apply_visuals()

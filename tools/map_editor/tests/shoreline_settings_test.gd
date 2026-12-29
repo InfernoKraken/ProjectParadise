@@ -14,6 +14,10 @@ func _run() -> void:
 	editor.document.data.erase("coastline_cages")
 	editor._refresh_all()
 	editor._set_activity(2)
+	var ocean: CheckBox = editor.metadata_box.find_child("IsWaterOcean", true, false)
+	assert(ocean.button_pressed)
+	ocean.button_pressed = false
+	assert(editor.document.data.is_water_ocean == false)
 	editor.metadata_box.find_child("ShorelineSettings", true, false).button_pressed = true
 	var canvas = editor.canvas
 	var preview = canvas.shoreline_preview
@@ -63,6 +67,7 @@ func _run() -> void:
 	assert(editor.document.save_atomic(copy_path, editor.issues) == OK)
 	var reloaded := Document.load_file(copy_path)
 	assert(editor.document.semantic_equivalent(reloaded))
+	assert(reloaded.data.is_water_ocean == false)
 	var profile: Resource = preview.defaults.with_settings(reloaded.data.shoreline_waves)
 	assert(not profile.waves_enabled and profile.wet_sand_enabled and profile.wet_sand_tint == Color("#654427"))
 	assert(is_equal_approx(profile.wave_amplitude, 0.84) and is_equal_approx(profile.foam_opacity, 0.23))

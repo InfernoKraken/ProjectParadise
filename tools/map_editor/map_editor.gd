@@ -2982,6 +2982,16 @@ func _refresh_metadata()->void:
 		_push_undo(); document.set_value("$.map_type", String(type_select.get_item_metadata(index))); _after_edit())
 	metadata_box.add_child(type_select)
 	if not _map_size_field().is_empty():
+		var ocean := CheckBox.new()
+		ocean.name = "IsWaterOcean"
+		ocean.text = "Is Water Ocean?"
+		ocean.tooltip_text = "Waves occasionally leave a shell on the beach after all shells on this map are collected."
+		ocean.button_pressed = document.data.get("is_water_ocean", false) == true
+		metadata_box.add_child(ocean)
+		ocean.toggled.connect(func(enabled: bool):
+			_push_undo()
+			document.set_value("$.is_water_ocean", enabled)
+			_after_edit())
 		_add_shoreline_controls()
 	if document.data.get("origin") is Array:_add_metadata_vector("Origin", "origin", document.data.origin)
 	var size_field:=_map_size_field()

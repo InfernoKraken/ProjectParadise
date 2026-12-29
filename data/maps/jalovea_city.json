@@ -3517,6 +3517,7 @@
 			]
 		}
 	],
+	"is_water_ocean": true,
 	"map_metadata": {
 		"display_name": "Jalovea City",
 		"group": "cities",
@@ -3553,6 +3554,42 @@
 				-26.8500003814697,
 				0.0,
 				23.1499996185303
+			]
+		},
+		{
+			"facing": "down",
+			"id": 5,
+			"position": [
+				-33.0364570617676,
+				0.0,
+				23.1750411987305
+			]
+		},
+		{
+			"facing": "down",
+			"id": 6,
+			"position": [
+				-32.0260391235352,
+				0.0,
+				23.1767768859863
+			]
+		},
+		{
+			"facing": "down",
+			"id": 7,
+			"position": [
+				-33.0,
+				0.0,
+				25.0
+			]
+		},
+		{
+			"facing": "down",
+			"id": 8,
+			"position": [
+				-35.0,
+				0.0,
+				26.0
 			]
 		}
 	],
@@ -4959,6 +4996,167 @@
 				1.0
 			],
 			"type": "overlay.orchid_tree_yellow"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/banana.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-banana",
+			"position": [
+				1.6,
+				0.0,
+				-3.85
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_banana"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/pineapple.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-pineapple",
+			"position": [
+				2.3,
+				0.0,
+				-3.85
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_pineapple"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/orange.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-orange",
+			"position": [
+				3.0,
+				0.0,
+				-3.85
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_orange"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/lemon.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-lemon",
+			"position": [
+				3.7,
+				0.0,
+				-3.85
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_lemon"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/lime.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-lime",
+			"position": [
+				4.4,
+				0.0,
+				-3.85
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_lime"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/papaya.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-papaya",
+			"position": [
+				5.1,
+				0.0,
+				-4.65
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_papaya"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_coconut_whole.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-coconut",
+			"position": [
+				5.75,
+				0.0,
+				-4.65
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.beach_coconut",
+			"variant": 0.0
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/passionfruit.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-passionfruit",
+			"position": [
+				6.4,
+				0.0,
+				-4.65
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_passionfruit"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/acai.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-acai",
+			"position": [
+				7.05,
+				0.0,
+				-4.65
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_acai"
+		},
+		{
+			"asset_path": "res://assets/overworld/fruit/cocoa.png",
+			"height": 0.48,
+			"instance_id": "market-fruit-cocoa",
+			"position": [
+				7.7,
+				0.0,
+				-4.65
+			],
+			"size": [
+				0.48,
+				0.48,
+				0.48
+			],
+			"type": "asset.fruit_cocoa"
 		},
 		{
 			"asset_path": "res://assets/overworld/props_outdoor_market_00.png",
@@ -7341,6 +7539,154 @@
 				1.0
 			],
 			"type": "asset.beach_beach_coconut_whole"
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_chair_teal.png",
+			"height": 1.0,
+			"position": [
+				-33.0,
+				0.0,
+				23.0
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_chair",
+			"variant": 0
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_chair_coral.png",
+			"height": 1.0,
+			"position": [
+				-32.0,
+				0.0,
+				23.0
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_chair",
+			"variant": 1
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_coconut_whole.png",
+			"height": 0.4,
+			"position": [
+				-33.515625,
+				0.0,
+				22.7201042175293
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_coconut",
+			"variant": 0
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_coconut_whole.png",
+			"height": 0.4,
+			"position": [
+				-33.6587600708008,
+				0.0,
+				22.5748043060303
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_coconut",
+			"variant": 0
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_coconut_half.png",
+			"height": 0.4,
+			"position": [
+				-33.6066780090332,
+				0.0,
+				22.9725513458252
+			],
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "asset.beach_coconut",
+			"variant": 1
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_shell_conch.png",
+			"height": 0.25,
+			"position": [
+				-31.3618850708008,
+				0.0,
+				23.0830383300781
+			],
+			"rotation_degrees": 0.0,
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "overlay.beach_shell",
+			"variant": 1
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_shell_conch.png",
+			"height": 0.25,
+			"position": [
+				-31.4816761016846,
+				0.0,
+				22.8988952636719
+			],
+			"rotation_degrees": 0.0,
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "overlay.beach_shell",
+			"variant": 1
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_shell_scallop.png",
+			"height": 0.25,
+			"position": [
+				-31.3098030090332,
+				0.0,
+				22.8767967224121
+			],
+			"rotation_degrees": 0.0,
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "overlay.beach_shell",
+			"variant": 0
+		},
+		{
+			"asset_path": "res://assets/overworld/beach/beach_shell_scallop.png",
+			"height": 0.25,
+			"position": [
+				-31.5181350708008,
+				0.0,
+				23.024112701416
+			],
+			"rotation_degrees": 0.0,
+			"size": [
+				1.0,
+				1.0,
+				1.0
+			],
+			"type": "overlay.beach_shell",
+			"variant": 0
 		}
 	],
 	"origin": [
@@ -7449,6 +7795,26 @@
 		-5.0
 	],
 	"sand_blocks": [],
+	"script_interactions": {
+		"npc:8": "ShellCollector"
+	},
+	"script_paths": [
+		{
+			"name": "ShellCollectorToMother",
+			"nodes": [
+				[
+					-34.25,
+					24.15
+				],
+				[
+					-32.05,
+					24.15
+				]
+			],
+			"type": "MOVE"
+		}
+	],
+	"script_source": "Block ShellCollector:\n    Lock\n    IfFlag JaloveaShellsShown ShellCollectorThanks\n    IfFlag JaloveaShellsDelivered ShowShellsToMother\n    IfNotFlag JaloveaShellsAsked AskForShells\n    TextBoxYesNo \"Do you have a conch shell and a scallop shell for me?\"\n    IfYes TurnInShells\nEnd\n\nBlock AskForShells:\n    TextBox \"I'm collecting seashells for Mom. Could you bring me one conch shell and one scallop shell?\"\n    SetFlag JaloveaShellsAsked\nEnd\n\nBlock TurnInShells:\n    TurnInItems JaloveaShellsDelivered \"conch_shell scallop_shell\"\n    IfFlag JaloveaShellsDelivered ShowShellsToMother\n    TextBox \"I still need one of each shell. Could you bring them back together?\"\nEnd\n\nBlock ShowShellsToMother:\n    TextBox \"Thank you! I'm going to show Mom.\"\n    MoveSprite NPC8 ShellCollectorToMother\n    FaceSprite NPC8 NPC6\n    FaceSprite NPC6 NPC8\n    TextBox \"Mom, look! I found a conch and a scallop!\"\n    TextBox \"Mom: They're lovely! Let's take them home and make something together.\"\n    SetFlag JaloveaShellsShown\nEnd\n\nBlock ShellCollectorThanks:\n    TextBox \"Mom loved the shells. Thanks for helping me find them!\"\nEnd\n",
 	"shoreline_waves": {
 		"caustic_animation_speed": 0.3,
 		"caustic_daylight_attenuation": true,

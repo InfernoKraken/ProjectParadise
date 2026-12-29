@@ -492,6 +492,31 @@ Errors: Invalid argument count/type or missing referenced resource; game service
 
 Blocking: **No**.
 
+### TurnInItems
+
+Syntax:
+
+```text
+TurnInItems CompletionFlag ItemIds
+```
+
+Arguments:
+
+- `CompletionFlag` (identifier): ASCII identifier: letter/underscore, followed by letters/digits/underscores.
+- `ItemIds` (string): Quoted string; escapes: quote, backslash, newline, tab.
+
+Behavior: Uses a quoted, space-separated list of item IDs. Repeat an ID to request multiple copies. If the flag is unset and the bag contains every requested item, removes them together and sets the flag. Otherwise the bag and flag stay as they were. Use IfFlag to branch on success.
+
+Example:
+
+```text
+TurnInItems JaloveaShellsDelivered "conch_shell scallop_shell"
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
 ## World / Visibility
 
 ### ShowSprite

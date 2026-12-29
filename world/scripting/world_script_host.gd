@@ -37,6 +37,17 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 			game._start_dialogue("", [args[0]], func():owns_dialogue = false; resume.call())
 			return {"pending":true}
 		"HealParty": game._heal_party_at_ward()
+		"TurnInItems":
+			var flag: String = args[0]
+			if game.game_flags.has_flag(flag): return {}
+			var required: Dictionary = {}
+			for item_id: String in String(args[1]).split(" ", false):
+				if not game.item_inventory.catalog.has(item_id):
+					return {"error":"Unknown item ID: " + item_id}
+				required[item_id] = int(required.get(item_id, 0)) + 1
+			if required.is_empty(): return {"error":"TurnInItems requires at least one item ID."}
+			if game.item_inventory.try_take_items(required):
+				game.game_flags.set_flag(flag, true)
 		"SaveGame":
 			if not game._save_game(): return {"error":"Existing save service rejected the save."}
 		"GiveFakemon":

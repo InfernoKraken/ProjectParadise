@@ -32,10 +32,19 @@ func _run() -> void:
 	assert(controller.shared_light_values.size() == 4)
 	_check_world_registration(controller, camera, art, world, texture)
 	var local_light := {"position": Vector3.ZERO, "radius": 2.0}
-	controller.update_overworld_lights(camera, art, [local_light, local_light])
 	var light_texture := controller.light_texture
+	var light_rid := light_texture.get_rid()
+	var capacity := light_texture.get_width()
+	controller.update_overworld_lights(camera, art, [local_light, local_light])
+	assert(controller.light_texture == light_texture and light_texture.get_width() == capacity)
 	controller.update_overworld_lights(camera, art, [local_light])
 	assert(controller.light_texture == light_texture and controller.light_count == 1)
+	var many_lights: Array = []
+	many_lights.resize(capacity + 1)
+	many_lights.fill(local_light)
+	controller.update_overworld_lights(camera, art, many_lights)
+	assert(controller.light_count == many_lights.size() and light_texture.get_width() >= many_lights.size())
+	assert(controller.light_texture == light_texture and light_texture.get_rid() == light_rid)
 	controller.update_overworld_lights(camera, art, [])
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw

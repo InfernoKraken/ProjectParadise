@@ -67,6 +67,8 @@ const PLATFORM_WALL_LAYER := 4
 const ACTOR_COLLISION_LAYER := 8
 const FENCE_COLLISION_LAYER := 16
 const MapDataLoader := preload("res://world/map_data_loader.gd")
+const ItemInventory := preload("res://world/item_inventory.gd")
+const OceanShellWash := preload("res://world/ocean_shell_wash.gd")
 const TerrainTransitionResolver := preload("res://world/terrain_transition_resolver.gd")
 const CanonicalShoreline := preload("res://world/canonical_shoreline.gd")
 const ShorelineWallClip := preload("res://tools/map_editor/core/wall_water_clip.gd")
@@ -108,7 +110,7 @@ const NpcSpriteLibrary := preload("res://world/npc_sprite_library.gd")
 const DayNightControllerScript := preload("res://world/day_night_controller.gd")
 const AUTO_SAVE_PATH := "user://project_paradise_autosave.json"
 const SAVE_SLOT_COUNT := 5
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 const MOVE_SPEED := 5.0
 const PLAYER_VISUAL_HEIGHT := 1.6
 # Match the visible silhouettes while keeping one uniform scale across land poses.
@@ -291,6 +293,11 @@ var outfit_list: VBoxContainer
 var outfit_buttons: Dictionary = {}
 var outfit_buttons_body_type := ""
 var bag_panel: PanelContainer
+var bag_items_list: VBoxContainer
+var item_inventory := ItemInventory.new()
+var item_pickups: Array[Dictionary] = []
+var ocean_coasts: Dictionary[String, OceanShellWash] = {}
+var ocean_shells: Dictionary[String, Dictionary] = {}
 var dex_panel: Control
 var door_warp_ready := true
 var inside_medical_ward := false
@@ -398,6 +405,7 @@ func _ready() -> void:
 	trainer_catalog=MapDataLoader._load_json_object("res://data/trainers.json").get("trainers",{})
 	if map_data.is_empty():
 		return
+	item_inventory.load_catalog()
 	footprints = FootprintPool.new()
 	footprints.name = "Footprints"
 	world.add_child(footprints)
@@ -471,6 +479,7 @@ func _physics_process(delta: float) -> void:
 	if (script_input_locked and not npc_script_movement.player_can_yield()) or not adventure_started or in_battle or dialog_open or exhibit_transition or (exhibit_menu != null and exhibit_menu.visible) or swim_transitioning or player == null or (party_panel != null and party_panel.visible) or (settings_panel != null and settings_panel.visible) or (bag_panel != null and bag_panel.visible) or (cloud_dialog != null and cloud_dialog.visible) or (dex_panel != null and dex_panel.visible) or (move_learning_panel != null and move_learning_panel.visible) or (evolution_screen != null and evolution_screen.visible):
 		return
 	_set_active_visual_region(_current_location())
+	_update_ocean_shells(delta)
 	var guided := npc_script_movement.controls(player)
 	var input_vector := Vector2(player.velocity.x,player.velocity.z) / MOVE_SPEED if guided else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if not swimming:
@@ -636,7 +645,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# error into a follow-up null-camera input error.
 	if camera == null or not is_instance_valid(camera) or world == null:
 		return
-	if _try_script_object_click(event.position) or _try_display_text_click(event.position) or _try_platform_sign_click(event.position):
+	if _try_script_object_click(event.position) or _try_display_text_click(event.position) or _try_platform_sign_click(event.position) or _try_item_pickup_click(event.position):
 		get_viewport().set_input_as_handled()
 		return
 	var from := camera.project_ray_origin(event.position)
@@ -1529,7 +1538,10 @@ func _build_shoreline_waves(region_data: Dictionary, origin: Vector3, prefix: St
 		return
 	var shoreline := CanonicalShoreline.new(region_data, ShorelineWallClip)
 	if not shoreline.segments.is_empty():
-		footprint_coasts[origin] = CoastalFootprintWash.new(shoreline, profile, cages)
+		var coast := CoastalFootprintWash.new(shoreline, profile, cages)
+		footprint_coasts[origin] = coast
+		if region_data.get("is_water_ocean", false) == true and coast.reach > 0.0:
+			ocean_coasts[prefix] = OceanShellWash.new(coast, origin, prefix, _visual_layer_for_position(origin))
 	for overlay: MeshInstance3D in ShorelineWaveMesh.build(shoreline.segments, shoreline.side_at, profile, cages,
 			Vector2(origin.x, origin.z), shoreline.barrier_sampler()):
 		overlay.name = prefix + String(overlay.name)
@@ -1860,10 +1872,12 @@ func _build_universal_objects(region_data: Dictionary, origin: Vector3, prefix: 
 				height=width*float(asset_texture.get_height())/maxf(float(asset_texture.get_width()),1.0)
 			if bool(object.get("is_attached",false)) and not String(object.get("host_id","")).is_empty() and object.get("local_position") is Array and object.local_position.size()>=2:
 				attached_overlay_entries.append({"name":node_name+"AttachedOverlay","host_id":prefix+"|"+String(object.host_id),"texture":asset_texture,"height":height,"local_position":Vector2(float(object.local_position[0]),float(object.local_position[1])),"rotation_degrees":float(object.get("rotation_degrees",0.0)),"attachment_order":int(object.get("attachment_order",0)),"mirror_x":bool(object.get("mirror_x",false)),"fallback_position":position})
+				attached_overlay_entries[-1]["instance_id"] = instance_id
 			else:
 				var art:=_add_world_billboard(node_name,position,asset_texture,height*float(asset_texture.get_width())/maxf(float(asset_texture.get_height()),1.0),0.0)
 				art.flip_h=bool(object.get("mirror_x",false))
 				_register_overlay_object(art,node_name+"OverlayRoot",position,art.global_position,height,float(object.get("rotation_degrees",0.0)))
+				overlay_sort_entries[-1]["instance_id"] = instance_id
 		else:
 			# The map editor can serialize any imported overworld sprite as an
 			# asset.* object.  Resolve that data-driven path at runtime too, so a
@@ -1910,7 +1924,7 @@ func _build_universal_objects(region_data: Dictionary, origin: Vector3, prefix: 
 				"flower.passion_vine_horizontal": texture = TEX_PASSION_VINE_HORIZONTAL; height = 0.62
 				"flower.red_ginger": pass
 				_: continue
-			_add_prop_billboard(node_name, position, texture, float(object.get("height", height)))
+			_add_prop_billboard(node_name, position, texture, float(object.get("height", height)), instance_id)
 
 func _build_wall_fence(object:Dictionary,origin:Vector3,node_name:String)->void:
 	# The authored polyline owns visual geometry.  Baked strips remain the existing
@@ -2553,7 +2567,10 @@ func _build_authored_maps() -> void:
 			_add_map_blocks(origin,authored.get("floor_blocks",[]),room_prefix+"Floor",TEX_INTERIOR_FLOOR,Color.WHITE,false)
 			_add_map_blocks(origin,authored.get("wall_blocks",[]),room_prefix+"Wall",TEX_WALL_GENERIC,Color.WHITE,true)
 			_add_serialized_furnishings(origin,authored.get("furnishings",[]),room_prefix)
-		_build_outdoor_terrain_assets(authored,origin,"AuthoredMap_"+String(map_id).to_pascal_case())
+		var prefix := "AuthoredMap_" + String(map_id).to_pascal_case()
+		_build_outdoor_terrain_assets(authored, origin, prefix)
+		if ocean_coasts.has(prefix):
+			ocean_coasts[prefix].visual_layer = map_layer
 		# _build_outdoor_terrain_assets already builds universal objects, including
 		# their art and collision. A second call hides platform actors under a copy.
 		_build_trainers(authored.get("trainers",[]),origin,"AuthoredMap_"+String(map_id).to_pascal_case())
@@ -2751,6 +2768,7 @@ func _build_sort_canvas() -> void:
 	sort_root.y_sort_enabled = true
 	sort_canvas.add_child(sort_root)
 	_attach_sorted_world_entries()
+	_register_item_pickups()
 	_warn_platform_overlaps()
 	_update_sort_canvas()
 
@@ -3073,6 +3091,166 @@ func _object_interaction_hit(entry: Dictionary, art: Sprite2D, screen_position: 
 			return false
 		polygon.append(Vector2(float(point[0]), float(point[1])))
 	return Geometry2D.is_point_in_polygon(local_position - art.get_rect().position, polygon)
+
+
+func _register_item_pickups() -> void:
+	for entries: Array in [object_sort_entries, overlay_sort_entries, attached_overlay_entries]:
+		for entry: Dictionary in entries:
+			var item_id := item_inventory.item_for_sprite(entry.get("texture"))
+			if item_id.is_empty():
+				continue
+			var art: Sprite2D
+			var draw_root: Node2D
+			var pickup_id := String(entry.get("instance_id", ""))
+			if entry.has("pivot"):
+				art = entry.visual
+				draw_root = entry.host_entry.sort_root
+				if pickup_id.is_empty():
+					pickup_id = str([art.texture.resource_path, entry.host_id, entry.local_position])
+			elif entry.has("sort_root"):
+				draw_root = entry.sort_root
+				art = draw_root.get_node("Visual")
+				if pickup_id.is_empty():
+					# Legacy placements have no authored ID. Use the sprite and position
+					# so reordering objects preserves pickup state. Identical sprites
+					# at the same position share one pickup.
+					pickup_id = str([art.texture.resource_path, entry.placement])
+			else:
+				# An attachment with a missing host is already in the overlay list.
+				continue
+			var placement: Dictionary = entry.host_entry if entry.has("pivot") else entry
+			item_pickups.append({"id": pickup_id, "item_id": item_id, "art": art, "draw_root": draw_root,
+				"visual_layer": _sort_entry_layer(placement, placement.placement)})
+
+
+func _update_ocean_shells(delta: float) -> void:
+	if ocean_coasts.is_empty():
+		return
+	var layer := _active_visual_layer()
+	for coast: OceanShellWash in ocean_coasts.values():
+		if coast.visual_layer != layer or ocean_shells.has(coast.map_key):
+			continue
+		for pickup: Dictionary in item_pickups:
+			if pickup.visual_layer == layer and pickup.item_id in OceanShellWash.ITEMS and not item_inventory.collected.has(pickup.id):
+				return
+		var point: Variant = coast.update(delta, WorldClock.coastal_effect_time)
+		if point is Vector2:
+			_spawn_ocean_shell(coast, point, OceanShellWash.ITEMS.pick_random())
+		return
+
+
+func _spawn_ocean_shell(coast: OceanShellWash, point: Vector2, item_id: String) -> void:
+	if not item_inventory.catalog.has(item_id):
+		return
+	var item: Dictionary = item_inventory.catalog[item_id]
+	var texture := load(ItemInventory.ART_DIRECTORY + String(item.sprite)) as Texture2D
+	if texture == null:
+		return
+	var pickup_id := "ocean_shell:" + coast.map_key
+	var draw_root := _create_sorted_sprite(coast.map_key + "OceanShell", texture)
+	draw_root.hide()
+	var position := coast.origin + Vector3(point.x, 0.0, point.y)
+	const HEIGHT := 0.25
+	var overlay := {"sort_root": draw_root, "texture": texture, "height": HEIGHT, "placement": position,
+		"visual_layer": coast.visual_layer, "visual_center": position + Vector3.UP * HEIGHT * 0.5}
+	overlay_sort_entries.append(overlay)
+	var pickup := {"id": pickup_id, "item_id": item_id, "art": draw_root.get_node("Visual"),
+		"draw_root": draw_root, "visual_layer": coast.visual_layer, "ocean_map": coast.map_key}
+	item_pickups.append(pickup)
+	ocean_shells[coast.map_key] = {"pickup": pickup, "overlay": overlay, "point": [point.x, point.y]}
+	static_art_view_signature.clear()
+
+
+func _remove_ocean_shell(map_key: String) -> void:
+	var shell: Dictionary = ocean_shells[map_key]
+	var pickup: Dictionary = shell.pickup
+	item_pickups.erase(pickup)
+	overlay_sort_entries.erase(shell.overlay)
+	(pickup.draw_root as Node2D).hide()
+	(pickup.draw_root as Node2D).queue_free()
+	item_inventory.collected.erase(pickup.id)
+	ocean_shells.erase(map_key)
+	static_art_view_signature.clear()
+
+
+func _saved_ocean_shells() -> Dictionary:
+	var saved := {}
+	for map_key: String in ocean_shells:
+		var shell: Dictionary = ocean_shells[map_key]
+		saved[map_key] = {"item_id": shell.pickup.item_id, "point": shell.point}
+	return saved
+
+
+func _restore_ocean_shells(saved: Variant) -> void:
+	for map_key: String in ocean_shells.keys():
+		_remove_ocean_shell(map_key)
+	if not saved is Dictionary:
+		return
+	for map_key: String in ocean_coasts:
+		var record: Variant = saved.get(map_key)
+		if not record is Dictionary or not record.get("item_id") in OceanShellWash.ITEMS or not _valid_navigation_point(record.get("point")):
+			continue
+		var coast: OceanShellWash = ocean_coasts[map_key]
+		var point := Vector2(record.point[0], record.point[1])
+		if coast.contact_at(point).is_valid():
+			_spawn_ocean_shell(coast, point, record.item_id)
+
+
+func _try_item_pickup_click(screen_position: Vector2) -> bool:
+	if not adventure_started or swim_transitioning or bag_panel.visible or party_panel.visible or settings_panel.visible or dex_panel.visible or cloud_dialog.visible or (exhibit_menu != null and exhibit_menu.visible):
+		return false
+	var hit: Dictionary = {}
+	var best_order := Vector3(-INF, -INF, -INF)
+	for pickup: Dictionary in item_pickups:
+		var art: Sprite2D = pickup.art
+		if not art.is_visible_in_tree() or not art.is_pixel_opaque(art.to_local(screen_position)):
+			continue
+		var draw_root: Node2D = pickup.draw_root
+		var order := Vector3(draw_root.z_index, draw_root.position.y, draw_root.get_index())
+		if order >= best_order:
+			best_order = order
+			hit = pickup
+	if hit.is_empty():
+		return false
+	var item: Dictionary = item_inventory.catalog[hit.item_id]
+	if item_inventory.collect(hit.item_id, hit.id):
+		if hit.has("ocean_map"):
+			_remove_ocean_shell(hit.ocean_map)
+		elif item.get("disappears_on_pickup", false):
+			_sync_collected_item_visibility()
+		hint_label.text = "Picked up %s." % item.name
+	else:
+		hint_label.text = "Already collected %s here." % item.name
+	return true
+
+
+func _sync_collected_item_visibility() -> void:
+	for pickup: Dictionary in item_pickups:
+		if item_inventory.catalog[pickup.item_id].get("disappears_on_pickup", false):
+			# The sorter updates the parent node's visibility. Hide the sprite
+			# here so panning or changing maps cannot reveal a collected item.
+			var art: Sprite2D = pickup.art
+			art.visible = not item_inventory.collected.has(pickup.id)
+
+
+func _migrate_ground_orchids() -> void:
+	var old_count := int(item_inventory.quantities.get("orchid", 0))
+	if old_count == 0:
+		return
+	var ground_pickups := {}
+	for pickup: Dictionary in item_pickups:
+		if pickup.item_id == "ground_orchid" and item_inventory.collected.has(pickup.id):
+			ground_pickups[pickup.id] = true
+	# Older saves grouped both flowers together. Only move orchids whose
+	# saved pickup spot identifies them as ground orchids.
+	var ground_count := mini(old_count, ground_pickups.size())
+	if ground_count == 0:
+		return
+	item_inventory.quantities["ground_orchid"] = int(item_inventory.quantities.get("ground_orchid", 0)) + ground_count
+	if ground_count == old_count:
+		item_inventory.quantities.erase("orchid")
+	else:
+		item_inventory.quantities["orchid"] = old_count - ground_count
 
 
 func _try_display_text_click(screen_position:Vector2)->bool:
@@ -3651,8 +3829,18 @@ func _build_party_menu() -> void:
 	bag_list.add_child(bag_title)
 	var items_label := Label.new()
 	items_label.name = "ItemsCategory"
-	items_label.text = "Items\n  Nothing here yet."
+	items_label.text = "Items"
 	bag_list.add_child(items_label)
+	var items_scroll := ScrollContainer.new()
+	items_scroll.name = "ItemsScroll"
+	items_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	items_scroll.custom_minimum_size.y = 76
+	items_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bag_list.add_child(items_scroll)
+	bag_items_list = VBoxContainer.new()
+	bag_items_list.name = "ItemsList"
+	bag_items_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	items_scroll.add_child(bag_items_list)
 	var key_items_list := VBoxContainer.new()
 	key_items_list.name = "KeyItemsSection"
 	key_items_list.add_theme_constant_override("separation", 4)
@@ -3956,6 +4144,38 @@ func _toggle_bag_menu() -> void:
 	if dex_panel.visible:
 		dex_panel.hide()
 	bag_panel.visible = not bag_panel.visible
+	if bag_panel.visible:
+		_refresh_bag_items()
+
+
+func _refresh_bag_items() -> void:
+	for row: Node in bag_items_list.get_children():
+		bag_items_list.remove_child(row)
+		row.queue_free()
+	if item_inventory.quantities.is_empty():
+		var empty := Label.new()
+		empty.text = "Click flowers, fruit, or seashells in the world to collect them."
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		bag_items_list.add_child(empty)
+		return
+	var item_ids := item_inventory.quantities.keys()
+	item_ids.sort_custom(func(a, b): return item_inventory.catalog[a].name < item_inventory.catalog[b].name)
+	for item_id: String in item_ids:
+		var item: Dictionary = item_inventory.catalog[item_id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		bag_items_list.add_child(row)
+		var icon := TextureRect.new()
+		icon.texture = load(ItemInventory.ART_DIRECTORY + String(item.sprite))
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var label := Label.new()
+		var count: int = item_inventory.quantities[item_id]
+		label.text = String(item.name) if count == 1 else "%s ×%d" % [item.name, count]
+		row.add_child(label)
 
 
 func _use_swimgear() -> void:
@@ -4747,6 +4967,9 @@ func _write_save(path: String, show_feedback: bool, success_message: String) -> 
 		"habitat_exhibits": exhibits.assignments,
 		"version": SAVE_VERSION,
 		"game_flags": game_flags.values,
+		"bag_items": item_inventory.quantities,
+		"collected_item_pickups": item_inventory.collected.keys(),
+		"ocean_shells": _saved_ocean_shells(),
 		"player_gender": player_gender,
 		"equipped_outfit_id": equipped_outfit.outfit_id if equipped_outfit != null else "",
 		"player_color_name": player_color_name,
@@ -4805,8 +5028,14 @@ func _restore_save(path: String) -> bool:
 	player_color = Color(String(data.get("player_color", "173f73")))
 	_apply_player_appearance()
 	game_flags.restore(data.get("game_flags", {}))
+	item_inventory.restore(data.get("bag_items", {}), data.get("collected_item_pickups", []))
+	_restore_ocean_shells(data.get("ocean_shells", {}))
+	var save_version := int(data.get("version", 1))
+	if save_version < 4:
+		_migrate_ground_orchids()
+	_sync_collected_item_visibility()
 	# Before v2 every adventure began with a selected starter.
-	if int(data.get("version",1)) < 2 and not party.is_empty(): game_flags.set_flag("Starter",true)
+	if save_version < 2 and not party.is_empty(): game_flags.set_flag("Starter",true)
 	script_runner.stop(); npc_script_movement.clear(); script_host.hidden_objects.clear(); script_host.reset_sprites()
 	active_party_index = clampi(int(data.get("active_party_index", 0)), 0, maxi(0,party.size() - 1))
 	poison_step_distance = clampf(float(data.get("poison_step_distance", 0.0)), 0.0, 0.999)

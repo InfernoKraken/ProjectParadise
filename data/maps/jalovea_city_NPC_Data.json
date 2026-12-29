@@ -16,5 +16,36 @@
 		"interaction_text": "",
 		"sprite": "Young Man",
 		"type": "human"
+	},
+	"5": {
+		"hidden": false,
+		"interaction_text": "I've aquired enough leave to spend the day with my family. Days like this make it all the worth it.",
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"6": {
+		"hidden": false,
+		"interaction_text": "It's always so pleasent here. Take time, and enjoy the paradise!",
+		"sprite": "Young Woman",
+		"type": "human"
+	},
+	"7": {
+		"hidden": false,
+		"interaction_text": "Dad and mom tell me there are all kinds of creatures in the ocean! They say to be careful, but that's boring.",
+		"movement": {
+			"preset": "random",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"8": {
+		"hidden": false,
+		"interaction_text": "I've been collecting shells for mother. She loves to make things with them.",
+		"sprite": "Young Girl",
+		"type": "human"
 	}
 }
