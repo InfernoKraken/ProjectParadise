@@ -20,3 +20,10 @@ Positions are `[x, y, z]`, sizes are generally `[width, height, depth]`, and map
 
 
 Current goals: Finish Jalvoea City, work on NPCs.
+
+
+Current TODOS:
+- Clothing mall.
+- Market.
+- NPCs in City.
+- Rebuild Trainer System.
