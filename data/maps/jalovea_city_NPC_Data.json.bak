@@ -40,6 +40,10 @@
 				2.0
 			]
 		},
+		"reputation_changes": {
+			"JaloveaSandcastleBuilt": 10,
+			"JaloveaSandcastleDeclined": -2
+		},
 		"sprite": "Young Boy",
 		"type": "human"
 	},
@@ -64,6 +68,10 @@
 				5.0,
 				1.0
 			]
+		},
+		"reputation_changes": {
+			"JaloveaCoconutDeclined": -2,
+			"JaloveaCoconutDelivered": 10
 		},
 		"sprite": "Young Man",
 		"type": "human"
@@ -110,6 +118,9 @@
 			]
 		},
 		"movement_mode": "swimming",
+		"reputation_changes": {
+			"JaloveaSwimmersTogether": 10
+		},
 		"sprite": "Swimmer (M)",
 		"type": "human"
 	},
@@ -143,14 +154,69 @@
 		"hidden": false,
 		"interaction_text": "You see that young man over there? I've known him since I was little. He's always been so dependable...\nI'd like to talk to him, but every time I try, I lose my nerve.",
 		"movement": {
-			"preset": "clockwise",
+			"preset": "look_around",
 			"range": [
-				1.6,
-				0.9
+				2.0,
+				2.0
 			]
 		},
 		"movement_mode": "swimming",
+		"reputation_changes": {
+			"JaloveaSwimmerHelpDeclined": -2,
+			"JaloveaSwimmersTogether": 10
+		},
 		"sprite": "Swimmer (F)",
+		"type": "human"
+	},
+	"25": {
+		"hidden": true,
+		"interaction_text": "Gotta get my exercise in early! Keeps the mind sharp and the bones strong!",
+		"movement": {
+			"preset": "clockwise",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Elderly Swimmer Woman",
+		"type": "human"
+	},
+	"26": {
+		"hidden": true,
+		"interaction_text": "Nice sunrise, isn't it?",
+		"movement": {
+			"preset": "look_around",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Elderly Swimmer Man",
+		"type": "human"
+	},
+	"27": {
+		"hidden": true,
+		"interaction_text": "You just can't beat the mornings around here! Besides, I haven't managed to sleep past five in years.",
+		"sprite": "Elderly Woman",
+		"type": "human"
+	},
+	"28": {
+		"hidden": true,
+		"interaction_text": "I like to get moving before the heat sets in. \nWell, before the light, actually...",
+		"movement": {
+			"preset": "left_right",
+			"range": [
+				5.0,
+				1.0
+			]
+		},
+		"sprite": "Elderly Man",
+		"type": "human"
+	},
+	"29": {
+		"hidden": true,
+		"interaction_text": "I just like the waves washing over my feet.",
+		"sprite": "Elderly Woman",
 		"type": "human"
 	},
 	"3": {
@@ -174,6 +240,9 @@
 	"6": {
 		"hidden": false,
 		"interaction_text": "It's always so pleasent here. Take time, and enjoy the paradise!",
+		"reputation_changes": {
+			"JaloveaShellsShown": 10
+		},
 		"sprite": "Young Woman",
 		"type": "human"
 	},
@@ -193,6 +262,9 @@
 	"8": {
 		"hidden": false,
 		"interaction_text": "I've been collecting shells for mother. She loves to make things with them.",
+		"reputation_changes": {
+			"JaloveaShellsShown": 10
+		},
 		"sprite": "Young Girl",
 		"type": "human"
 	},

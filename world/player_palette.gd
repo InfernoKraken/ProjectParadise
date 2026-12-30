@@ -78,6 +78,7 @@ const HAIR_BLACK := {
 }
 const PRESETS := {
 	"medium":{"skin":SKIN_MEDIUM,"hair":HAIR_MEDIUM_BROWN},
+	"medium_black":{"skin":SKIN_MEDIUM,"hair":HAIR_BLACK},
 	"light_blonde":{"skin":SKIN_LIGHT,"hair":HAIR_BLONDE},
 	"light_red":{"skin":SKIN_LIGHT,"hair":HAIR_RED},
 	"dark_black":{"skin":SKIN_DARK,"hair":HAIR_BLACK},

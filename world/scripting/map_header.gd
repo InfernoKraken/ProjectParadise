@@ -4,6 +4,10 @@ const Parser = preload("script_parser.gd")
 const Registry = preload("command_registry.gd")
 const ALLOWED = ["ShowSprite", "HideSprite", "ShowObject", "HideObject", "FaceSprite", "PlaceSprite", "FollowSprite", "ResumeMovement", "SetFlag", "ClearFlag", "Call", "IfFlag", "IfNotFlag", "Return", "End"]
 
+static func clock_block(header: Dictionary, minutes: float) -> String:
+	var hours: Array = header.hours
+	return header.true_block if minutes >= float(hours[0]) * 60.0 and minutes < float(hours[1]) * 60.0 else header.false_block
+
 static func entries(map: Dictionary) -> Array:
 	var result: Array = []
 	if map.has("map_script_header"): result.append(map.map_script_header)
@@ -27,11 +31,17 @@ static func _inspect_one(map: Dictionary, references: Dictionary = {}) -> Dictio
 	if not map.has("map_script_header"): return out
 	var header: Variant = map.map_script_header
 	if not header is Dictionary:
-		issue(out, "Expected flag, true_block and false_block fields."); return out
+		issue(out, "Expected a flag or hours condition with true_block and false_block fields."); return out
 	out.header = header
-	for field in ["flag", "true_block", "false_block"]:
+	if header.has("hours"):
+		var hours: Variant = header.hours
+		if header.has("flag") or not hours is Array or hours.size() != 2 or not hours.all(_is_clock_hour) or hours[0] >= hours[1]:
+			issue(out, "Expected hours [start, end] in ascending order from 0 to 24, without a flag.")
+	elif not header.get("flag") is String or not Registry.identifier(str(header.get("flag", ""))):
+		issue(out, "Flag must be a nonempty identifier.")
+	for field in ["true_block", "false_block"]:
 		if not header.get(field) is String or not Registry.identifier(str(header.get(field, ""))):
-			issue(out, ("Flag must be a nonempty identifier." if field == "flag" else "The %s field needs a Block name, not a command. Put commands such as '%s' in its multiline commands editor." % [field, str(header.get(field, ""))]))
+			issue(out, "The %s field needs a Block name, not a command. Put commands such as '%s' in its multiline commands editor." % [field, str(header.get(field, ""))])
 	if not out.valid: return out
 	var parsed := Parser.parse(str(map.get("script_source", "")), references)
 	for diagnostic: Dictionary in parsed.diagnostics:
@@ -54,6 +64,9 @@ static func _inspect_one(map: Dictionary, references: Dictionary = {}) -> Dictio
 			for index in instruction.arguments.size():
 				if types[index] == "block": pending.append({"block":str(instruction.arguments[index]), "trail":trail})
 	return out
+
+static func _is_clock_hour(value: Variant) -> bool:
+	return (value is int or value is float) and value >= 0 and value <= 24 and value == floorf(value)
 
 static func issue(out: Dictionary, message: String) -> void:
 	out.valid = false

@@ -219,7 +219,8 @@ func update(delta: float) -> void:
 			if not mode.detour.is_empty(): destination = mode.detour[0]
 		var motion := destination - npc.position; motion.y = 0
 		if motion.length() <= 0.01: _pose(npc, str(npc.get_meta("facing", "down"))); continue
-		motion = motion.limit_length((game.MOVE_SPEED if npc == game.player else Movement.SPEED) * minf(delta, 0.1))
+		var speed: float = game.MOVE_SPEED if npc == game.player else Movement.SPEED * game._npc_wading_speed_scale(npc, npc.position)
+		motion = motion.limit_length(speed * minf(delta, 0.1))
 		if mode.type == "FOLLOW" and mode.direct and mode.route_available:
 			motion = motion.limit_length(maxf(0.0,float(mode.route_remaining)-FOLLOW_DISTANCE))
 		# Followers must never advance into the player's personal space, even at bends.
@@ -406,7 +407,7 @@ func _travel_fraction(npc: Node3D, start: Vector3, motion: Vector3, ignored:Arra
 	return 1.0
 
 func _player_floor_travel_fraction(npc:Node3D, start:Vector3, motion:Vector3, ignored:Array[RID] = [])->float:
-	if not game.swimming and game.active_traversal_layer <= 0:
+	if not game.swimming:
 		var samples := maxi(1,ceili(motion.length()/0.1))
 		for index in samples+1:
 			if game._terrain_foot_blocked(start+motion*float(index)/samples): return 0.0

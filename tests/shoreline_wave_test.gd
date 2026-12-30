@@ -356,6 +356,18 @@ func _check_city_shallows(game: Node, old: Array[Node], region: Dictionary, orig
 	if offshore.x != 0.0:
 		direction = "right" if offshore.x > 0.0 else "left"
 	await game._start_swimming(entry, direction)
+	assert(not game.swimming)
+	var deep_entry := Vector3.ZERO
+	for step in range(1, 161):
+		var candidate: Vector3 = entry + Vector3(offshore.x, 0, offshore.y) * (step * 0.05)
+		if game.water_depth_at(candidate) >= 1.0:
+			deep_entry = candidate
+			break
+	assert(deep_entry != Vector3.ZERO)
+	game.player.position = deep_entry - Vector3(offshore.x, 0, offshore.y) * 0.25
+	var target: Variant = game._swimgear_destination(direction)
+	assert(target is Vector3)
+	await game._start_swimming(target, direction)
 	assert(game.swimming and game.player_sort_root.visible)
 	print("JALVOEA_SHALLOW_DEPTH_AND_SWIMMING_PASSED")
 

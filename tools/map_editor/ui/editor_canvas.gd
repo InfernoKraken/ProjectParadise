@@ -113,6 +113,8 @@ var map_drag_start_center := Vector2.ZERO
 var script_read_only := false
 var terrain_brush_mode := "select"
 var selection_mode := "objects"
+var _show_npcs := true
+var _show_objects := true
 var terrain_error_cells: Dictionary = {}
 var validation_error_ids: Dictionary = {}
 var last_brush_cell := Vector2i(999999,999999)
@@ -157,9 +159,16 @@ signal coastline_cage_drawn(bounds: Rect2)
 signal coastline_cage_selected(index: int)
 signal coastline_cage_dragged(index: int, bounds: Rect2)
 signal coastline_cage_drag_finished(index: int, bounds: Rect2, commit: bool)
+signal depth_polygon_saved(index: int, points: PackedVector2Array)
+signal depth_polygon_invalid
 const CAGE_CORNERS := [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]
 const CAGE_HANDLE_SIZE := 9.0
-var coastline_cages: Array = []
+var coastline_cages: Array = []:
+	set(records):
+		coastline_cages = records
+		_depth_polygons.clear()
+		for record: Variant in records:
+			_depth_polygons.append(shoreline_preview.cage_schema.polygon(record))
 var selected_coastline_cage := -1
 var show_coastline_cages := false
 var drawing_coastline_cage := false
@@ -169,9 +178,25 @@ var _cage_drag_index := -1
 var _cage_drag_corner := -1
 var _cage_drag_anchor := Vector2.ZERO
 var _cage_drag_original := Rect2()
+var _depth_polygons: Array[PackedVector2Array] = []
+var _drawing_depth_polygon := false
+var _depth_points := PackedVector2Array()
+var _depth_cursor := Vector2.ZERO
+var _depth_drag_index := -1
+var _depth_drag_vertex := -1
+var _depth_drag_origin := Vector2.ZERO
+
+func begin_depth_polygon() -> void:
+	cancel_coastline_draw()
+	_drawing_depth_polygon = true
+	grab_focus()
+	queue_redraw()
 
 func cancel_coastline_draw() -> void:
 	drawing_coastline_cage = false
+	_drawing_depth_polygon = false
+	_depth_points.clear()
+	_depth_drag_index = -1
 	_cage_start = null
 	_cage_rect = Rect2()
 	if _cage_drag_index >= 0:
@@ -184,9 +209,11 @@ func _coastline_input(event: InputEvent) -> bool:
 	if not show_coastline_cages:
 		return false
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		if drawing_coastline_cage or _cage_drag_index >= 0:
+		if drawing_coastline_cage or _cage_drag_index >= 0 or _drawing_depth_polygon or _depth_drag_index >= 0:
 			cancel_coastline_draw()
 			return true
+	if _drawing_depth_polygon or _depth_drag_index >= 0:
+		return _depth_polygon_input(event)
 	if _cage_drag_index >= 0:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			_update_cage_drag(event.position)
@@ -221,12 +248,81 @@ func _coastline_input(event: InputEvent) -> bool:
 		return true
 	return false
 
+func _depth_polygon_input(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo and _drawing_depth_polygon:
+		if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			_save_depth_polygon()
+			return true
+		if event.keycode == KEY_BACKSPACE:
+			if not _depth_points.is_empty():
+				_depth_points.remove_at(_depth_points.size() - 1)
+				queue_redraw()
+			return true
+	if event is InputEventMouseMotion and not panning:
+		_depth_cursor = _depth_point_at(event.position)
+		if _depth_drag_index >= 0:
+			_update_depth_polygon_drag()
+		queue_redraw()
+		return true
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_depth_cursor = _depth_point_at(event.position)
+		if _depth_drag_index >= 0 and not event.pressed:
+			_update_depth_polygon_drag()
+			if _depth_points != _depth_polygons[_depth_drag_index]:
+				_save_depth_polygon()
+			if _depth_drag_index >= 0:
+				cancel_coastline_draw()
+		elif _drawing_depth_polygon and event.pressed:
+			if not _depth_points.is_empty() and _cage_handle_rect(_depth_points[0]).has_point(event.position):
+				_save_depth_polygon()
+			elif not _depth_points.has(_depth_cursor):
+				_depth_points.append(_depth_cursor)
+			queue_redraw()
+		return true
+	return false
+
+func _depth_point_at(screen_point: Vector2) -> Vector2:
+	var point := screen_to_world(screen_point)
+	return point.snapped(Vector2(0.05, 0.05)) if snapping else point
+
+func _save_depth_polygon() -> void:
+	if not shoreline_preview.cage_schema.valid_polygon(_depth_points):
+		depth_polygon_invalid.emit()
+		return
+	var index := _depth_drag_index
+	var points := _depth_points.duplicate()
+	cancel_coastline_draw()
+	depth_polygon_saved.emit(index, points)
+
+func _begin_depth_polygon_drag(index: int, screen_point: Vector2, vertex := -1) -> bool:
+	grab_focus()
+	_depth_drag_index = index
+	_depth_drag_vertex = vertex
+	_depth_drag_origin = _depth_point_at(screen_point)
+	_depth_points = _depth_polygons[index].duplicate()
+	if index != selected_coastline_cage:
+		coastline_cage_selected.emit(index)
+	return true
+
+func _update_depth_polygon_drag() -> void:
+	var original := _depth_polygons[_depth_drag_index]
+	var delta := _depth_cursor - _depth_drag_origin
+	if _depth_drag_vertex >= 0:
+		_depth_points[_depth_drag_vertex] = original[_depth_drag_vertex] + delta
+	else:
+		for index in original.size():
+			_depth_points[index] = original[index] + delta
+
 func _begin_cage_drag(screen_point: Vector2) -> bool:
 	var point := screen_to_world(screen_point)
 	var index := -1
 	var corner := -1
 	var rect := Rect2()
 	if selected_coastline_cage >= 0 and selected_coastline_cage < coastline_cages.size():
+		var polygon := _depth_polygons[selected_coastline_cage]
+		for vertex in polygon.size():
+			if _cage_handle_rect(polygon[vertex]).has_point(screen_point):
+				return _begin_depth_polygon_drag(selected_coastline_cage, screen_point, vertex)
 		rect = shoreline_preview.cage_schema.bounds(coastline_cages[selected_coastline_cage])
 		if rect.has_area():
 			for slot in CAGE_CORNERS.size():
@@ -238,6 +334,9 @@ func _begin_cage_drag(screen_point: Vector2) -> bool:
 				index = selected_coastline_cage
 	if index < 0:
 		for candidate in range(coastline_cages.size() - 1, -1, -1):
+			var polygon := _depth_polygons[candidate]
+			if not polygon.is_empty() and Geometry2D.is_point_in_polygon(point, polygon):
+				return _begin_depth_polygon_drag(candidate, screen_point)
 			rect = shoreline_preview.cage_schema.bounds(coastline_cages[candidate])
 			if rect.has_point(point):
 				index = candidate
@@ -282,6 +381,21 @@ func _draw_cage_outline(rect: Rect2, color: Color) -> void:
 	if rect.has_area():
 		draw_rect(Rect2(world_to_screen(rect.position), world_to_screen(rect.end) - world_to_screen(rect.position)), color, false, 2.0)
 
+func _draw_depth_polygon(points: PackedVector2Array, color: Color, selected: bool, open: bool = false) -> void:
+	if points.is_empty():
+		return
+	var outline := PackedVector2Array()
+	for point in points:
+		outline.append(world_to_screen(point))
+	if open:
+		outline.append(world_to_screen(_depth_cursor))
+	else:
+		outline.append(outline[0])
+	draw_polyline(outline, color, 2.0, true)
+	if selected:
+		for point in points:
+			draw_rect(_cage_handle_rect(point), color)
+
 func _ready() -> void:
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
@@ -306,7 +420,10 @@ func set_document_objects(new_objects: Array[Dictionary], new_map_size: Vector2,
 	map_size = new_map_size
 	map_center = new_map_center
 	if not objects.any(func(o): return String(o.id) == selected_id): selected_id = ""
-	for id in selected_ids.keys(): if not objects.any(func(o): return String(o.id) == String(id)): selected_ids.erase(id)
+	for id in selected_ids.keys():
+		var object := _object_by_id(String(id))
+		if object.is_empty() or not is_entity_visible(object):
+			selected_ids.erase(id)
 	queue_redraw()
 
 func select_object(id: String) -> void:
@@ -377,17 +494,25 @@ func _draw() -> void:
 	if show_coastline_cages and shoreline_preview != null:
 		for index in coastline_cages.size():
 			if index != selected_coastline_cage:
-				_draw_cage_outline(shoreline_preview.cage_schema.bounds(coastline_cages[index]), Color("#83e2d9"))
+				var record: Variant = coastline_cages[index]
+				var mode: String = shoreline_preview.cage_schema.water_depth_mode(record)
+				var color := Color("#76cbff") if mode == "shallow" else Color("#bc9cff") if mode == "deep" else Color("#83e2d9")
+				_draw_cage_outline(shoreline_preview.cage_schema.bounds(record), color)
+				_draw_depth_polygon(_depth_polygons[index], color, false)
 		if selected_coastline_cage >= 0 and selected_coastline_cage < coastline_cages.size():
 			var rect: Rect2 = _cage_rect if _cage_drag_index == selected_coastline_cage else shoreline_preview.cage_schema.bounds(coastline_cages[selected_coastline_cage])
 			var color := Color("#fff493")
 			_draw_cage_outline(rect, color)
+			var polygon := _depth_points if _depth_drag_index == selected_coastline_cage else _depth_polygons[selected_coastline_cage]
+			_draw_depth_polygon(polygon, color, true)
 			if rect.has_area() and not drawing_coastline_cage:
 				for corner: Vector2 in CAGE_CORNERS:
 					draw_rect(_cage_handle_rect(rect.position + rect.size * corner), color)
 				draw_rect(_cage_handle_rect(rect.get_center()), color, false, 2.0)
 		if drawing_coastline_cage:
 			_draw_cage_outline(_cage_rect, Color.WHITE)
+		if _drawing_depth_polygon:
+			_draw_depth_polygon(_depth_points, Color.WHITE, true, true)
 	if not habitat_preview.is_empty():
 		draw_rect(bounds, Color("#e0ba82"), false, 3)
 		var wander: Array = habitat_preview.wander_bounds
@@ -657,6 +782,7 @@ func _visible_draw_objects()->Array[Dictionary]:
 	return _visible_draw_order
 
 func _object_in_draw_view(object:Dictionary)->bool:
+	if not is_entity_visible(object): return false
 	if (placement_preview or script_read_only) and (not bool(object.get("preview_visible",true)) or String(object.get("field",""))=="asset_collision"):return false
 	# A selected edit handle or collision outline remains available during drags.
 	var id:=String(object.get("id",""))
@@ -1420,7 +1546,7 @@ func _hit_test(screen_position: Vector2) -> Dictionary:
 	return {}
 
 func _wall_anchor_hit(screen_position:Vector2)->Dictionary:
-	if selection_mode!="objects" or not fence_edit_mode:return {}
+	if selection_mode!="objects" or not fence_edit_mode or not _show_objects:return {}
 	var wall_candidates:Array[Dictionary]=[]
 	var selected:=_selected()
 	if not selected.is_empty() and String(selected.get("shape",""))=="wall":wall_candidates.append(selected)
@@ -1455,7 +1581,31 @@ func set_selection_mode(mode:String)->void:
 	selected_ids.clear();selected_wall_anchors.clear();queue_redraw()
 
 func _selection_mode_allows(object:Dictionary)->bool:
+	if not is_entity_visible(object): return false
 	return _is_terrain_object(object) if selection_mode=="terrain" else not _is_terrain_object(object)
+
+func set_entity_visibility(show_npcs: bool, show_objects: bool) -> void:
+	_show_npcs = show_npcs
+	_show_objects = show_objects
+	_visible_draw_signature.clear()
+	_selection_orders.clear()
+	for id in selected_ids.keys():
+		if not is_entity_visible(_object_by_id(String(id))):
+			selected_ids.erase(id)
+	if not _show_objects:
+		selected_wall_anchors.clear()
+	var selected := _selected()
+	if not selected.is_empty() and not is_entity_visible(selected):
+		select_object("" if selected_ids.is_empty() else String(selected_ids.keys()[0]))
+	queue_redraw()
+
+func is_entity_visible(object: Dictionary) -> bool:
+	if _show_npcs and _show_objects:
+		return true
+	var role := String(object.get("role", ""))
+	if role == "npc" or String(object.get("universal_type", "")).begins_with("npc."):
+		return _show_npcs
+	return _show_objects or role == "marker" or _is_terrain_object(object)
 
 func _is_terrain_object(object:Dictionary)->bool:
 	var field:=String(object.get("field",""))

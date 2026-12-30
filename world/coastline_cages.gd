@@ -2,6 +2,8 @@ extends RefCounted
 
 const MAP_KEY := "coastline_cages"
 const DEFAULT_FEATHER := 0.6
+const WATER_DEPTH_KEY := "water_depth"
+const POLYGON_KEY := "points"
 
 var entries: Array[Dictionary] = []
 var reach: Vector2
@@ -30,7 +32,7 @@ func _init(records: Variant, base_profile: Resource) -> void:
 		_pack()
 
 static func bounds(record: Variant) -> Rect2:
-	if not record is Dictionary:
+	if not record is Dictionary or record.has(POLYGON_KEY):
 		return Rect2()
 	var values: Variant = record.get("bounds")
 	if not values is Array or values.size() != 4:
@@ -41,6 +43,40 @@ static func bounds(record: Variant) -> Rect2:
 	if values[2] <= 0.0 or values[3] <= 0.0:
 		return Rect2()
 	return Rect2(values[0], values[1], values[2], values[3])
+
+static func polygon(record: Variant) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	if not record is Dictionary or not record.get(POLYGON_KEY) is Array:
+		return points
+	for value: Variant in record[POLYGON_KEY]:
+		if not value is Array or value.size() != 2:
+			return PackedVector2Array()
+		for coordinate: Variant in value:
+			if not (coordinate is float or coordinate is int) or not is_finite(coordinate):
+				return PackedVector2Array()
+		points.append(Vector2(value[0], value[1]))
+	return points if valid_polygon(points) else PackedVector2Array()
+
+static func valid_polygon(points: PackedVector2Array) -> bool:
+	if points.size() < 3:
+		return false
+	for first in points.size():
+		var first_end := (first + 1) % points.size()
+		for second in range(first + 1, points.size()):
+			if points[first].is_equal_approx(points[second]):
+				return false
+			var second_end := (second + 1) % points.size()
+			if first_end == second or second_end == first:
+				continue
+			if Geometry2D.segment_intersects_segment(points[first], points[first_end], points[second], points[second_end]) != null:
+				return false
+	return not Geometry2D.triangulate_polygon(points).is_empty()
+
+static func water_depth_mode(record: Variant) -> String:
+	if not record is Dictionary:
+		return ""
+	var value: Variant = record.get(WATER_DEPTH_KEY)
+	return String(value) if value in ["shallow", "deep"] else ""
 
 func _pack() -> void:
 	var layout := Image.create_empty(6, entries.size(), false, Image.FORMAT_RGBAF)

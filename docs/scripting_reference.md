@@ -1068,7 +1068,7 @@ Blocking: **No**.
 
 Run `godot --headless --rendering-driver opengl3 --path . --script res://world/scripting/generate_reference.gd`. The reference regression test compares this file to registry-generated output and checks metadata and examples.
 
-## Map Scripts on entry
+## Map Scripts on entry and by game clock
 
 Under the editor's MAP tab, click + Add Map Script. Each entry has a Flag and
 multiline command editors for the true and false/unset outcomes. Block wrappers
@@ -1078,10 +1078,16 @@ Inline diagnostics and the save banner explain invalid commands or references.
 
 The editors share the map's existing script_source with NPC interactions. Both
 outcomes are required and evaluated anew on each entry and save restoration.
-Multiple headers execute in list order; flag changes affect subsequent headers.
+Flag headers execute in list order. Flag changes affect subsequent flag headers.
 Legacy map_script_header records remain supported. Their true_block/false_block
 fields contain Block names, not commands; editing their outcome bodies repairs
 old command-filled references without deleting the other map scripts.
+
+A header can use `"hours": [5, 10]` in place of `flag`. This runs its true
+block from 05:00 up to 10:00 and its false block outside that window. Use whole
+hours in ascending order, with 24 allowed as the closing hour. Timed headers run
+after flag headers on entry and again when the game clock changes their outcome.
+If a conversation or script is in progress, the change waits until it finishes.
 
 Example map field:
 

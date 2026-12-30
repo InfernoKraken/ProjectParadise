@@ -396,6 +396,22 @@ func _build_ui() -> void:
 	grid_spin = SpinBox.new(); grid_spin.min_value=0.05; grid_spin.max_value=8; grid_spin.step=0.05; grid_spin.value=1; grid_spin.custom_minimum_size.x=85; grid_spin.value_changed.connect(func(v): canvas.grid_size=v; canvas.queue_redraw()); toolbar.add_child(grid_spin)
 	snap_check = CheckBox.new(); snap_check.text="Snap"; snap_check.button_pressed=true; snap_check.toggled.connect(func(v): canvas.snapping=v); toolbar.add_child(snap_check)
 	var placement_preview := CheckBox.new();placement_preview.name="PlacementPreview";placement_preview.text="Placement Preview";placement_preview.tooltip_text="Show terrain, enabled map borders, and placed artwork with the editing grid and markers hidden.";placement_preview.toggled.connect(func(enabled):canvas.placement_preview=enabled;canvas.queue_redraw());toolbar.add_child(placement_preview)
+	var visibility_controls := HBoxContainer.new()
+	toolbar.add_child(visibility_controls)
+	var show_npcs := CheckBox.new()
+	show_npcs.name = "ShowNPCs"
+	show_npcs.text = "Show NPCs"
+	show_npcs.button_pressed = true
+	show_npcs.tooltip_text = "Show NPCs and trainers on the map canvas."
+	visibility_controls.add_child(show_npcs)
+	var show_objects := CheckBox.new()
+	show_objects.name = "ShowObjects"
+	show_objects.text = "Show Objects"
+	show_objects.button_pressed = true
+	show_objects.tooltip_text = "Show placed objects such as props, buildings, and fences on the map canvas."
+	visibility_controls.add_child(show_objects)
+	show_npcs.toggled.connect(func(enabled): canvas.set_entity_visibility(enabled, show_objects.button_pressed))
+	show_objects.toggled.connect(func(enabled): canvas.set_entity_visibility(show_npcs.button_pressed, enabled))
 	var fence_edit:=CheckBox.new();fence_edit.name="FenceEditMode";fence_edit.text="Fence Edit";fence_edit.tooltip_text="Enable to select or move wall anchors. Double-click a wall run to add a vertex. Leave it off to select and move objects through fence zones.";fence_edit.toggled.connect(func(enabled):canvas.fence_edit_mode=enabled;if not enabled and String(_find_object(selected_id).get("shape",""))=="wall":canvas.select_object("");canvas.queue_redraw());toolbar.add_child(fence_edit)
 	_add_button(toolbar, "Frame Map", func(): canvas.frame_all())
 	var debug_geometry:=CheckBox.new();debug_geometry.text="Debug Geometry";debug_geometry.tooltip_text="Show object footprints in cyan and collision shapes in pink.";debug_geometry.toggled.connect(func(enabled):canvas.debug_geometry=enabled;canvas.queue_redraw());toolbar.add_child(debug_geometry)
@@ -433,6 +449,9 @@ func _build_ui() -> void:
 	canvas.coastline_cage_selected.connect(_select_coastline_cage)
 	canvas.coastline_cage_dragged.connect(_preview_coastline_cage_drag)
 	canvas.coastline_cage_drag_finished.connect(_finish_coastline_cage_drag)
+	canvas.depth_polygon_saved.connect(_save_depth_polygon)
+	canvas.depth_polygon_invalid.connect(func():
+		status_label.text = "Use at least three distinct corners and keep the boundary from crossing itself.")
 	canvas.script_node_changed.connect(func(path_name, index, point):script_panel.path_editor.edit_node(path_name, index, point))
 	canvas.script_node_added.connect(func(point):script_panel.path_editor.add_node(point))
 	canvas.script_node_picked.connect(func(path_name, index):script_panel.path_editor.selected_name = path_name; script_panel.path_editor.selected_node = index; script_panel.path_editor.refresh())
@@ -631,7 +650,8 @@ func _refresh_canvas_objects() -> void:
 	canvas.set_document_objects(editor_objects, _map_size(), _map_center())
 	canvas.set_shoreline_map(document.data)
 	_sync_cage_canvas()
-	if _find_object(selected_id).is_empty(): selected_id = ""
+	var selected := _find_object(selected_id)
+	if selected.is_empty() or not canvas.is_entity_visible(selected): selected_id = ""
 	canvas.selected_id = selected_id
 
 func _map_size() -> Vector2:
@@ -2552,21 +2572,27 @@ func _add_header_outcome_editor(header: Dictionary, field: String, container: VB
 
 func _add_map_script_editor() -> void:
 	metadata_box.add_child(HSeparator.new())
-	var heading := Label.new(); heading.text = "MAP SCRIPTS · on every entry"; metadata_box.add_child(heading)
+	var heading := Label.new(); heading.text = "MAP SCRIPTS"; metadata_box.add_child(heading)
 	var add := Button.new(); add.name = "AddMapScript"; add.text = "+ Add Map Script"; add.pressed.connect(_add_map_script); metadata_box.add_child(add)
 	var entries: Array = script_panel.header_schema.entries(document.data)
 	for index in entries.size():
 		if not entries[index] is Dictionary: continue
 		var item: Dictionary = entries[index]
 		var box := VBoxContainer.new(); box.name = "MapScript%d" % index; metadata_box.add_child(box)
-		var flag := LineEdit.new(); flag.placeholder_text = "Flag name"; flag.text = str(item.get("flag", "")); box.add_child(flag)
-		var commit_flag := func():
-			var value := flag.text.strip_edges()
-			if str(item.get("flag", "")) == value: return
-			_push_undo(); item.flag = value; document.dirty = true
-			_refresh_script_panel(); _refresh_raw(); _refresh_header_editors()
-		flag.text_submitted.connect(func(_value): commit_flag.call())
-		flag.focus_exited.connect(commit_flag)
+		if item.has("hours"):
+			var hours: Variant = item.hours
+			var schedule := Label.new()
+			schedule.text = "Game clock hours · %s" % str(hours)
+			box.add_child(schedule)
+		else:
+			var flag := LineEdit.new(); flag.placeholder_text = "Flag name"; flag.text = str(item.get("flag", "")); box.add_child(flag)
+			var commit_flag := func():
+				var value := flag.text.strip_edges()
+				if str(item.get("flag", "")) == value: return
+				_push_undo(); item.flag = value; document.dirty = true
+				_refresh_script_panel(); _refresh_raw(); _refresh_header_editors()
+			flag.text_submitted.connect(func(_value): commit_flag.call())
+			flag.focus_exited.connect(commit_flag)
 		_add_header_outcome_editor(item, "true_block", box, index); _add_header_outcome_editor(item, "false_block", box, index)
 		var remove := Button.new(); remove.text = "Remove Map Script"; box.add_child(remove)
 		remove.pressed.connect(func():
@@ -2651,7 +2677,7 @@ func _add_shoreline_controls() -> void:
 	var profile: Resource = defaults.with_settings(document.data.get(defaults.MAP_KEY, {}))
 	var toggle := Button.new()
 	toggle.name = "ShorelineSettings"
-	toggle.text = "Shoreline Waves"
+	toggle.text = "Shoreline Waves and Water Depth"
 	toggle.toggle_mode = true
 	toggle.button_pressed = shoreline_panel_open
 	metadata_box.add_child(toggle)
@@ -2710,6 +2736,8 @@ func _add_wave_properties(fields: VBoxContainer, profile: Resource, commit: Call
 				spin.suffix = "units"
 			if key == "shoreline_blend_width":
 				spin.tooltip_text = "Blend the moving waterline into sand. Zero uses the original shoreline overlay."
+			if key == "shallow_water_extent":
+				spin.tooltip_text = "Distance from a sandy shore to swimming depth. Set zero for an immediate drop-off."
 			if key == "wave_period":
 				spin.suffix = "s"
 			spin.value_changed.connect(commit.bind(key))
@@ -2794,26 +2822,55 @@ func _add_cage_controls(fields: VBoxContainer, base_profile: Resource) -> void:
 	options.name = "CoastlineCageList"
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for index in records.size():
-		options.add_item("Cage %d" % (index + 1))
+		var mode: String = canvas.shoreline_preview.cage_schema.water_depth_mode(records[index])
+		var description := " · " + mode.capitalize() if not mode.is_empty() else ""
+		var kind := "Boundary" if records[index] is Dictionary and records[index].has("points") else "Cage"
+		options.add_item("%s %d%s" % [kind, index + 1, description])
 	options.select(coastline_cage_index)
 	options.item_selected.connect(_select_coastline_cage)
 	buttons.add_child(options)
 	var draw_button := _add_button(buttons, "Draw Cage", func():
+		canvas.cancel_coastline_draw()
 		canvas.drawing_coastline_cage = true
 		canvas.grab_focus()
-		status_label.text = "Drag a rectangle across the shoreline. Esc cancels.")
+		status_label.text = "Drag a rectangle over the area you want to configure. Esc cancels.")
 	draw_button.name = "DrawCoastlineCage"
 	fields.add_child(buttons)
+	var polygon_button := _add_button(fields, "Draw Depth Boundary", func():
+		canvas.begin_depth_polygon()
+		status_label.text = "Click corners. Press Enter or click the first corner to close. Backspace removes the last corner. Esc cancels.")
+	polygon_button.name = "DrawDepthBoundary"
 	var hint := Label.new()
-	hint.text = "Click a cage to select it. Drag inside to move it or drag a corner to resize it."
+	hint.text = "Click a region to select it. Drag inside to move it or drag a corner to reshape it."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fields.add_child(hint)
 	if coastline_cage_index < 0 or not records[coastline_cage_index] is Dictionary:
 		return
 	var record: Dictionary = records[coastline_cage_index]
+	var is_polygon: bool = record.has(canvas.shoreline_preview.cage_schema.POLYGON_KEY)
 	var rect: Rect2 = canvas.shoreline_preview.cage_schema.bounds(record)
-	if not rect.has_area():
+	if not is_polygon and not rect.has_area():
 		_add_button(fields, "Remove Cage", _remove_coastline_cage)
+		return
+	var depth_option := OptionButton.new()
+	depth_option.name = "CageWaterDepth"
+	var depth_modes := ["shallow", "deep"]
+	if not is_polygon:
+		depth_option.add_item("Follow Shoreline Depth")
+		depth_modes.push_front("")
+	depth_option.add_item("Shallow Water (Walking)")
+	depth_option.add_item("Deep Water (Swimgear)")
+	depth_option.select(depth_modes.find(canvas.shoreline_preview.cage_schema.water_depth_mode(record)))
+	depth_option.tooltip_text = "Overrides water inside this region. The most recently added override wins where regions overlap."
+	depth_option.item_selected.connect(func(index: int):
+		_set_cage_water_depth(depth_modes[index]))
+	fields.add_child(depth_option)
+	if is_polygon:
+		var depth_hint := Label.new()
+		depth_hint.text = "Shallow boundaries define where wading is allowed on this map. Water outside authored shallows requires Swimgear."
+		depth_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		fields.add_child(depth_hint)
+		_add_button(fields, "Remove Boundary", _remove_coastline_cage)
 		return
 	var values := [rect.position.x, rect.position.y, rect.size.x, rect.size.y,
 		record.get("feather", canvas.shoreline_preview.cage_schema.DEFAULT_FEATHER)]
@@ -2857,6 +2914,20 @@ func _add_coastline_cage(bounds: Rect2) -> void:
 	var records := _cage_records().duplicate()
 	records.append({"bounds": [bounds.position.x, bounds.position.y, bounds.size.x, bounds.size.y], "overrides": {}})
 	coastline_cage_index = records.size() - 1
+	_commit_coastline_cages(records)
+	_refresh_metadata()
+
+func _save_depth_polygon(index: int, points: PackedVector2Array) -> void:
+	var records := _cage_records().duplicate(true)
+	var schema: Script = canvas.shoreline_preview.cage_schema
+	var serialized: Array = []
+	for point in points:
+		serialized.append([point.x, point.y])
+	if index < 0:
+		index = records.size()
+		records.append({schema.WATER_DEPTH_KEY: "shallow"})
+	records[index][schema.POLYGON_KEY] = serialized
+	coastline_cage_index = index
 	_commit_coastline_cages(records)
 	_refresh_metadata()
 
@@ -2911,6 +2982,17 @@ func _set_cage_override(value: Variant, key: String, record_undo := true) -> voi
 		overrides[key] = value
 	record["overrides"] = overrides
 	_commit_coastline_cages(records, record_undo)
+
+func _set_cage_water_depth(mode: String) -> void:
+	var records := _cage_records().duplicate(true)
+	var record: Dictionary = records[coastline_cage_index]
+	var key: String = canvas.shoreline_preview.cage_schema.WATER_DEPTH_KEY
+	if mode.is_empty():
+		record.erase(key)
+	else:
+		record[key] = mode
+	_commit_coastline_cages(records)
+	_refresh_metadata()
 
 func _set_shoreline_setting(value: Variant, key: String, record_undo := true) -> void:
 	var preview := canvas.shoreline_preview

@@ -9,6 +9,7 @@ const TERRAIN_LIGHT_SHADER := preload("res://world/overworld_light_terrain.gdsha
 const WaterDecoration := preload("res://world/water_decoration.gd")
 
 var canvas_light_material := ShaderMaterial.new()
+var wading_material := ShaderMaterial.new()
 var emissive_material := ShaderMaterial.new()
 var submerged_material := ShaderMaterial.new()
 var submerged_emissive_material := ShaderMaterial.new()
@@ -39,6 +40,8 @@ func _on_lighting_node_added(node: Node) -> void:
 func _ready() -> void:
 	get_tree().node_added.connect(_on_lighting_node_added)
 	canvas_light_material.shader = CANVAS_LIGHT_SHADER
+	wading_material.shader = CANVAS_LIGHT_SHADER
+	wading_material.set_shader_parameter("wading_enabled", true)
 	emissive_material.shader = CANVAS_LIGHT_SHADER
 	emissive_material.set_shader_parameter("light_source", true)
 	# Shared materials avoid allocating an instance-uniform slot for every
@@ -185,6 +188,8 @@ func set_canvas_light_source(item: CanvasItem, emits: bool) -> void:
 	var material := emissive_material if emits else canvas_light_material
 	if item.get_meta("overworld_submerged", false):
 		material = submerged_emissive_material if emits else submerged_material
+	elif not emits and item.get_meta("overworld_wading", false):
+		material = wading_material
 	if item.material != material:
 		item.material = material
 

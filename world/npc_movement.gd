@@ -66,7 +66,7 @@ func _in_range(position: Vector3) -> Vector3:
 	return Vector3(clampf(position.x,anchor.x-extent.x,anchor.x+extent.x),anchor.y,clampf(position.z,anchor.z-extent.y,anchor.z+extent.y))
 
 # Pure planning state; main.gd applies the proposed displacement with physics.
-func step(position: Vector3, facing: String, delta: float) -> Dictionary:
+func step(position: Vector3, facing: String, delta: float, speed_scale: float = 1.0) -> Dictionary:
 	if preset == "stationary" or delta <= 0: return {"position":position, "facing":facing}
 	timer = maxf(0.0, timer - delta)
 	if preset == "look_around":
@@ -81,11 +81,12 @@ func step(position: Vector3, facing: String, delta: float) -> Dictionary:
 	var motion := target - position
 	# Every leg is cardinal, including the initial approach to a rectangle corner.
 	var destination := position
+	var distance := SPEED * speed_scale * delta
 	if absf(motion.x) > 0.0001:
-		destination.x = move_toward(position.x, target.x, SPEED * delta)
+		destination.x = move_toward(position.x, target.x, distance)
 		facing = "right" if motion.x > 0 else "left"
 	elif absf(motion.z) > 0.0001:
-		destination.z = move_toward(position.z, target.z, SPEED * delta)
+		destination.z = move_toward(position.z, target.z, distance)
 		facing = "down" if motion.z > 0 else "up"
 	# A scripted walk may leave the authored range. Re-enter at walking speed.
 	destination.x = clampf(destination.x, minf(position.x,anchor.x-extent.x), maxf(position.x,anchor.x+extent.x))

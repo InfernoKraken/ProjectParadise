@@ -30,7 +30,7 @@ static var SPRITES := {
 	"Swimmer (M)": {"grid_path":"res://assets/trainers/Young_Swimmer_Male.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
 	"Swimmer (F)": {"grid_path":"res://assets/trainers/Young_Swimmer_Female.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
 	"boy": {"grid_path":"res://assets/trainers/Boy.png"},
-	"girl": {"grid_path":"res://assets/trainers/Girl.png"},
+	"girl": {"grid_path":"res://assets/trainers/Girl.png", "front_row_bottom_trim": 7},
 }
 
 static func walk_frame_count(sprite_id: String) -> int:
@@ -144,7 +144,13 @@ static func _grid_cell(image: Image, spec: Dictionary, row: int, column: int) ->
 	var x1: int = x_edges[column + 1] if not x_edges.is_empty() else (column + 1) * image.get_width() / columns
 	var y0: int = y_edges[row] if not y_edges.is_empty() else row * image.get_height() / GRID_ROWS
 	var y1: int = y_edges[row + 1] if not y_edges.is_empty() else (row + 1) * image.get_height() / GRID_ROWS
-	return image.get_region(Rect2i(x0, y0, x1 - x0, y1 - y0))
+	var cell := image.get_region(Rect2i(x0, y0, x1 - x0, y1 - y0))
+	# The next row bleeds into the girl's front-facing cells. Clear it before
+	# measuring the body, including when this cell sets the reference height.
+	var bottom_trim := int(spec.get("front_row_bottom_trim", 0))
+	if row == GRID_DIRECTIONS.down and bottom_trim > 0:
+		cell.fill_rect(Rect2i(0, cell.get_height() - bottom_trim, cell.get_width(), bottom_trim), Color.TRANSPARENT)
+	return cell
 
 
 static func _normalize_frame(frame: Image, reference: Image) -> Image:

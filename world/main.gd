@@ -15,17 +15,31 @@ func run_map_block(filename: String, block: String) -> bool:
 	return script_runner.start(source, block, filename, game_flags, script_host.execute, script_host.cleanup, references)
 
 func _run_map_headers(location: String) -> void:
+	clock_map_headers.clear()
 	for filename: String in map_data.get("_map_files", {}):
 		if _location_for_map_file(filename) != location: continue
 		var data: Dictionary = map_data._map_files[filename]
 		if not data.has("map_script_header") and not data.has("map_script_headers"): continue
 		var references := preload("res://world/scripting/script_paths.gd").actor_references(data)
-		var inspected := preload("res://world/scripting/map_header.gd").inspect(data, references)
+		var inspected := MapHeader.inspect(data, references)
 		if not inspected.valid:
 			push_warning("Map header rejected: " + JSON.stringify(inspected.diagnostics)); continue
 		for header: Dictionary in inspected.headers:
+			if header.has("hours"):
+				clock_map_headers.append({"filename": filename, "header": header, "last_block": ""})
+				continue
 			var entry := str(header.true_block if game_flags.has_flag(header.flag) else header.false_block)
 			if not run_map_block(filename, entry): break
+	_update_clock_map_headers()
+
+
+func _update_clock_map_headers() -> void:
+	if clock_map_headers.is_empty() or script_runner.running or dialog_open:
+		return
+	for schedule: Dictionary in clock_map_headers:
+		var block := MapHeader.clock_block(schedule.header, WorldClock.world_minutes)
+		if block != schedule.last_block and run_map_block(schedule.filename, block):
+			schedule.last_block = block
 
 func _try_script_npc(npc: Node) -> bool:
 	if script_host.sprite_hidden(npc): return false
@@ -71,6 +85,8 @@ const ACTOR_COLLISION_LAYER := 8
 const FENCE_COLLISION_LAYER := 16
 const MapDataLoader := preload("res://world/map_data_loader.gd")
 const NpcReputation := preload("res://world/npc_reputation.gd")
+const MapHeader := preload("res://world/scripting/map_header.gd")
+var clock_map_headers: Array[Dictionary] = []
 const ItemInventory := preload("res://world/item_inventory.gd")
 const OceanShellWash := preload("res://world/ocean_shell_wash.gd")
 const TerrainTransitionResolver := preload("res://world/terrain_transition_resolver.gd")
@@ -98,6 +114,8 @@ const GroundDecalLayout := preload("res://world/ground_decal_layout.gd")
 var npc_movement_states: Dictionary = {}
 var npc_script_movement = preload("res://world/npc_script_movement.gd").new(self)
 var npc_water_surfaces: Dictionary = {}
+const WaterDepth := preload("res://world/water_depth.gd")
+var water_depth_maps: Dictionary[Vector3, Dictionary] = {}
 var applied_visual_location := ""
 var collision_regions:Dictionary={}
 var collision_regions_dirty:=true
@@ -121,7 +139,7 @@ const PLAYER_VISUAL_HEIGHT := 1.6
 const FEMALE_LAND_SPRITE_SCALE := 0.98
 const PLAYER_GROUND_HEIGHT := 0.65
 const NPC_ADULT_VISUAL_HEIGHT := 1.65
-const NPC_CHILD_VISUAL_HEIGHT := 1.4
+const NPC_CHILD_VISUAL_HEIGHT := 1.30
 const NPC_FOOT_COLLISION_SIZE := NpcMovement.FOOT_SIZE
 const NPC_FOOT_COLLISION_OFFSET := Vector3(0.0,-0.33,0.0)
 const SWIM_VISUAL_HEIGHT := 0.58
@@ -210,10 +228,12 @@ const DYNAMIC_VISUAL_LAYER := 20
 const OUTDOOR_BACKGROUND := Color("#17321f")
 const PLAYER_CHOICES := [
 	{"gender": "Male", "style": "Medium", "preset": "medium"},
+	{"gender": "Male", "style": "Medium / Black", "preset": "medium_black"},
 	{"gender": "Male", "style": "Light / Blonde", "preset": "light_blonde"},
 	{"gender": "Male", "style": "Light / Red", "preset": "light_red"},
 	{"gender": "Male", "style": "Dark / Black", "preset": "dark_black"},
 	{"gender": "Female", "style": "Medium", "preset": "medium"},
+	{"gender": "Female", "style": "Medium / Black", "preset": "medium_black"},
 	{"gender": "Female", "style": "Light / Blonde", "preset": "light_blonde"},
 	{"gender": "Female", "style": "Light / Red", "preset": "light_red"},
 	{"gender": "Female", "style": "Dark / Black", "preset": "dark_black"},
@@ -477,6 +497,7 @@ func _update_overworld_frame() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_update_clock_map_headers()
 	patrols.update(delta)
 	npc_script_movement.update(delta)
 	if script_input_locked and not npc_script_movement.waiters.is_empty(): _update_placed_npcs(delta)
@@ -548,7 +569,8 @@ func _center_player_camera() -> void:
 
 
 func _terrain_constrained_velocity(desired:Vector3,delta:float)->Vector3:
-	if desired.is_zero_approx() or active_traversal_layer>0:return desired
+	if desired.is_zero_approx():return desired
+	desired *= WaterDepth.walking_speed_scale(_player_wading_depth())
 	var result:=Vector3.ZERO;var intermediate:=player.position
 	var x_step:=Vector3(desired.x*delta,0,0)
 	if is_zero_approx(desired.x) or not _terrain_foot_blocked(intermediate+x_step):
@@ -558,8 +580,19 @@ func _terrain_constrained_velocity(desired:Vector3,delta:float)->Vector3:
 	return result
 
 
+func _on_active_traversal_surface(candidate: Vector3) -> bool:
+	if active_traversal_surface.is_empty():
+		return false
+	var coordinate := _surface_coordinates(active_traversal_surface, candidate)
+	var half_width := float(active_traversal_surface.width) * 0.5
+	var reach := float(active_traversal_surface.length) * 0.5 + float(active_traversal_surface.entrance_length)
+	return absf(coordinate.x) < reach and absf(coordinate.y) <= half_width
+
+
 func _terrain_foot_blocked(candidate:Vector3)->bool:
-	if not _platform_at_position(candidate).is_empty():return false
+	if _on_active_traversal_surface(candidate) or not _platform_at_position(candidate).is_empty():return false
+	if water_depth_at(candidate) >= WaterDepth.DEEP:
+		return true
 	if terrain_foot_shape==null:terrain_foot_shape=BoxShape3D.new();terrain_foot_shape.size=TERRAIN_FOOTPRINT_SIZE
 	var query:=PhysicsShapeQueryParameters3D.new();query.shape=terrain_foot_shape
 	# Terrain obstacles describe the authored ground footprint. A recessed floor
@@ -568,62 +601,24 @@ func _terrain_foot_blocked(candidate:Vector3)->bool:
 	probe_position.y = maxf(candidate.y, PLAYER_GROUND_HEIGHT) + TERRAIN_FOOTPRINT_OFFSET_Y
 	query.transform = Transform3D(Basis.IDENTITY, probe_position)
 	query.collision_mask=TERRAIN_OBSTACLE_LAYER;query.collide_with_bodies=true;query.collide_with_areas=false;query.exclude=[player.get_rid()]
-	var landing := _is_bridge_landing(candidate)
 	var space := world.get_world_3d().direct_space_state
 	var hits := space.intersect_shape(query, 1)
-	while not hits.is_empty():
-		var collider: CollisionObject3D = hits[0].collider
-		if landing and collider.get_meta("shoreline_apron", false):
-			query.exclude = query.exclude + [collider.get_rid()]
-			hits = space.intersect_shape(query, 1)
-			continue
-		if collision_diagnostics: _report_collision_blocker(collider)
-		return true
-	return false
-
-
-func _is_bridge_landing(candidate: Vector3) -> bool:
-	# Shoreline blending overlaps the dry ramp landing. Let the foot probe cross
-	# those aprons inside the bridge approach while still checking other blockers.
-	var terrain := _terrain_at(candidate)
-	if terrain.is_empty() or terrain == "water": return false
-	for surface: Dictionary in traversal_surfaces:
-		if not surface.has("length") or surface.has("recessed_outline"): continue
-		if _sort_entry_layer(surface, surface.center) != _active_visual_layer(): continue
-		var coordinate := _surface_coordinates(surface, candidate)
-		var half_length := float(surface.length) * 0.5
-		var half_width := float(surface.width) * 0.5
-		var lower := float(surface.get("lateral_min", -half_width))
-		var upper := float(surface.get("lateral_max", half_width))
-		var margin := 0.5 + maxf(TERRAIN_FOOTPRINT_SIZE.x, TERRAIN_FOOTPRINT_SIZE.z) * 0.5
-		if coordinate.y < minf(lower, upper) or coordinate.y > maxf(lower, upper): continue
-		if absf(coordinate.x) >= half_length and absf(coordinate.x) <= half_length + float(surface.entrance_length) + margin:
-			return true
-	return false
+	if collision_diagnostics and not hits.is_empty():
+		_report_collision_blocker(hits[0].collider)
+	return not hits.is_empty()
 
 
 func _swim_constrained_velocity(desired: Vector3, delta: float) -> Vector3:
 	if desired.is_zero_approx():
 		return desired
 	var candidate := player.position + desired * delta
-	if _terrain_at(candidate) == "water":
+	if water_depth_at(candidate) >= WaterDepth.DEEP:
 		return desired
-	var exit_position := _terrain_cell_center(candidate)
-	if _terrain_at(exit_position) != "water" and _terrain_at(exit_position) != "":
-		var safe_exit := _safe_shore_exit(exit_position, desired.normalized())
-		if safe_exit != Vector3.ZERO:
-			_finish_swimming(safe_exit)
-	return Vector3.ZERO
-
-
-func _safe_shore_exit(first_land_cell: Vector3, outward: Vector3) -> Vector3:
-	# Water-transition aprons intentionally extend onto the shoreline. Center the
-	# player on the first genuinely clear land cell before restoring their water
-	# collision check, so every facing (especially north) can walk away freely.
-	for distance in 3:
-		var candidate := _terrain_cell_center(first_land_cell + outward * float(distance))
-		if _terrain_at(candidate) != "" and _terrain_at(candidate) != "water" and not _surf_crosses_fence(candidate) and not _terrain_foot_blocked(candidate):
-			return candidate
+	if _terrain_at(candidate).is_empty() or _terrain_foot_blocked(candidate):
+		return Vector3.ZERO
+	# Enter the first walkable point without crossing a fence, prop or dock rail.
+	if not player.test_move(player.global_transform, desired * delta):
+		_finish_swimming(candidate)
 	return Vector3.ZERO
 
 
@@ -1595,7 +1590,7 @@ func _build_universal_terrain_layers(region_data: Dictionary, origin: Vector3, p
 		_build_shoreline_waves(region_data, origin, prefix)
 	# Legacy sand rectangles are migration hints only. Canonical terrain tiles now
 	# provide all visible ground topology, so drawing these would restore rigid edges.
-	_build_canonical_water_collision(region_data,origin,prefix)
+	_build_legacy_water_collision(region_data, origin, prefix)
 
 
 func _build_canonical_terrain_bases(region_data:Dictionary,origin:Vector3,prefix:String)->void:
@@ -1623,40 +1618,17 @@ func _build_canonical_terrain_bases(region_data:Dictionary,origin:Vector3,prefix
 		OverworldTextureAnimation.register_terrain(texture,tile)
 
 
-func _build_canonical_water_collision(region_data:Dictionary,origin:Vector3,prefix:String)->void:
-	var grid:Dictionary=region_data.get("_terrain_grid",{})
-	var water_tiles:Array=grid.keys().filter(func(position:Vector2i):return String(grid[position])=="water")
-	water_tiles.sort_custom(func(a:Vector2i,b:Vector2i):return a.y<b.y or (a.y==b.y and a.x<b.x))
-	for index in water_tiles.size():
-		var position:Vector2i=water_tiles[index]
-		# Water is an impassable terrain wall, not a low step. A shallow box can be
-		# classified as floor by CharacterBody3D, letting the actor stand on its top.
-		_add_static_collision("%sCanonicalWaterCollision%d"%[prefix,index],origin+Vector3(position.x,1.0,position.y),Vector3(1.0,2.0,1.0),TERRAIN_OBSTACLE_LAYER)
-	_build_water_transition_collision_aprons(region_data,origin,prefix)
-	# Compatibility fallback for maps not yet migrated to canonical water.
-	if not water_tiles.is_empty():return
+func _build_legacy_water_collision(region_data: Dictionary, origin: Vector3, prefix: String) -> void:
+	# Canonical water is classified by the depth query. Unmigrated blocks keep
+	# their physical collision until the map has canonical water.
+	var grid: Dictionary = region_data.get("_terrain_grid", {})
+	if grid.find_key("water") != null:
+		return
 	for water_index in region_data.get("water_blocks",[]).size():
 		var water_data:Variant=region_data.water_blocks[water_index]
 		if not water_data is Array or water_data.size()!=6:continue
 		var clipped:=_clip_terrain_block(_array_to_vector3(water_data),Vector3(float(water_data[3]),float(water_data[4]),float(water_data[5])),region_data)
 		if not clipped.is_empty():_add_static_collision("%sLegacyWaterCollision%d"%[prefix,water_index],origin+clipped.position,clipped.size,TERRAIN_OBSTACLE_LAYER)
-
-
-func _build_water_transition_collision_aprons(region_data:Dictionary,origin:Vector3,prefix:String)->void:
-	var apron_index:=0
-	for value:Variant in region_data.get("_terrain_transitions",[]):
-		if not value is Dictionary or String(value.get("boundary_kind",""))!="cardinal" or String(value.get("terrain_b",""))!="water":continue
-		var orientation:=String(value.get("piece",{}).get("orientation",""));var offset:=Vector3.ZERO;var size:=Vector3.ONE
-		match orientation:
-			"north":offset.z=-0.25;size=Vector3(1.0,2.0,0.5)
-			"south":offset.z=0.05;size=Vector3(1.0,2.0,0.5)
-			"west":offset.x=-0.05;size=Vector3(0.5,2.0,1.0)
-			"east":offset.x=0.05;size=Vector3(0.5,2.0,1.0)
-			_:continue
-		var boundary:Vector2=value.region_position
-		var apron := _add_static_collision("%sWaterTransitionCollision%d"%[prefix,apron_index],origin+Vector3(boundary.x,1.0,boundary.y)+offset,size,TERRAIN_OBSTACLE_LAYER)
-		apron.set_meta("shoreline_apron", true)
-		apron_index+=1
 
 
 func _build_canonical_terrain_debug(region_data:Dictionary,origin:Vector3,prefix:String)->void:
@@ -2373,13 +2345,17 @@ func _build_colored_warp(warp_name: String, position: Vector3, callback: Callabl
 	world.add_child(warp)
 
 
+static func _human_npc_visual_height(sprite_id: String) -> float:
+	return NPC_CHILD_VISUAL_HEIGHT if NpcSpriteLibrary.canonical_id(sprite_id) in ["boy", "girl"] else NPC_ADULT_VISUAL_HEIGHT
+
+
 func _add_talking_npc(npc_name: String, position: Vector3, color: Color, speaker: String, pages: Array, after_dialogue := Callable(), sprite_id:String="", patrol_spawn: bool = false) -> Area3D:
 	if not sprite_id.is_empty(): NpcSpriteLibrary.prepare(sprite_id)
 	var npc := Area3D.new()
 	npc.name = npc_name
 	npc.position = position
 	var texture:=NpcSpriteLibrary.texture_for(sprite_id) if not sprite_id.is_empty() else null
-	var visual_height:=NPC_CHILD_VISUAL_HEIGHT if sprite_id in ["boy", "girl"] else NPC_ADULT_VISUAL_HEIGHT
+	var visual_height := _human_npc_visual_height(sprite_id)
 	var visual:=_billboard_sprite(texture,visual_height,speaker+"Sprite") if texture!=null else _square_sprite(color,speaker,Vector2(0.8,1.05))
 	visual.offset=Vector2(0.0,float(texture.get_height())*0.5) if texture!=null else visual.offset
 	npc.add_child(visual)
@@ -2889,6 +2865,7 @@ func _update_sort_canvas() -> void:
 	if not swimming and swim_transitioning:
 		player_visual_height = DIVE_ACTOR_VISUAL_HEIGHT
 	_update_sorted_art(player_sort_root, player_feet, player.global_position, player_visual_height, pixels_per_world_unit, contact_elevation)
+	_update_player_wading()
 	if swim_transitioning:
 		(player_sort_root.get_node("Visual") as Sprite2D).position.y -= swim_jump_height * pixels_per_world_unit
 	if swim_transition_effect_root != null and swim_transition_effect_root.visible:
@@ -2918,7 +2895,10 @@ func _update_sort_canvas() -> void:
 				_apply_ground_gait(npc, art, pixels_per_world_unit)
 			if npc.has_meta("habitat_flight_frame"):
 				_bound_habitat_flight_art(npc, art)
-			_set_npc_water_draw_order(npc, npc_sort)
+			if entry.get("uses_wading_art", false):
+				_update_npc_wading(npc, art)
+			else:
+				_set_npc_water_draw_order(npc, npc_sort)
 	_update_npc_water_surfaces(active_visual_layer)
 	var view_signature := projection_signature + [active_visual_layer, script_host.hidden_objects.hash(), tree_sort_entries.size(), object_sort_entries.size(), overlay_sort_entries.size(), attached_overlay_entries.size(), background_object_sort_entries.size(), bridge_sort_entries.size()]
 	var camera_position := camera.global_position
@@ -3867,7 +3847,7 @@ func _build_party_menu() -> void:
 	var swimgear_button := Button.new()
 	swimgear_button.name = "SwimgearButton"
 	swimgear_button.text = "Swimgear"
-	swimgear_button.tooltip_text = "Use beside water to go for a swim."
+	swimgear_button.tooltip_text = "Face deep water and use this to start swimming."
 	swimgear_button.pressed.connect(_use_swimgear)
 	key_items_list.add_child(swimgear_button)
 	var watch_button := Button.new()
@@ -4197,11 +4177,29 @@ func _use_swimgear() -> void:
 	if swimming or swim_transitioning:
 		return
 	var direction := _player_facing_direction()
-	var direction_vector := _direction_vector(direction)
-	var water_position := _terrain_cell_center(player.position + direction_vector)
-	if _terrain_at(water_position) != "water":
+	var destination: Variant = _swimgear_destination(direction)
+	if destination == null:
+		hint_label.text = "Move to the edge of deep water and face it to use Swimgear."
 		return
-	_start_swimming(water_position, direction)
+	_start_swimming(destination, direction)
+
+
+func _swimgear_destination(direction: String) -> Variant:
+	var forward := _direction_vector(direction)
+	var context := _terrain_context()
+	for step in range(1, 10):
+		var point := player.position + forward * (step * 0.1)
+		if water_depth_at(point, context) < WaterDepth.DEEP or _on_active_traversal_surface(point):
+			continue
+		if not _platform_at_position(point).is_empty():
+			continue
+		if _surf_crosses_fence(point):
+			return null
+		var landing := point + forward * 0.2
+		if water_depth_at(landing, context) >= WaterDepth.DEEP and not _on_active_traversal_surface(landing) and _platform_at_position(landing).is_empty() and not _surf_crosses_fence(landing):
+			return landing
+		return point
+	return null
 
 
 func _use_cloud() -> void:
@@ -4232,7 +4230,7 @@ func _use_watch() -> void:
 
 
 func _start_swimming(water_position: Vector3, direction: String) -> void:
-	if swimming or swim_transitioning or _terrain_at(water_position) != "water" or _surf_crosses_fence(water_position):
+	if swimming or swim_transitioning or water_depth_at(water_position) < WaterDepth.DEEP or _surf_crosses_fence(water_position):
 		return
 	bag_panel.hide()
 	water_position.y = 0.65
@@ -4288,7 +4286,7 @@ func _start_swimming(water_position: Vector3, direction: String) -> void:
 	player_animation_time = 0.0
 	_set_player_visual(_player_swim_frames(swim_direction)[0], false)
 	player_sort_root.show()
-	hint_label.text = "Swimming! Each new water tile has a 5% Moach encounter chance; swim onto shore to leave."
+	hint_label.text = "Swimming. Move into shallow water or onto shore to walk again."
 
 
 func _set_swim_transition_effect(texture: Texture2D, world_position: Vector3, visual_height: float, flip_h: bool) -> void:
@@ -4316,7 +4314,7 @@ func _finish_swimming(exit_position: Vector3) -> void:
 	if adventure_started and not party.is_empty():
 		follower.show()
 		_place_follower_behind_player()
-	hint_label.text = "Back on dry land."
+	hint_label.text = "Wading in shallow water." if WaterDepth.is_shallow(water_depth_at(exit_position)) else "Back on dry land."
 
 
 func _update_swim_animation(input_vector: Vector2, delta: float) -> void:
@@ -4419,12 +4417,37 @@ func _terrain_at(world_position: Vector3) -> String:
 	return String(grid.get(cell, ""))
 
 
-func _terrain_cell_center(world_position: Vector3) -> Vector3:
-	var context := _terrain_context()
+func _water_depth_for_map(region: Dictionary, origin: Vector3) -> WaterDepth:
+	var cached: Dictionary = water_depth_maps.get(origin, {})
+	if not cached.is_empty() and is_same(cached.region, region):
+		return cached.depth
+	var grid: Dictionary = region.get("_terrain_grid", {})
+	var depth: WaterDepth
+	if grid.find_key("water") != null:
+		var coast: CoastalFootprintWash = footprint_coasts.get(origin)
+		var records: Variant = region.get(ShorelineWaveMesh.Cages.MAP_KEY)
+		if coast != null and is_same(coast.shoreline.grid, grid):
+			depth = WaterDepth.new(coast.shoreline, coast.base.shallow_water_extent, coast.cages, records)
+		else:
+			var defaults := shoreline_wave_profile if shoreline_wave_profile != null else ShorelineWaveProfile.new()
+			var profile := defaults.with_settings(region.get(ShorelineWaveProfile.MAP_KEY, {}))
+			var cages := ShorelineWaveMesh.Cages.new(records, profile)
+			depth = WaterDepth.new(CanonicalShoreline.new(region, ShorelineWallClip), profile.shallow_water_extent, cages, records)
+	water_depth_maps[origin] = {"region": region, "depth": depth}
+	return depth
+
+
+## World-space X/Z on the active map (or supplied map context).
+## -1 is dry, [0, 1) is walkable water, and 1 is swimming depth.
+func water_depth_at(world_position: Vector3, context: Dictionary = {}) -> float:
 	if context.is_empty():
-		return world_position
-	var origin: Vector3 = context["origin"]
-	return Vector3(origin.x + roundf(world_position.x - origin.x), player.position.y, origin.z + roundf(world_position.z - origin.z))
+		context = _terrain_context()
+	if context.is_empty():
+		return WaterDepth.DRY
+	var origin: Vector3 = context.origin
+	var depth := _water_depth_for_map(context.data, origin)
+	var local := world_position - origin
+	return depth.depth_at(Vector2(local.x, local.z)) if depth != null else WaterDepth.DRY
 
 
 func _refresh_party_menu() -> void:
@@ -4660,7 +4683,7 @@ func _build_player_selection() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(subtitle)
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	content.add_child(grid)
@@ -4669,7 +4692,8 @@ func _build_player_selection() -> void:
 		var button := Button.new()
 		button.name = "PlayerChoice%d" % index
 		button.text = ""
-		button.custom_minimum_size = Vector2(195, 145)
+		button.tooltip_text = "%s - %s" % [choice["gender"], choice["style"]]
+		button.custom_minimum_size = Vector2(156, 145)
 		button.clip_contents = true
 		button.pressed.connect(_on_player_choice_selected.bind(index))
 		grid.add_child(button)
@@ -4685,7 +4709,7 @@ func _build_player_selection() -> void:
 		var preview_scale := fit_scale * _player_land_visual_height(String(choice["gender"])) / PLAYER_VISUAL_HEIGHT
 		preview.scale = Vector2.ONE * preview_scale
 		var preview_baseline := (145.0 + native_size.y * fit_scale) * 0.5
-		preview.position = Vector2((195.0 - native_size.x * preview_scale) * 0.5, preview_baseline - native_size.y * preview_scale)
+		preview.position = Vector2((156.0 - native_size.x * preview_scale) * 0.5, preview_baseline - native_size.y * preview_scale)
 		preview.expand_mode = TextureRect.EXPAND_KEEP_SIZE
 		preview.stretch_mode = TextureRect.STRETCH_KEEP
 		preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -4746,7 +4770,7 @@ func _apply_player_appearance() -> void:
 
 
 func _place_script_player(destination: Vector3) -> bool:
-	if swimming or swim_transitioning or _terrain_at(destination) in ["", "water"]:
+	if swimming or swim_transitioning or _terrain_at(destination).is_empty() or _terrain_foot_blocked(destination):
 		return false
 	if player.test_move(Transform3D(player.global_basis, destination), Vector3.ZERO, null, player.safe_margin, true):
 		return false
@@ -4787,7 +4811,7 @@ func _update_player_animation(input_vector: Vector2, delta: float, travel := Vec
 		if not was_walking or not player_animation.begins_with("walk_"):
 			player_frame_index = 1 if player_animation.begins_with("walk_") else 0
 			player_animation_time = 0.0
-	player_animation_time += delta
+	player_animation_time += delta * WaterDepth.walking_speed_scale(_player_wading_depth())
 	var animation_frames := _player_animation_frames(player_animation)
 	var footfall := not was_walking and player_frame_index == 1
 	if player_animation.begins_with("walk_"):
@@ -5474,13 +5498,14 @@ func _spawn_placed_npc(region_data: Dictionary, origin: Vector3, record: Diction
 		return null
 	var npc := _add_talking_npc("PlacedNPC_%s_%d" % [map_file.get_basename(), int(record.id)], origin + _array_to_vector3(record.position) + Vector3(0,NpcMovement.elevation(record),0), Color("#67c46a"), String(record.sprite), [String(record.get("interaction_text", ""))], Callable(), "", patrol_spawn)
 	npc.set_meta('script_map', map_file); npc.set_meta('script_npc_id', str(int(record.id)))
-	var height: float = npc_visual_resolver.display_height(String(record.type), String(record.sprite), String(record.facing)) if record.type == "vehicle" else NPC_ADULT_VISUAL_HEIGHT if record.type == "human" else 0.9
+	var height: float = npc_visual_resolver.display_height(String(record.type), String(record.sprite), String(record.facing)) if record.type == "vehicle" else _human_npc_visual_height(String(record.sprite)) if record.type == "human" else 0.9
 	var visual := npc.get_child(0) as Sprite3D
 	visual.texture = texture
 	visual.pixel_size = height / float(texture.get_height())
 	visual.offset = Vector2(0, float(texture.get_height()) * 0.5)
-	if record.type == "vehicle":
+	if record.type == "vehicle" or String(record.get("interaction_text", "")).strip_edges().is_empty():
 		npc_dialogues.erase(npc.get_instance_id())
+	if record.type == "vehicle":
 		npc.input_ray_pickable = false
 	npc.set_meta("authored_hidden", bool(record.get("hidden", false)))
 	npc.set_meta("sprite_id", String(record.sprite))
@@ -5497,10 +5522,15 @@ func _spawn_placed_npc(region_data: Dictionary, origin: Vector3, record: Diction
 		var bounds := MapBounds.rect(region_data)
 		bounds.position += Vector2(origin.x, origin.z)
 		npc.set_meta("border_playable_bounds", bounds)
+	var water_depth := _water_depth_for_map(region_data, origin)
+	if water_depth != null:
+		npc.set_meta("water_depth_map", water_depth)
+		if record.type == "human" and npc.get_meta("movement_mode") != "flying":
+			npc_sort_entries[-1]["uses_wading_art"] = true
 	if npc.get_meta("movement_mode") == "swimming":
 		if not _npc_in_water(npc,npc.position): push_warning("Swimming NPC %d is outside canonical water; movement is paused." % int(record.id))
 		if _uses_moving_waterline(region_data):
-			npc_sort_entries[-1]["tint_submerged_art"] = record.type != "vehicle"
+			npc_sort_entries[-1]["tint_submerged_art"] = record.type == "fakemon"
 		else:
 			_ensure_water_surface(region_data, origin, map_file)
 	npc.set_meta("script_movement_owned", preload("res://world/scripting/script_paths.gd").movement_actors(region_data).has(int(record.id)))
@@ -5530,7 +5560,8 @@ func _update_placed_npcs(delta: float) -> void:
 			if npc_layer != active_layer: continue
 			var state: RefCounted = npc_movement_states.get(npc.get_instance_id())
 			if state == null: continue
-			var planned: Dictionary = state.step(npc.position, String(npc.get_meta("facing","down")), delta)
+			var speed_scale := _npc_wading_speed_scale(npc, npc.position)
+			var planned: Dictionary = state.step(npc.position, String(npc.get_meta("facing","down")), delta, speed_scale)
 			if npc.has_meta("wander_bounds"):
 				var bounds: Rect2 = npc.get_meta("wander_bounds")
 				bounds = bounds.grow_individual(-NPC_FOOT_COLLISION_SIZE.x * 0.5, -NPC_FOOT_COLLISION_SIZE.z * 0.5, -NPC_FOOT_COLLISION_SIZE.x * 0.5, -NPC_FOOT_COLLISION_SIZE.z * 0.5)
@@ -5581,16 +5612,17 @@ func _animate_placed_npc(npc: Area3D, previous_position: Vector3, facing: String
 	var travel := npc.position - previous_position
 	var moving := Vector2(travel.x, travel.z).length_squared() > 0.000001
 	var ground: bool = npc.get_meta("movement_mode", "ground") == "ground"
+	var walk_delta := delta * _npc_wading_speed_scale(npc, previous_position) if moving and ground else delta
 	var footfall := false
 	if definition.get("type") == "vehicle":
 		walk_frame = 0 if moving else -1
 	elif definition.get("type") == "fakemon" and ground:
-		footfall = _advance_ground_gait(npc, moving, delta)
+		footfall = _advance_ground_gait(npc, moving, walk_delta)
 		walk_frame = int(npc.get_meta("ground_gait_frame", -1))
 	elif definition.get("type") == "human" and moving:
 		var frame_count := NpcSpriteLibrary.walk_frame_count(String(definition.sprite))
 		if frame_count > 0:
-			var animation_time := float(npc.get_meta("walk_animation_time", 0.0)) + delta
+			var animation_time := float(npc.get_meta("walk_animation_time", 0.0)) + walk_delta
 			npc.set_meta("walk_animation_time", fmod(animation_time, 0.16 * frame_count))
 			walk_frame = int(animation_time / 0.16) % frame_count
 			footfall = walk_frame != int(npc.get_meta("walk_animation_frame", -1)) and walk_frame % 2 == 1
@@ -5643,7 +5675,12 @@ func _npc_floor_motion_fraction(npc: Area3D, motion: Vector3, from_position: Var
 	query.motion = motion
 	query.margin = 0.001
 	query.collision_mask = _floor_collision_mask(npc,start)
-	if npc.get_meta("movement_mode","ground") == "swimming":
+	var mode: String = npc.get_meta("movement_mode", "ground")
+	if mode == "ground":
+		var destination := start + motion
+		if _npc_water_depth(npc, destination) >= WaterDepth.DEEP and _platform_at_position(destination, npc).is_empty():
+			return 0.0
+	elif mode == "swimming":
 		var steps := maxi(1,ceili(motion.length()/0.1))
 		for index in range(steps+1):
 			if not _npc_in_water(npc,start+motion*float(index)/float(steps)): return 0.0
@@ -5651,7 +5688,7 @@ func _npc_floor_motion_fraction(npc: Area3D, motion: Vector3, from_position: Var
 		if npc.get_meta("npc_definition", {}).get("type") != "vehicle":
 			query.transform.origin.y = float(npc.get_meta("base_elevation",0.0)) + NPC_FOOT_COLLISION_SIZE.y*0.5
 	# Water walls are ground-traversal barriers, not physical two-unit walls.
-	if npc.get_meta("movement_mode","ground") == "flying": query.collision_mask = 1 | PLATFORM_WALL_LAYER
+	if mode == "flying": query.collision_mask = 1 | PLATFORM_WALL_LAYER
 	query.exclude = [npc.get_rid(),foot.get_rid()]
 	query.exclude += ignore
 	var space := npc.get_world_3d().direct_space_state
@@ -5829,6 +5866,9 @@ func _move_vehicle_fraction(npc: Area3D, motion: Vector3) -> float:
 	# Resolve those outward, rather than dragging the swimmer along the route.
 	var side_push := _vehicle_side_separation(npc, motion)
 	if not side_push.is_zero_approx(): push = side_push
+	if not swimming and _terrain_foot_blocked(player.position + push):
+		player.remove_collision_exception_with(foot)
+		return fraction
 	player.move_and_collide(push)
 	player.remove_collision_exception_with(foot)
 	var moved := player.position - before
@@ -5849,10 +5889,69 @@ func _configure_vehicle_hull(npc: Area3D, facing: String) -> void:
 	var shape := foot.get_child(0) as CollisionShape3D
 	shape.shape = _vehicle_hull_shape(footprint)
 
+func _npc_water_depth(npc: Area3D, position: Vector3) -> float:
+	var water: WaterDepth = npc.get_meta("water_depth_map") if npc.has_meta("water_depth_map") else null
+	if water == null:
+		return WaterDepth.DRY
+	var local: Vector3 = position - npc.get_meta("map_origin", Vector3.ZERO)
+	return water.depth_at(Vector2(local.x, local.z))
+
+
+func _npc_wading_speed_scale(npc: Area3D, position: Vector3) -> float:
+	if npc.get_meta("movement_mode", "ground") != "ground":
+		return 1.0
+	var depth := _npc_water_depth(npc, position)
+	if not WaterDepth.is_shallow(depth) or not _platform_at_position(position, npc).is_empty():
+		return 1.0
+	return WaterDepth.WADING_SPEED_SCALE
+
+
+func _update_npc_wading(npc: Area3D, art: Sprite2D) -> void:
+	var origin: Vector3 = npc.get_meta("map_origin", Vector3.ZERO)
+	var depth := WaterDepth.DRY
+	if npc.global_position.y - origin.y <= ShorelineWaveMesh.HEIGHT:
+		depth = _npc_water_depth(npc, npc.global_position)
+	_set_wading_art(art, depth)
+
+
+func _player_wading_depth() -> float:
+	if player == null or swimming or swim_transitioning or active_traversal_layer > 0:
+		return WaterDepth.DRY
+	var depth := water_depth_at(player.position)
+	return depth if WaterDepth.is_shallow(depth) and _platform_at_position(player.position).is_empty() else WaterDepth.DRY
+
+
+func _update_player_wading() -> void:
+	var art := player_sort_root.get_node("Visual") as Sprite2D
+	var depth := _player_wading_depth()
+	_set_wading_art(art, depth)
+	if player_outfit_visual != null:
+		_set_wading_art(player_outfit_visual, depth)
+
+
+func _set_wading_art(art: Sprite2D, depth: float) -> void:
+	var parameters := Vector2(WaterDepth.DRY, 1.0)
+	if depth >= 0.0 and art.texture != null:
+		parameters = Vector2(depth, art.texture.get_height())
+	var previous: Vector2 = art.get_meta("wading", Vector2(WaterDepth.DRY, 1.0))
+	if not previous.is_equal_approx(parameters):
+		art.set_meta("wading", parameters)
+		art.set_instance_shader_parameter("wading", parameters)
+	var enabled := parameters.x >= 0.0
+	var changed: bool = art.get_meta("overworld_wading", false) != enabled
+	if changed:
+		art.set_meta("overworld_wading", enabled)
+	if art.material != null and art.material == player_occlusion_material:
+		if player_occlusion_material.get_shader_parameter("wading_enabled") != enabled:
+			player_occlusion_material.set_shader_parameter("wading_enabled", enabled)
+	elif day_night_controller != null and (changed or art.material == null):
+		day_night_controller.set_canvas_light_source(art, false)
+
+
 func _set_npc_water_draw_order(npc: Area3D, npc_sort: Node2D) -> void:
 	# Water traversal does not imply submersion: boats float above the surface
 	# at z=-1 and keep ordinary Y sorting with other above-water sprites.
-	var submerged: bool = npc.get_meta("movement_mode", "ground") == "swimming" and npc.get_meta("npc_definition", {}).get("type") != "vehicle"
+	var submerged: bool = npc.get_meta("movement_mode", "ground") == "swimming" and npc.get_meta("npc_definition", {}).get("type") == "fakemon"
 	npc_sort.z_index = -2 if submerged and not npc.has_meta("habitat_occupant") else 0
 
 func _vehicle_side_separation(npc: Area3D, motion: Vector3) -> Vector3:
