@@ -8,6 +8,7 @@
 	"coconut": {"name": "Coconut", "sprite": "beach/beach_coconut_whole.png", "variants": ["beach/beach_coconut_half.png"], "disappears_on_pickup": true},
 	"conch_shell": {"name": "Conch Shell", "sprite": "beach/beach_shell_conch.png", "disappears_on_pickup": true},
 	"desert_rose": {"name": "Desert Rose", "sprite": "desert_rose.png"},
+	"fern": {"name": "Fern", "sprite": "vegitation_fern_small_00.png", "variants": ["vegitation_fern_small_01.png", "vegitation_fern_large_00.png", "vegitation_fern_large_01.png"]},
 	"flower_assortment": {"name": "Flower Assortment", "sprite": "indoor_display_flowers_long.png"},
 	"ground_orchid": {"name": "Ground Orchid", "sprite": "vegitation_orchid_ground.png", "variants": ["orchid_ground_potted.png"]},
 	"heliconia": {"name": "Heliconia", "sprite": "overlay_heliconia_hanging.png"},

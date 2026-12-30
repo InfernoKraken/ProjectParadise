@@ -29,10 +29,14 @@ func _process(delta: float) -> void:
 	preload("res://world/overworld_texture_animation.gd").advance(delta)
 	if paused or minutes_per_real_second <= 0.0:
 		return
-	var previous := world_minutes
-	world_minutes += delta * minutes_per_real_second
-	if world_minutes < previous:
-		day += 1
+	advance_minutes(delta * minutes_per_real_second)
+
+func advance_minutes(minutes: float) -> void:
+	var total := world_minutes + minutes
+	var elapsed_days := floori(total / MINUTES_PER_DAY)
+	day += elapsed_days
+	world_minutes = total
+	if elapsed_days > 0:
 		day_started.emit(day)
 
 func get_day_progress() -> float:

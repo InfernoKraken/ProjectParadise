@@ -48,11 +48,12 @@ static func parse(source: String, references: Dictionary = {}) -> Dictionary:
 				"string": good = token.quoted
 				"identifier", "block": good = not token.quoted and Registry.identifier(value)
 				"level": good = not token.quoted and value.is_valid_int() and int(value) >= 1 and int(value) <= 100
+				"reputation": good = not token.quoted and value.is_valid_int() and int(value) >= 0 and int(value) <= 100
 				"number", "duration": good = not token.quoted and value.is_valid_float() and is_finite(float(value)) and (type != "duration" or float(value) >= 0)
 				"picture": good = value == value.get_file() and value.to_lower().ends_with(".png")
 			if not good: diagnostic(out, line, value, "Invalid %s argument for %s." % [type, command])
 			if references.has(type) and not value in references[type]: diagnostic(out, line, value, "Unknown %s reference." % type)
-			args.append(int(value) if type == "level" else (float(value) if type in ["number", "duration"] else value))
+			args.append(int(value) if type in ["level", "reputation"] else (float(value) if type in ["number", "duration"] else value))
 		out.blocks[current].append({"command":command, "arguments":args, "line":line})
 		if command == "End": current = ""
 	if not current.is_empty(): diagnostic(out, declaration_line, current, "Missing End for Block %s." % current)

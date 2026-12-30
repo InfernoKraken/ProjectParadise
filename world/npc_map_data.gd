@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Movement := preload("npc_movement.gd")
+const Reputation := preload("npc_reputation.gd")
 
 const FACINGS := ["down", "up", "left", "right"]
 var definitions: Dictionary = {}
@@ -79,6 +80,9 @@ func issues(map: Dictionary, visuals: RefCounted) -> Array[Dictionary]:
 		if definition.has("movement"):
 			var movement_error := Movement.validation_error(definition.movement)
 			if not movement_error.is_empty():result.append(_issue(path, movement_error))
+		if definition.has("reputation_changes"):
+			var reputation_error := Reputation.validation_error(definition.reputation_changes)
+			if not reputation_error.is_empty(): result.append(_issue(path, reputation_error))
 	return result
 
 func resolve(map: Dictionary, visuals: RefCounted) -> Array[Dictionary]:

@@ -5,10 +5,13 @@ const DEFINITIONS := {
 	"TextBox": ["string"], "TextBoxYesNo": ["string"], "IfYes": ["block"], "IfNo": ["block"], "Call": ["block"], "Return": [], "End": [],
 	"SetFlag": ["identifier"], "ClearFlag": ["identifier"],
 	"IfFlag": ["identifier", "block"], "IfNotFlag": ["identifier", "block"],
+	"IfReputation": ["sprite", "reputation", "block"],
 	"TurnInItems": ["identifier", "string"],
 	"ShowSprite": ["sprite"], "HideSprite": ["sprite"],
 	"ShowObject": ["object"], "HideObject": ["object"],
 	"FadeOut": [], "FadeIn": [], "GiveFakemon": ["species", "level"],
+	"AdvanceTime": ["number"], "PlacePlayer": ["number", "number"],
+	"PlaceSprite": ["sprite", "number", "number"],
 	"Warp": ["map", "number", "number"], "Lock": [], "Unlock": [],
 	"ShowSpritePicture": ["picture", "number", "number"],
 	"HideSpritePicture": ["picture"], "SaveGame": [], "HealParty": [],
@@ -29,7 +32,11 @@ const HELP := {
 	"ClearFlag": [["FlagName"], "State", false, "Clears a persistent flag. Unset flags evaluate false.", "ClearFlag MetProfessor"],
 	"IfFlag": [["FlagName", "BlockName"], "State", false, "Calls the Block when the flag is true; otherwise continues.", "IfFlag MetProfessor Greeting"],
 	"IfNotFlag": [["FlagName", "BlockName"], "State", false, "Calls the Block when the flag is false or unset; otherwise continues.", "IfNotFlag MetProfessor Introduction"],
+	"IfReputation": [["NPC", "MinimumScore", "BlockName"], "State", false, "Calls the Block when the map-local NPC's reputation meets or exceeds the minimum.", "IfReputation NPC8 60 ShellCollectorRecognition"],
 	"TurnInItems": [["CompletionFlag", "ItemIds"], "State", false, "Uses a quoted, space-separated list of item IDs. Repeat an ID to request multiple copies. If the flag is unset and the bag contains every requested item, removes them together and sets the flag. Otherwise the bag and flag stay as they were. Use IfFlag to branch on success.", 'TurnInItems JaloveaShellsDelivered "conch_shell scallop_shell"'],
+	"AdvanceTime": [["Minutes"], "State", false, "Advances the world clock by a non-negative number of in-game minutes, including across midnight.", "AdvanceTime 30"],
+	"PlacePlayer": [["PositionX", "PositionZ"], "Movement", false, "Places the player on dry ground at map-local X/Z coordinates, recenters the camera, and continues the current script.", "PlacePlayer 2 3"],
+	"PlaceSprite": [["SpriteId", "PositionX", "PositionZ"], "Movement", false, "Places an NPC at map-local X/Z coordinates and holds it there at its existing elevation. Use a clear spot that matches the NPC's movement mode. ResumeMovement restores its authored movement.", "PlaceSprite NPC2 2 3"],
 	"ShowSprite": [["SpriteId"], "World / Visibility", false, "Restores the placed NPC's visibility, authored collision and interaction. Does not restart cancelled movement.", "ShowSprite Professor"],
 	"HideSprite": [["SpriteId"], "World / Visibility", false, "Disables a placed NPC's visibility, collision and interaction while preserving its definition; safely cancels Move/Follow. Repeated hiding is safe.", "HideSprite Professor"],
 	"ShowObject": [["ObjectId"], "World / Visibility", false, "Restores registered instance-ID artwork. Does not change collision.", "ShowObject placed_4"],
@@ -59,7 +66,8 @@ const TYPE_HELP := {
 	"species":"Existing Fakemon species; quote names containing spaces.", "level":"Integer from 1 to 100.", "map":"Loaded playable map filename or basename.", "number":"Finite numeric literal.",
 	"picture":"PNG filename in assets/overworld; directory traversal is forbidden.", "move_path":"Existing MOVE path with at least one node.", "follow_path":"Existing FOLLOW path with at least two distinct nodes.",
 	"actor":"Player or an existing map-local NPC ID/alias.", "duration":"Finite non-negative seconds.",
-	"target":"Player or another existing placed NPC on the current map.", "facing":"North, South, East, West, Player, or another current-map NPC."
+	"target":"Player or another existing placed NPC on the current map.", "facing":"North, South, East, West, Player, or another current-map NPC.",
+	"reputation":"Inclusive integer threshold from 0 to 100."
 }
 
 static func minimum_arguments(command: String) -> int:

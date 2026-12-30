@@ -19,7 +19,7 @@ func _species_index(name: String) -> int:
 
 func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 	match command:
-		"MoveSprite", "FollowSprite", "StopFollowing", "ResumeMovement", "FaceSprite", "WaitMovement":
+		"MoveSprite", "PlaceSprite", "FollowSprite", "StopFollowing", "ResumeMovement", "FaceSprite", "WaitMovement":
 			var ticket: int = game.script_runner.generation
 			return game.npc_script_movement.request(map_file, command, args, resume, func(reason):game.script_runner.fail(reason, ticket))
 		"Wait":
@@ -27,6 +27,11 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 			game.get_tree().create_timer(float(args[0]), false).timeout.connect(resume, CONNECT_ONE_SHOT)
 			return {"pending":true}
 		"Lock", "Unlock": game.script_input_locked = command == "Lock"
+		"IfReputation":
+			var npc: Node = game.npc_script_movement.actor(map_file, args[0])
+			if npc == null or npc == game.player:
+				return {"error":"Unknown map-local NPC: " + str(args[0])}
+			return {"condition":game.npc_reputation(npc) >= int(args[1])}
 		"TextBoxYesNo":
 			owns_dialogue = true
 			var ticket: int = game.script_runner.generation
@@ -50,6 +55,16 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 				game.game_flags.set_flag(flag, true)
 		"SaveGame":
 			if not game._save_game(): return {"error":"Existing save service rejected the save."}
+		"AdvanceTime":
+			var minutes: float = args[0]
+			if minutes < 0.0: return {"error":"AdvanceTime requires non-negative minutes."}
+			game.get_node("/root/WorldClock").advance_minutes(minutes)
+		"PlacePlayer":
+			var map: Dictionary = game.map_data._map_files[map_file]
+			var origin: Vector3 = game._array_to_vector3(map.get("origin", [0, 0, 0]))
+			var destination := origin + Vector3(args[0], game.PLAYER_GROUND_HEIGHT, args[1])
+			if not game._place_script_player(destination):
+				return {"error":"PlacePlayer needs a clear, dry destination on the current map."}
 		"GiveFakemon":
 			var capacity: int = game.fakemon_storage.PARTY_CAPACITY
 			if game.party.size() >= capacity: return {"error":"Party is full (%d). Make room before accepting this Fakemon." % capacity}
@@ -82,9 +97,12 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 			var layer: int = game._active_visual_layer()
 			for entries: Array in [game.object_sort_entries, game.tree_sort_entries, game.background_object_sort_entries]:
 				for entry: Dictionary in entries:
-					if str(entry.get("instance_id", "")) == str(args[0]) and game._sort_entry_layer(entry, entry.placement) == layer: found = true
+					var instance_id := String(entry.get("instance_id", ""))
+					var local_id := instance_id.substr(instance_id.find("|") + 1)
+					if args[0] in [instance_id, local_id] and game._sort_entry_layer(entry, entry.placement) == layer:
+						hidden_objects[str(layer) + ":" + instance_id] = command == "HideObject"
+						found = true
 			if not found: return {"error":"Object has no registered visual: " + str(args[0])}
-			hidden_objects[str(layer) + ":" + str(args[0])] = command == "HideObject"
 		"FadeOut", "FadeIn":
 			if fade == null:
 				fade = ColorRect.new(); fade.color = Color.BLACK; fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); fade.modulate.a = 0.0; fade.z_index = 100

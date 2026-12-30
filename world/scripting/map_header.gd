@@ -2,7 +2,7 @@ extends RefCounted
 
 const Parser = preload("script_parser.gd")
 const Registry = preload("command_registry.gd")
-const ALLOWED = ["ShowSprite", "HideSprite", "FaceSprite", "SetFlag", "ClearFlag", "Call", "IfFlag", "IfNotFlag", "Return", "End"]
+const ALLOWED = ["ShowSprite", "HideSprite", "ShowObject", "HideObject", "FaceSprite", "PlaceSprite", "FollowSprite", "ResumeMovement", "SetFlag", "ClearFlag", "Call", "IfFlag", "IfNotFlag", "Return", "End"]
 
 static func entries(map: Dictionary) -> Array:
 	var result: Array = []
@@ -48,6 +48,8 @@ static func _inspect_one(map: Dictionary, references: Dictionary = {}) -> Dictio
 		var trail: Array = item.trail.duplicate(); trail.append(block)
 		for instruction: Dictionary in parsed.blocks[block]:
 			if not instruction.command in ALLOWED: issue(out, "Header Block %s cannot execute %s (immediate commands only)." % [block, instruction.command])
+			if instruction.command == "FollowSprite" and "Player" in instruction.arguments.slice(0, 2):
+				issue(out, "Header Block %s can only start following between NPCs." % block)
 			var types: Array = Registry.DEFINITIONS[instruction.command]
 			for index in instruction.arguments.size():
 				if types[index] == "block": pending.append({"block":str(instruction.arguments[index]), "trail":trail})

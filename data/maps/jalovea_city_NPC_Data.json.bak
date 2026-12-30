@@ -1,9 +1,157 @@
 {
+	"10": {
+		"hidden": false,
+		"interaction_text": "My daughter-in-law is happy to let me spend so much time with the children. They're such well-behaved little ones. It's a joy to watch them, even with so many!",
+		"sprite": "Elderly Woman",
+		"type": "human"
+	},
+	"11": {
+		"hidden": false,
+		"interaction_text": "Grandma shows us all kinds of things. Yesterday, we made Sorrel!",
+		"movement": {
+			"preset": "look_around",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"12": {
+		"hidden": false,
+		"interaction_text": "I shouldn't wear these shoes in the sand.",
+		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"13": {
+		"hidden": false,
+		"interaction_text": "The sand is really warm! Mom says we're not allowed to go swimming, though. I bet the water's warm too!",
+		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"14": {
+		"hidden": false,
+		"interaction_text": "Want to make a sand castle with me?",
+		"movement": {
+			"preset": "look_around",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"15": {
+		"hidden": false,
+		"interaction_text": "Grandma says I'm not supposed to talk to strangers anymore. She never used to say that. I wonder why?",
+		"sprite": "Young Girl",
+		"type": "human"
+	},
+	"16": {
+		"hidden": false,
+		"interaction_text": "My brother loves playing in the sand, but something with claws pinched me! What did I do?!",
+		"sprite": "Young Girl",
+		"type": "human"
+	},
+	"17": {
+		"hidden": false,
+		"interaction_text": "Lovely time for a stroll. I'm parched though. You don't happen to have a coconut, do you?",
+		"movement": {
+			"preset": "random",
+			"range": [
+				5.0,
+				1.0
+			]
+		},
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"18": {
+		"hidden": false,
+		"interaction_text": "I finally saved up enough for a beach chair of my own! Nothing personal, but I'd like to keep it to myself for a while.",
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"19": {
+		"hidden": false,
+		"interaction_text": "Just wadin' today. The water's a little murky for my liking.",
+		"movement": {
+			"preset": "left_right",
+			"range": [
+				1.0,
+				2.0
+			]
+		},
+		"sprite": "Swimmer (M)",
+		"type": "human"
+	},
 	"2": {
 		"hidden": false,
 		"interaction_text": "",
 		"sprite": "Tug",
 		"type": "vehicle"
+	},
+	"20": {
+		"hidden": false,
+		"interaction_text": "How long can you tred water for?",
+		"sprite": "Swimmer (M)",
+		"type": "human"
+	},
+	"21": {
+		"hidden": false,
+		"interaction_text": "Tourists always tell me how warm the water is here. Is the sea cold where they live? Like drinking water? Why would anyone swim in that?",
+		"movement": {
+			"preset": "left_right",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"movement_mode": "swimming",
+		"sprite": "Swimmer (M)",
+		"type": "human"
+	},
+	"22": {
+		"hidden": false,
+		"interaction_text": "I wonder why this coast is so devoid of jellyfish. Always good to keep a Fakemon wth you just in case!",
+		"movement": {
+			"preset": "look_around",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Swimmer (F)",
+		"type": "human"
+	},
+	"23": {
+		"hidden": false,
+		"interaction_text": "It's her companion, a Balopod.",
+		"movement": {
+			"preset": "look_around",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Balopod",
+		"type": "fakemon"
+	},
+	"24": {
+		"hidden": false,
+		"interaction_text": "You see that young man over there? I've known him since I was little. He's always been so dependable...\nI'd like to talk to him, but every time I try, I lose my nerve.",
+		"movement": {
+			"preset": "clockwise",
+			"range": [
+				1.6,
+				0.9
+			]
+		},
+		"movement_mode": "swimming",
+		"sprite": "Swimmer (F)",
+		"type": "human"
 	},
 	"3": {
 		"hidden": false,
@@ -40,6 +188,18 @@
 			]
 		},
 		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"8": {
+		"hidden": false,
+		"interaction_text": "I've been collecting shells for mother. She loves to make things with them.",
+		"sprite": "Young Girl",
+		"type": "human"
+	},
+	"9": {
+		"hidden": false,
+		"interaction_text": "Hello! Isn't this a nice day for some sun?",
+		"sprite": "Young Woman",
 		"type": "human"
 	}
 }

@@ -76,12 +76,16 @@ func _pump() -> void:
 			"End": stop()
 			"Return": stack.pop_back()
 			"SetFlag", "ClearFlag": flags.set_flag(args[0], instruction.command == "SetFlag")
-			"Call", "IfFlag", "IfNotFlag", "IfYes", "IfNo":
+			"Call", "IfFlag", "IfNotFlag", "IfYes", "IfNo", "IfReputation":
 				var target: String = args[-1]
 				var enter: bool = instruction.command == "Call"
 				if instruction.command in ["IfYes", "IfNo"]:
 					if last_answer < 0: _fail("IfYes/IfNo requires an answered TextBoxYesNo in this execution."); break
 					enter = last_answer == (1 if instruction.command == "IfYes" else 0)
+				elif instruction.command == "IfReputation":
+					var result: Dictionary = dispatch.call(instruction.command, args, Callable())
+					if result.has("error"): _fail(String(result.error)); break
+					enter = result.get("condition", false)
 				elif instruction.command != "Call": enter = flags.has_flag(args[0]) == (instruction.command == "IfFlag")
 				if enter:
 					if stack.size() >= MAX_CALL_DEPTH: _fail("Maximum call depth (32) exceeded."); break

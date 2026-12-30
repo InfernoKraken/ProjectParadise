@@ -32,6 +32,15 @@ func request(map_file: String, command: String, args: Array, complete: Callable,
 	var key := npc.get_instance_id()
 	if command == "WaitMovement": return wait_movement(map_file, npc, complete, failed)
 	if npc == game.player and not command in ["FollowSprite", "StopFollowing", "FaceSprite"]: return {"error":"Player supports FollowSprite, StopFollowing, FaceSprite and WaitMovement only."}
+	if command == "PlaceSprite":
+		if modes.get(key, {}).get("type") == "MOVE":
+			return {"error":"Cannot place an NPC during an active Move."}
+		var origin: Vector3 = npc.get_meta("map_origin", Vector3.ZERO)
+		npc.position = Vector3(origin.x + float(args[1]), npc.position.y, origin.z + float(args[2]))
+		route_history.erase(npc)
+		modes[key] = {"type":"HOLD", "map":map_file, "npc":npc}
+		_pose(npc, str(npc.get_meta("facing", "down")))
+		return {}
 	if command in ["MoveSprite", "FollowSprite"] and npc != game.player and game.script_host.sprite_hidden(npc): return {"error":"Show the hidden NPC before moving it."}
 	if command == "FaceSprite":
 		var directions := {"North":"up", "South":"down", "East":"right", "West":"left"}

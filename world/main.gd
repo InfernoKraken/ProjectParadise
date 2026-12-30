@@ -46,6 +46,9 @@ func _interact_placed_npc(npc: Area3D) -> void:
 	if not dialogue_data.is_empty():
 		_start_dialogue(String(dialogue_data["speaker"]), dialogue_data["pages"], dialogue_data.get("after_dialogue", Callable()))
 
+func npc_reputation(npc: Node) -> int:
+	return NpcReputation.score(npc.get_meta("reputation_changes", {}), game_flags)
+
 func _try_script_object_click(screen_position: Vector2) -> bool:
 	for filename: String in map_data.get("_map_files", {}):
 		if _location_for_map_file(filename) != _current_location(): continue
@@ -67,6 +70,7 @@ const PLATFORM_WALL_LAYER := 4
 const ACTOR_COLLISION_LAYER := 8
 const FENCE_COLLISION_LAYER := 16
 const MapDataLoader := preload("res://world/map_data_loader.gd")
+const NpcReputation := preload("res://world/npc_reputation.gd")
 const ItemInventory := preload("res://world/item_inventory.gd")
 const OceanShellWash := preload("res://world/ocean_shell_wash.gd")
 const TerrainTransitionResolver := preload("res://world/terrain_transition_resolver.gd")
@@ -534,10 +538,13 @@ func _physics_process(delta: float) -> void:
 		_clamp_player_to_region(MapBounds.offset(map_data),map_data.map_size)
 	_process_poison_steps(position_before_move.distance_to(player.position))
 	_process_water_encounter(position_before_move.distance_to(player.position))
-	camera.position.x = player.position.x
+	_center_player_camera()
+
+
+func _center_player_camera() -> void:
 	var is_inside := inside_medical_ward or inside_house or inside_east_cave or inside_city_ward or inside_orchid_house or inside_family_house
-	camera.position.y = 7.0 if is_inside else 18.0
-	camera.position.z = player.position.z + (7.0 if is_inside else 18.0)
+	var height := 7.0 if is_inside else 18.0
+	camera.position = Vector3(player.position.x, height, player.position.z + height)
 
 
 func _terrain_constrained_velocity(desired:Vector3,delta:float)->Vector3:
@@ -3133,10 +3140,18 @@ func _update_ocean_shells(delta: float) -> void:
 		for pickup: Dictionary in item_pickups:
 			if pickup.visual_layer == layer and pickup.item_id in OceanShellWash.ITEMS and not item_inventory.collected.has(pickup.id):
 				return
-		var point: Variant = coast.update(delta, WorldClock.coastal_effect_time)
+		var point: Variant = coast.update(delta, WorldClock.coastal_effect_time, _ocean_shell_point_in_view.bind(coast.origin))
 		if point is Vector2:
 			_spawn_ocean_shell(coast, point, OceanShellWash.ITEMS.pick_random())
+			if ocean_shells.has(coast.map_key):
+				hint_label.text = "A wave washed a seashell onto the beach."
 		return
+
+
+func _ocean_shell_point_in_view(point: Vector2, origin: Vector3) -> bool:
+	var world_point := origin + Vector3(point.x, 0.0, point.y)
+	# Leave room for the sprite and keep deposits away from the edge of the screen.
+	return not camera.is_position_behind(world_point) and get_viewport().get_visible_rect().grow(-24.0).has_point(camera.unproject_position(world_point))
 
 
 func _spawn_ocean_shell(coast: OceanShellWash, point: Vector2, item_id: String) -> void:
@@ -4154,7 +4169,7 @@ func _refresh_bag_items() -> void:
 		row.queue_free()
 	if item_inventory.quantities.is_empty():
 		var empty := Label.new()
-		empty.text = "Click flowers, fruit, or seashells in the world to collect them."
+		empty.text = "Click flowers, ferns, fruit, or seashells to collect them."
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		bag_items_list.add_child(empty)
 		return
@@ -4730,6 +4745,21 @@ func _apply_player_appearance() -> void:
 	player.name = "%s%sPlayer" % [player_style, player_gender]
 
 
+func _place_script_player(destination: Vector3) -> bool:
+	if swimming or swim_transitioning or _terrain_at(destination) in ["", "water"]:
+		return false
+	if player.test_move(Transform3D(player.global_basis, destination), Vector3.ZERO, null, player.safe_margin, true):
+		return false
+	npc_script_movement.release_player()
+	player.position = destination
+	player.velocity = Vector3.ZERO
+	active_traversal_layer = 0
+	active_traversal_surface.clear()
+	_place_follower_behind_player()
+	_center_player_camera()
+	return true
+
+
 func _face_script_player(facing: String) -> void:
 	player.velocity = Vector3.ZERO
 	player_animation = "idle_" + facing
@@ -5168,8 +5198,7 @@ func _apply_loaded_location(location: String) -> void:
 		world_environment.background_color = OUTDOOR_BACKGROUND
 		map_title.text = "RAINFOREST CLEARING - PLACEHOLDER MAP"
 		hint_label.text = "Adventure loaded. Move with WASD / Arrow Keys."
-	var is_inside := inside_medical_ward or inside_house or inside_east_cave or inside_city_ward or inside_orchid_house or inside_family_house
-	camera.position = Vector3(player.position.x, 7.0 if is_inside else 18.0, player.position.z + (7.0 if is_inside else 18.0))
+	_center_player_camera()
 	_set_active_visual_region(location)
 	_run_map_headers(location)
 
@@ -5456,6 +5485,7 @@ func _spawn_placed_npc(region_data: Dictionary, origin: Vector3, record: Diction
 	npc.set_meta("authored_hidden", bool(record.get("hidden", false)))
 	npc.set_meta("sprite_id", String(record.sprite))
 	npc.set_meta("npc_definition", {"type":record.type,"sprite":record.sprite,"interaction_text":record.get("interaction_text", "")})
+	if record.has("reputation_changes"): npc.set_meta("reputation_changes", record.reputation_changes)
 	npc.set_meta("movement_mode", "swimming" if record.type == "vehicle" else String(record.get("movement_mode","ground")))
 	npc.set_meta("base_elevation", origin.y + float(record.position[1]))
 	npc.set_meta("water_grid", region_data.get("_terrain_grid",{}))

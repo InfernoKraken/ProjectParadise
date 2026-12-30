@@ -58,6 +58,21 @@ Pre-starter adventures can be saved/loaded; battles wait until there is a party.
 Older saves that already began with a Fakemon are treated as having chosen a starter.
 The map editor's Test Map still supplies its existing test party for exploration.
 
+## NPC reputation
+
+Each NPC starts at 50. The optional `reputation_changes` object in the NPC companion
+file maps quest flags to signed point changes. The score adds the changes for
+flags that are true and clamps the result to 0–100. A flag contributes once, so
+repeating a conversation cannot stack the same outcome. Existing saves use
+their saved flags to calculate scores.
+
+```json
+"reputation_changes": {"JaloveaSandcastleBuilt": 10, "JaloveaSandcastleDeclined": -2}
+```
+
+Use `IfReputation NPC14 60 SandcastleRecognition` to call a dialogue Block when
+the NPC's score reaches the threshold.
+
 ## Map resources and authoring
 
 The map JSON root owns `script_source`, `script_interactions`, optional
@@ -492,6 +507,32 @@ Errors: Invalid argument count/type or missing referenced resource; game service
 
 Blocking: **No**.
 
+### IfReputation
+
+Syntax:
+
+```text
+IfReputation NPC MinimumScore BlockName
+```
+
+Arguments:
+
+- `NPC` (sprite): Existing placed NPC: numeric ID, NPC<ID>, or an alias from SCRIPT mode.
+- `MinimumScore` (reputation): Inclusive integer threshold from 0 to 100.
+- `BlockName` (block): Existing Block name.
+
+Behavior: Calls the Block when the map-local NPC's reputation meets or exceeds the minimum.
+
+Example:
+
+```text
+IfReputation NPC8 60 ShellCollectorRecognition
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
 ### TurnInItems
 
 Syntax:
@@ -511,6 +552,30 @@ Example:
 
 ```text
 TurnInItems JaloveaShellsDelivered "conch_shell scallop_shell"
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
+### AdvanceTime
+
+Syntax:
+
+```text
+AdvanceTime Minutes
+```
+
+Arguments:
+
+- `Minutes` (number): Finite numeric literal.
+
+Behavior: Advances the world clock by a non-negative number of in-game minutes, including across midnight.
+
+Example:
+
+```text
+AdvanceTime 30
 ```
 
 Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
@@ -667,138 +732,58 @@ Errors: Invalid argument count/type or missing referenced resource; game service
 
 Blocking: **No**.
 
-## Map
+## Movement
 
-### Warp
+### PlacePlayer
 
 Syntax:
 
 ```text
-Warp MapName PositionX PositionZ
+PlacePlayer PositionX PositionZ
 ```
 
 Arguments:
 
-- `MapName` (map): Loaded playable map filename or basename.
 - `PositionX` (number): Finite numeric literal.
 - `PositionZ` (number): Finite numeric literal.
 
-Behavior: Warps to map-local X/Z on a loaded playable map and terminates execution at the map boundary.
+Behavior: Places the player on dry ground at map-local X/Z coordinates, recenters the camera, and continues the current script.
 
 Example:
 
 ```text
-Warp rainforest_clearing 2 3
+PlacePlayer 2 3
 ```
 
 Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
 
 Blocking: **No**.
 
-## Script Control
-
-### Lock
+### PlaceSprite
 
 Syntax:
 
 ```text
-Lock
+PlaceSprite SpriteId PositionX PositionZ
 ```
 
 Arguments:
 
-None.
+- `SpriteId` (sprite): Existing placed NPC: numeric ID, NPC<ID>, or an alias from SCRIPT mode.
+- `PositionX` (number): Finite numeric literal.
+- `PositionZ` (number): Finite numeric literal.
 
-
-Behavior: Idempotently prevents normal player control. Scripted NPC movement still runs. Cleanup releases the lock.
+Behavior: Places an NPC at map-local X/Z coordinates and holds it there at its existing elevation. Use a clear spot that matches the NPC's movement mode. ResumeMovement restores its authored movement.
 
 Example:
 
 ```text
-Lock
+PlaceSprite NPC2 2 3
 ```
 
 Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
 
 Blocking: **No**.
-
-### Unlock
-
-Syntax:
-
-```text
-Unlock
-```
-
-Arguments:
-
-None.
-
-
-Behavior: Idempotently restores player control.
-
-Example:
-
-```text
-Unlock
-```
-
-Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
-
-Blocking: **No**.
-
-### Wait
-
-Syntax:
-
-```text
-Wait Seconds
-```
-
-Arguments:
-
-- `Seconds` (duration): Finite non-negative seconds.
-
-Behavior: Pauses execution for a finite non-negative duration in seconds. Cancelling the script prevents delayed continuation.
-
-Example:
-
-```text
-Wait 15
-```
-
-Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
-
-Blocking: **Yes**.
-
-## Save
-
-### SaveGame
-
-Syntax:
-
-```text
-SaveGame
-```
-
-Arguments:
-
-None.
-
-
-Behavior: Uses the existing save service and selected manual slot, including persistent flags. Service restrictions still apply.
-
-Example:
-
-```text
-SaveGame
-```
-
-Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
-
-Blocking: **No**.
-
-## Movement
 
 ### MoveSprite
 
@@ -948,6 +933,137 @@ Errors: Missing actor or invalid direction/target.
 
 Blocking: **No**.
 
+## Map
+
+### Warp
+
+Syntax:
+
+```text
+Warp MapName PositionX PositionZ
+```
+
+Arguments:
+
+- `MapName` (map): Loaded playable map filename or basename.
+- `PositionX` (number): Finite numeric literal.
+- `PositionZ` (number): Finite numeric literal.
+
+Behavior: Warps to map-local X/Z on a loaded playable map and terminates execution at the map boundary.
+
+Example:
+
+```text
+Warp rainforest_clearing 2 3
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
+## Script Control
+
+### Lock
+
+Syntax:
+
+```text
+Lock
+```
+
+Arguments:
+
+None.
+
+
+Behavior: Idempotently prevents normal player control. Scripted NPC movement still runs. Cleanup releases the lock.
+
+Example:
+
+```text
+Lock
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
+### Unlock
+
+Syntax:
+
+```text
+Unlock
+```
+
+Arguments:
+
+None.
+
+
+Behavior: Idempotently restores player control.
+
+Example:
+
+```text
+Unlock
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
+### Wait
+
+Syntax:
+
+```text
+Wait Seconds
+```
+
+Arguments:
+
+- `Seconds` (duration): Finite non-negative seconds.
+
+Behavior: Pauses execution for a finite non-negative duration in seconds. Cancelling the script prevents delayed continuation.
+
+Example:
+
+```text
+Wait 15
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **Yes**.
+
+## Save
+
+### SaveGame
+
+Syntax:
+
+```text
+SaveGame
+```
+
+Arguments:
+
+None.
+
+
+Behavior: Uses the existing save service and selected manual slot, including persistent flags. Service restrictions still apply.
+
+Example:
+
+```text
+SaveGame
+```
+
+Errors: Invalid argument count/type or missing referenced resource; game service failure where applicable.
+
+Blocking: **No**.
+
 ## Regenerating this reference
 
 Run `godot --headless --rendering-driver opengl3 --path . --script res://world/scripting/generate_reference.gd`. The reference regression test compares this file to registry-generated output and checks metadata and examples.
@@ -992,11 +1108,13 @@ Block ProfessorAbsent:
     End
 ~~~
 
-Headers permit ShowSprite, HideSprite, FaceSprite, SetFlag, ClearFlag, Call,
-IfFlag, IfNotFlag, Return and End. Both branches and every reachable helper are
-validated before any header runs. Missing targets, recursion, dialogue, movement,
-waits, fades, save commands, party changes and warps are rejected. Execution is synchronous
-after NPC registration and before interaction on entry, including same-map reloads.
+Headers permit ShowSprite, HideSprite, ShowObject, HideObject, FaceSprite,
+PlaceSprite, ResumeMovement, SetFlag, ClearFlag, Call, IfFlag, IfNotFlag, Return and End.
+FollowSprite is also allowed when both actors are NPCs. A header can use a saved
+flag to restore a relationship between NPCs on each visit. Both branches and every
+reachable helper are validated before a header runs. Headers reject MoveSprite,
+waits, dialogue, fades, save commands, party changes, and warps. They run after
+NPC registration and before interaction on entry, including same-map reloads.
 
 HideSprite preserves the NPC definition and registry entry while disabling visual,
 body collision, interaction and script activation. It cancels Move/Follow safely.

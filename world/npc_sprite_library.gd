@@ -23,6 +23,12 @@ static var SPRITES := {
 	"Professor": {"grid_path":"res://assets/trainers/Professor.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4], "x_edges":[0,235,445,650,860,1082], "y_edges":[0,375,720,1060,1410]},
 	"Scientist": {"grid_path":"res://assets/trainers/Scientist.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4], "x_edges":[0,235,445,650,860,1082], "y_edges":[0,375,720,1060,1410]},
 	"Trayven": {"grid_path":"res://assets/trainers/Trayven Pixel Sprite Sheet.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4], "x_edges":[16,224,432,640,848,1056], "y_edges":[24,360,696,1032,1368]},
+	"Elderly Man": {"grid_path":"res://assets/trainers/Elderly_Male.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
+	"Elderly Woman": {"grid_path":"res://assets/trainers/Elderly_Female.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
+	"Elderly Swimmer Man": {"grid_path":"res://assets/trainers/Elderly_Swimmer_Male.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
+	"Elderly Swimmer Woman": {"grid_path":"res://assets/trainers/Elderly_Swimmer_Female.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
+	"Swimmer (M)": {"grid_path":"res://assets/trainers/Young_Swimmer_Male.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
+	"Swimmer (F)": {"grid_path":"res://assets/trainers/Young_Swimmer_Female.png", "columns":5, "walk_sequence":[0,1,0,2,0,3,0,4]},
 	"boy": {"grid_path":"res://assets/trainers/Boy.png"},
 	"girl": {"grid_path":"res://assets/trainers/Girl.png"},
 }
@@ -117,19 +123,43 @@ static func _grid_texture(sprite_id: String, spec: Dictionary, direction: String
 	var sequence: Array = spec.get("walk_sequence", [])
 	if walk_frame >= 0 and not sequence.is_empty():
 		column = int(sequence[posmod(walk_frame, sequence.size())])
+	var frame := _grid_cell(image, spec, row, column)
+	if frame.is_empty() or not frame.get_used_rect().has_area():
+		_warn_once(sprite_id, "grid cell contained no usable sprite pixels")
+		return null
+	# Use one visible height and ground anchor per character. Authored row/cell
+	# sizes and transparent margins must not change an actor's apparent scale.
+	var reference := _grid_cell(image, spec, 0, 0)
+	frame = _normalize_frame(frame, reference)
+	var texture := ImageTexture.create_from_image(frame)
+	_cache[cache_key] = texture
+	return texture
+
+
+static func _grid_cell(image: Image, spec: Dictionary, row: int, column: int) -> Image:
+	var columns := int(spec.get("columns", GRID_COLUMNS))
 	var x_edges: Array = spec.get("x_edges", [])
 	var y_edges: Array = spec.get("y_edges", [])
 	var x0: int = x_edges[column] if not x_edges.is_empty() else column * image.get_width() / columns
 	var x1: int = x_edges[column + 1] if not x_edges.is_empty() else (column + 1) * image.get_width() / columns
 	var y0: int = y_edges[row] if not y_edges.is_empty() else row * image.get_height() / GRID_ROWS
 	var y1: int = y_edges[row + 1] if not y_edges.is_empty() else (row + 1) * image.get_height() / GRID_ROWS
-	var frame := image.get_region(Rect2i(x0, y0, x1 - x0, y1 - y0))
-	if frame.is_empty():
-		_warn_once(sprite_id, "grid cell contained no usable sprite pixels")
-		return null
-	var texture := ImageTexture.create_from_image(frame)
-	_cache[cache_key] = texture
-	return texture
+	return image.get_region(Rect2i(x0, y0, x1 - x0, y1 - y0))
+
+
+static func _normalize_frame(frame: Image, reference: Image) -> Image:
+	var bounds := frame.get_used_rect()
+	var reference_bounds := reference.get_used_rect()
+	if not bounds.has_area() or not reference_bounds.has_area(): return frame
+	var body := frame.get_region(bounds)
+	var width := maxi(1, roundi(float(bounds.size.x) * reference_bounds.size.y / bounds.size.y))
+	if body.get_size() != Vector2i(width, reference_bounds.size.y):
+		body.resize(width, reference_bounds.size.y, Image.INTERPOLATE_LANCZOS)
+	# Retain the front-idle height and foot padding, and allow wide walking
+	# poses to expand horizontally rather than clipping or stretching them.
+	var canvas := Image.create(maxi(reference.get_width(), width), reference.get_height(), false, Image.FORMAT_RGBA8)
+	canvas.blit_rect(body, Rect2i(Vector2i.ZERO, body.get_size()), Vector2i((canvas.get_width() - width) / 2, reference_bounds.position.y))
+	return canvas
 
 
 static func _warn_once(sprite_id:String,message:String)->void:

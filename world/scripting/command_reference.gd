@@ -63,6 +63,21 @@ Pre-starter adventures can be saved/loaded; battles wait until there is a party.
 Older saves that already began with a Fakemon are treated as having chosen a starter.
 The map editor's Test Map still supplies its existing test party for exploration.
 
+## NPC reputation
+
+Each NPC starts at 50. The optional `reputation_changes` object in the NPC companion
+file maps quest flags to signed point changes. The score adds the changes for
+flags that are true and clamps the result to 0–100. A flag contributes once, so
+repeating a conversation cannot stack the same outcome. Existing saves use
+their saved flags to calculate scores.
+
+```json
+"reputation_changes": {"JaloveaSandcastleBuilt": 10, "JaloveaSandcastleDeclined": -2}
+```
+
+Use `IfReputation NPC14 60 SandcastleRecognition` to call a dialogue Block when
+the NPC's score reaches the threshold.
+
 ## Map resources and authoring
 
 The map JSON root owns `script_source`, `script_interactions`, optional
@@ -181,11 +196,13 @@ Block ProfessorAbsent:
     End
 ~~~
 
-Headers permit ShowSprite, HideSprite, FaceSprite, SetFlag, ClearFlag, Call,
-IfFlag, IfNotFlag, Return and End. Both branches and every reachable helper are
-validated before any header runs. Missing targets, recursion, dialogue, movement,
-waits, fades, save commands, party changes and warps are rejected. Execution is synchronous
-after NPC registration and before interaction on entry, including same-map reloads.
+Headers permit ShowSprite, HideSprite, ShowObject, HideObject, FaceSprite,
+PlaceSprite, ResumeMovement, SetFlag, ClearFlag, Call, IfFlag, IfNotFlag, Return and End.
+FollowSprite is also allowed when both actors are NPCs. A header can use a saved
+flag to restore a relationship between NPCs on each visit. Both branches and every
+reachable helper are validated before a header runs. Headers reject MoveSprite,
+waits, dialogue, fades, save commands, party changes, and warps. They run after
+NPC registration and before interaction on entry, including same-map reloads.
 
 HideSprite preserves the NPC definition and registry entry while disabling visual,
 body collision, interaction and script activation. It cancels Move/Follow safely.
