@@ -118,6 +118,12 @@ func _block_ranges(source: String) -> Array[Dictionary]:
 		offset += line.length() + 1; line_number += 1
 	return ranges
 
+func block_source(source: String, block: String) -> String:
+	for span: Dictionary in _block_ranges(source):
+		if span.name == block:
+			return source.substr(span.start, span.end - span.start)
+	return ""
+
 func _show_selected_source() -> void:
 	displayed_block = str(associations.get(selected_key, ""))
 	fragment_start = map_source.length(); fragment_end = fragment_start; fragment_line = 0

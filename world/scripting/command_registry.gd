@@ -32,7 +32,7 @@ const HELP := {
 	"ClearFlag": [["FlagName"], "State", false, "Clears a persistent flag. Unset flags evaluate false.", "ClearFlag MetProfessor"],
 	"IfFlag": [["FlagName", "BlockName"], "State", false, "Calls the Block when the flag is true; otherwise continues.", "IfFlag MetProfessor Greeting"],
 	"IfNotFlag": [["FlagName", "BlockName"], "State", false, "Calls the Block when the flag is false or unset; otherwise continues.", "IfNotFlag MetProfessor Introduction"],
-	"IfReputation": [["NPC", "MinimumScore", "BlockName"], "State", false, "Calls the Block when the map-local NPC's reputation meets or exceeds the minimum.", "IfReputation NPC8 60 ShellCollectorRecognition"],
+	"IfReputation": [["NPC", "MinimumScore", "BlockName"], "State", false, "Calls the Block when the map-local NPC's reputation meets or exceeds the minimum.", "IfReputation NPC8 10 ShellCollectorRecognition"],
 	"TurnInItems": [["CompletionFlag", "ItemIds"], "State", false, "Uses a quoted, space-separated list of item IDs. Repeat an ID to request multiple copies. If the flag is unset and the bag contains every requested item, removes them together and sets the flag. Otherwise the bag and flag stay as they were. Use IfFlag to branch on success.", 'TurnInItems JaloveaShellsDelivered "conch_shell scallop_shell"'],
 	"AdvanceTime": [["Minutes"], "State", false, "Advances the world clock by a non-negative number of in-game minutes, including across midnight.", "AdvanceTime 30"],
 	"PlacePlayer": [["PositionX", "PositionZ"], "Movement", false, "Places the player on dry ground at map-local X/Z coordinates, recenters the camera, and continues the current script.", "PlacePlayer 2 3"],

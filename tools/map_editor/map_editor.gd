@@ -105,7 +105,7 @@ func _refresh_script_panel() -> void:
 	_select_script_association()
 
 func _editor_snapshot() -> String:
-	return JSON.stringify({"__npc_editor_snapshot":true,"map":document.deterministic_json(),"definitions":npc_data.definitions})
+	return JSON.stringify({"__npc_editor_snapshot":true,"map":document.deterministic_json(),"definitions":npc_data.definitions,"trainer_catalog":trainer_catalog_doc.data})
 
 func _add_npc() -> void:
 	if _is_habitat(): return
@@ -200,6 +200,7 @@ func _add_npc_inspector(object:Dictionary)->void:
 	if definition.get("type") == "vehicle":
 		_add_npc_movement_inspector(definition)
 		return
+	_add_npc_trainer_picker(key, definition)
 	var interaction_key := "npc:" + key
 	var associations: Variant = document.data.get("script_interactions", {})
 	if instance_index >= 0:
@@ -281,6 +282,10 @@ var map_directory := ""
 var document: MapDocument
 var catalog: AssetCatalog
 var trainer_catalog_doc: MapDocument
+var trainer_catalog: RefCounted
+var trainer_panel: Control
+var trainer_overview: Control
+const TRAINER_OVERVIEW_TAB := 5
 var fakemon_names:Array[String]=[]
 var canvas: EditorCanvas
 var border_editor: AcceptDialog
@@ -349,6 +354,7 @@ func _ready() -> void:
 	npc_visuals = load(project_root.path_join("world/npc_visual_resolver.gd")).new(project_root)
 	catalog = AssetCatalogRef.load_catalog(ProjectSettings.globalize_path("res://catalog/map_asset_catalog.json"))
 	trainer_catalog_doc=MapDocumentRef.load_file(project_root.path_join("data/trainers.json"))
+	trainer_catalog = preload("res://core/trainer_catalog.gd").new(project_root, trainer_catalog_doc)
 	var battle_doc:=MapDocumentRef.load_file(project_root.path_join("data/battle_data.json"))
 	for species:Variant in battle_doc.data.get("fakemon",[]):if species is Dictionary:fakemon_names.append(String(species.get("name","")))
 	_build_ui()
@@ -419,9 +425,9 @@ func _build_ui() -> void:
 
 	var split := HSplitContainer.new(); split.name="EditorWorkspace";split.size_flags_horizontal=Control.SIZE_EXPAND_FILL;split.size_flags_vertical=Control.SIZE_EXPAND_FILL;split.split_offset=320;root_v.add_child(split)
 	var sidebar := VBoxContainer.new(); sidebar.name="ActivitySidebar";sidebar.custom_minimum_size.x=320;split.add_child(sidebar)
-	var activity_header:=HBoxContainer.new();activity_header.name="ActivityHeader";sidebar.add_child(activity_header)
+	var activity_header:=HFlowContainer.new();activity_header.name="ActivityHeader";sidebar.add_child(activity_header)
 	activity_tabs=TabContainer.new();activity_tabs.name="ActivityPages";activity_tabs.tabs_visible=false;activity_tabs.size_flags_vertical=Control.SIZE_EXPAND_FILL;sidebar.add_child(activity_tabs)
-	for activity_name in ["OBJECTS","INSPECTOR","MAP","SCRIPT"]:
+	for activity_name in ["OBJECTS","INSPECTOR","MAP","SCRIPT","TRAINERS","OVERVIEW"]:
 		var button:=Button.new();button.text=activity_name;button.toggle_mode=true;button.size_flags_horizontal=Control.SIZE_EXPAND_FILL;button.custom_minimum_size.y=44;button.add_theme_font_size_override("font_size",14);var activity_index:=activity_buttons.size();button.pressed.connect(func():_set_activity(activity_index));activity_header.add_child(button);activity_buttons.append(button)
 	var objects_page:=VBoxContainer.new();objects_page.name="Objects";activity_tabs.add_child(objects_page)
 	var pal_title := Label.new(); pal_title.text="OBJECTS";pal_title.add_theme_font_size_override("font_size",18); objects_page.add_child(pal_title)
@@ -444,6 +450,21 @@ func _build_ui() -> void:
 	script_panel.source_changed.connect(_script_source_changed); script_panel.association_changed.connect(_script_association_changed); script_panel.alias_changed.connect(_script_alias_changed)
 	script_panel.path_editor.paths_changed.connect(_script_paths_changed); script_panel.path_editor.selection_changed.connect(_script_path_selected)
 	script_panel.path_editor.add_mode_changed.connect(func(enabled):canvas.script_path_add_mode = enabled)
+	trainer_panel = preload("res://ui/trainer_panel.gd").new()
+	trainer_panel.setup(project_root, trainer_catalog, npc_visuals, script_panel)
+	activity_tabs.add_child(trainer_panel)
+	trainer_panel.checkpoint_requested.connect(_push_undo)
+	trainer_panel.catalog_changed.connect(func(): status_label.text = "Trainer catalog has unsaved changes.")
+	trainer_panel.save_requested.connect(_save_trainer_catalog)
+	trainer_panel.delete_requested.connect(_request_trainer_delete)
+	trainer_panel.npc_open_requested.connect(_open_trainer_npc)
+	trainer_panel.assignment_requested.connect(_assign_panel_trainer)
+	trainer_overview = preload("res://ui/trainer_overview.gd").new()
+	trainer_overview.setup()
+	activity_tabs.add_child(trainer_overview)
+	activity_buttons[TRAINER_OVERVIEW_TAB].tooltip_text = "Trainer Overview"
+	trainer_overview.trainer_open_requested.connect(_show_trainer)
+	trainer_overview.placement_open_requested.connect(func(row): _open_trainer_npc(row, false))
 	canvas = CanvasRef.new(); canvas.project_root=project_root; canvas.custom_minimum_size=Vector2(600,500); canvas.size_flags_horizontal=Control.SIZE_EXPAND_FILL; canvas.size_flags_vertical=Control.SIZE_EXPAND_FILL; canvas.object_selected.connect(_on_object_selected);canvas.object_activated.connect(_on_object_activated); canvas.object_moved.connect(_on_canvas_moved);canvas.objects_moved.connect(_on_canvas_objects_moved); canvas.object_resized.connect(_on_canvas_resized);canvas.map_resized.connect(_on_map_resized);canvas.map_bounds_resized.connect(_on_map_bounds_resized);canvas.terrain_fill_requested.connect(_terrain_fill_requested);canvas.terrain_stroke_started.connect(_terrain_stroke_started);canvas.terrain_cell_changed.connect(_terrain_cell_changed);canvas.terrain_stroke_finished.connect(_terrain_stroke_finished);canvas.wall_anchor_requested.connect(_wall_anchor_requested);canvas.wall_vertex_requested.connect(_wall_vertex_requested);canvas.wall_finished.connect(_wall_finished);canvas.wall_anchor_moved.connect(_wall_anchor_moved);canvas.wall_anchors_moved.connect(_wall_anchors_moved);canvas.host_picked.connect(_on_attachment_host_picked);canvas.collision_polygon_changed.connect(_on_collision_polygon_changed); split.add_child(canvas)
 	canvas.coastline_cage_drawn.connect(_add_coastline_cage)
 	canvas.coastline_cage_selected.connect(_select_coastline_cage)
@@ -482,18 +503,21 @@ func _set_activity(index:int)->void:
 	if activity_tabs==null or canvas==null or not is_instance_valid(canvas):return
 	if _is_habitat() and index > 1: index = 0
 	activity_tabs.current_tab=clampi(index,0,activity_tabs.get_tab_count()-1)
+	canvas.visible = activity_tabs.current_tab != TRAINER_OVERVIEW_TAB
 	canvas.cancel_map_resize()
 	canvas.cancel_coastline_draw()
 	if document != null and canvas.shoreline_preview != null: _sync_cage_canvas()
 	canvas.map_resize_enabled=not _is_habitat() and activity_tabs.current_tab==2 and not _map_size_field().is_empty()
-	canvas.script_read_only = activity_tabs.current_tab == 3
+	canvas.script_read_only = activity_tabs.current_tab in [3, 4, TRAINER_OVERVIEW_TAB]
 	canvas.script_drag_node = -1; canvas.queue_redraw()
 	if canvas.script_read_only:
 		_finish_palette_drag(); _clear_palette_selection(); canvas.terrain_brush_mode = 'select'; canvas.wall_tool_active = false; canvas.collision_polygon_active = false; canvas.host_picker_active = false; canvas.dragging = false; canvas.resizing = false; canvas.map_resizing = false; canvas.wall_drag_anchor = -1
 	for toolbar_name in ['EditingToolbar', 'DocumentToolbar']:
 		for control in find_child(toolbar_name, true, false).get_children():
 			if control is Button and (toolbar_name == 'EditingToolbar' or control.text in ['Add NPC', 'Add Patrol', 'Edit Patrols', 'Duplicate', 'Delete', 'Add Warp', 'Import Sprite']): control.disabled = canvas.script_read_only
-	if canvas.script_read_only: _select_script_association()
+	if activity_tabs.current_tab == 3: _select_script_association()
+	if activity_tabs.current_tab == 4: _refresh_trainer_panel()
+	if activity_tabs.current_tab == TRAINER_OVERVIEW_TAB: _refresh_trainer_overview()
 	for button_index in activity_buttons.size():
 		activity_buttons[button_index].set_pressed_no_signal(button_index==activity_tabs.current_tab)
 
@@ -524,7 +548,7 @@ func _request_new() -> void:
 	_run_after_discard_check(_new_document)
 
 func _run_after_discard_check(action: Callable) -> void:
-	if document != null and (document.dirty or (trainer_catalog_doc!=null and trainer_catalog_doc.dirty)): pending_action=action;unsaved_dialog.popup_centered()
+	if document != null and document.dirty: pending_action=action;unsaved_dialog.popup_centered()
 	else: action.call()
 
 var test_map_process_id := -1
@@ -624,7 +648,7 @@ func _refresh_all() -> void:
 	canvas.set_border_preview(document.data)
 	canvas.habitat_preview = document.data if _is_habitat() else {}
 	canvas.habitat_pen_texture = habitat_templates.PEN_TEXTURE
-	for index in [2, 3]:
+	for index in [2, 3, 4, TRAINER_OVERVIEW_TAB]:
 		activity_buttons[index].disabled = _is_habitat()
 	if _shared_instance_index() < 0: shared_instance_selection = ""
 	canvas.base_terrain_texture_path = _base_terrain_texture_path()
@@ -640,6 +664,8 @@ func _refresh_all() -> void:
 		if not problem.is_empty():
 			issues.append({"severity":"error","path":"$","message":problem})
 	_refresh_palette_compatibility();_refresh_validation();_refresh_canvas_validation();_refresh_raw();_refresh_metadata();_refresh_inspector();_refresh_graph()
+	if activity_tabs.current_tab == 4: _refresh_trainer_panel()
+	if activity_tabs.current_tab == TRAINER_OVERVIEW_TAB: _refresh_trainer_overview()
 	var document_name:=document.path.get_file()
 	if _is_world_index_document(document) and document.data.get("index_metadata") is Dictionary:
 		document_name=String(document.data.index_metadata.get("display_name","World Index"))+" (map_index.json)"
@@ -689,10 +715,7 @@ func _extract_objects() -> Array[Dictionary]:
 			for i in value.size():if value[i] is Dictionary:_append_universal_object(result,"$.objects[%d]"%i,value[i])
 		elif name=="terrain_tiles" and value is Array:
 			for i in value.size():if value[i] is Dictionary:_append_terrain_entry(result,"$.terrain_tiles[%d]"%i,value[i])
-		elif name=="trainers" and value is Array:
-			for i in value.size():if value[i] is Dictionary and value[i].get("position") is Array:_append_trainer(result,"$.trainers[%d]"%i,value[i])
 		elif name=="wild_zone" and value is Dictionary and value.get("position") is Array and value.get("size") is Array:_append_zone(result,name,"$.wild_zone",value)
-	if document.data.get("opponent") is Dictionary and document.data.opponent.get("position") is Array:_append_point(result,"opponent.position","$.opponent.position",document.data.opponent.position,-1,"npc")
 	if document.data.get("building") is Dictionary and document.data.building.get("position") is Array:
 		_append_building(result,"$.building.position",document.data.building.position,document.data.building.get("size",[5,3,4]),"building.medical_ward","$.building.size")
 		if document.data.building.get("door") is Array:_append_point(result,"door","$.building.door",document.data.building.door,-1,"marker")
@@ -734,10 +757,6 @@ func _append_point(result:Array[Dictionary],field:String,path:String,array:Array
 	var entry: Dictionary=_entry_for(field,variant);var fp: Variant=entry.get("footprint",[0.8,0.8]);if not fp is Array:fp=[1.0,1.0]
 	result.append({"id":_stable_id(path),"path":path,"field":field,"label":field,"position":Vector3(float(array[0]),float(array[1]),float(array[2])),"size":Vector3.ONE,"shape":"point","variant":variant,"role":role,"texture":entry.get("preview_texture",""),"display_height":entry.get("display_height",1.0),"footprint":Vector2(float(fp[0]),float(fp[1])),"color":Color(entry.get("editor_color","#dce6ee"))})
 	if role=="marker" and field in MapGraphRef.warp_fields(document.data):result[-1]["preview_visible"]=bool(_warp_metadata_record(field).get("show_sprite",false))
-
-func _append_trainer(result:Array[Dictionary],path:String,record:Dictionary)->void:
-	var p:Array=record.position;var entry:Dictionary=catalog.by_id.get("npc.opponent",{});var fp:Variant=entry.get("footprint",[1,1])
-	result.append({"id":_stable_id(path),"path":path,"field":"trainers","label":String(_trainer_definition(record).get("name",record.get("name","Trainer"))),"position":Vector3(float(p[0]),float(p[1]),float(p[2])),"size":Vector3.ONE,"shape":"point","variant":-1,"role":"npc","texture":entry.get("preview_texture",""),"display_height":entry.get("display_height",1.25),"footprint":Vector2(float(fp[0]),float(fp[1])),"color":Color(entry.get("editor_color","#df6d5f")),"universal_type":"npc.opponent"})
 
 func _append_rectangle(result:Array[Dictionary],field:String,path:String,array:Array)->void:
 	var entry: Dictionary=catalog.for_field(field);var color := "#3d9fd6" if field=="water_blocks" else ("#d9bd72" if field=="sand_blocks" else ("#d6c49a" if field=="floor_blocks" else ("#b5a58c" if field=="wall_blocks" else "#8a8378")));result.append({"id":_stable_id(path),"path":path,"field":field,"label":field,"position":Vector3(float(array[0]),float(array[1]),float(array[2])),"size":Vector3(float(array[3]),float(array[4]),float(array[5])),"shape":"rectangle","variant":-1,"texture":entry.get("preview_texture",""),"footprint":Vector2(float(array[3]),float(array[5])),"color":Color(color)})
@@ -803,7 +822,6 @@ func _append_universal_object(result:Array[Dictionary],path:String,value:Diction
 		fp=[length,width] if String(value.get("orientation","horizontal"))=="horizontal" else [width,length]
 		s=[float(fp[0]),maxf(0.5,float(value.get("elevation",1.0))),float(fp[1])]
 	var object_label:Variant=entry.get("display_name",type_id)
-	if type_id=="npc.opponent":object_label=_trainer_definition(value).get("name",object_label)
 	var asset_variant:=-1;var object_texture:=String(entry.get("preview_texture",""))
 	var texture_variants: Array = entry.get("variants", []).filter(
 		func(candidate): return candidate is Dictionary and candidate.has("preview_texture") and candidate.has("asset_path"))
@@ -881,7 +899,6 @@ func _stable_id(path: String) -> String:
 
 func _entry_for(field:String,variant:int)->Dictionary:
 	if field=="trees":return catalog.by_id.get("tree.main" if variant==0 else "tree.palm",{})
-	if field=="trainers":return catalog.by_id.get("npc.opponent",{})
 	if field in ["player_spawn"]:return catalog.by_id.get("marker.player_spawn",{})
 	if _uses_indoor_warp_rugs() and field in MapGraphRef.warp_fields(document.data):
 		var rug:Dictionary=catalog.by_id.get("marker.warp",{}).duplicate(true)
@@ -901,7 +918,7 @@ func _on_object_selected(id:String)->void:
 		if canvas.collision_polygon_active: _finish_polygon_collision_editor()
 	selected_id=id;_refresh_inspector()
 	if activity_tabs.current_tab == 3: _select_script_association()
-	elif not id.is_empty():_set_activity(1)
+	elif activity_tabs.current_tab != 4 and not id.is_empty():_set_activity(1)
 	status_label.text="Selection cleared." if id.is_empty() else "Selected %s."%String(_find_object(id).get("label","object"))
 
 func _on_object_activated(id:String)->void:
@@ -1272,7 +1289,7 @@ func _write_object_position(object:Dictionary,value:Vector3)->void:
 	elif object.field in ["grass_zones","wild_zone"]:
 		document.set_value(path+".position",[value.x,value.y,value.z])
 	elif object.field=="furnishings":document.set_value(path+".position",[value.x,value.y,value.z])
-	elif object.field in ["trainers","npcs"]:document.set_value(path+".position",[value.x,value.y,value.z])
+	elif object.field=="npcs":document.set_value(path+".position",[value.x,value.y,value.z])
 	elif object.field=="terrain_tiles":document.set_value(path,[roundi(value.x),roundi(value.z)])
 	elif object.field=="children" and path.ends_with(".position"):document.set_value(path,[value.x,value.y,value.z])
 	elif object.field in ["water_blocks","sand_blocks","rocks","floor_blocks","wall_blocks"] or int(object.get("variant",-1))>=0:
@@ -1403,6 +1420,9 @@ func _restore_snapshot(text:String)->void:
 	if parsed is Dictionary and parsed.get("__npc_editor_snapshot",false)==true:
 		map_text=String(parsed.map)
 		npc_data.definitions=parsed.definitions.duplicate(true)
+		if parsed.has("trainer_catalog"):
+			trainer_catalog_doc.data = parsed.trainer_catalog
+			trainer_catalog_doc.dirty = trainer_catalog_doc.data != trainer_catalog_doc.original_data
 	var path:=document.path;var kind:=document.kind;document=MapDocumentRef.from_text(map_text,path);document.kind=kind;document.dirty=true;_refresh_all()
 
 func _delete_selected()->void:
@@ -1651,7 +1671,7 @@ func _compatible_array_field(entry:Dictionary)->String:
 
 func _universal_type(entry:Dictionary)->String:
 	var type_id:=String(entry.get("type_id",""))
-	return type_id if type_id.begins_with("decal.") or type_id.begins_with("asset.") or type_id.begins_with("overlay.") or type_id.begins_with("tile.") or type_id.begins_with("building.") or type_id.begins_with("tree.") or type_id.begins_with("flower.") or type_id.begins_with("background.citybuilding") or type_id=="cave.vine" or type_id in ["structure.bridge","block.water","block.sand","block.rock","npc.opponent","npc.generic","wall.generic"] else ""
+	return type_id if type_id.begins_with("decal.") or type_id.begins_with("asset.") or type_id.begins_with("overlay.") or type_id.begins_with("tile.") or type_id.begins_with("building.") or type_id.begins_with("tree.") or type_id.begins_with("flower.") or type_id.begins_with("background.citybuilding") or type_id=="cave.vine" or type_id in ["structure.bridge","block.water","block.sand","block.rock","npc.generic","wall.generic"] else ""
 
 func _incompatible_palette_reason(entry:Dictionary)->String:
 	var fields:Array=entry.get("serialization",{}).get("fields",[])
@@ -1771,9 +1791,6 @@ func _add_palette_object_at(world_xz: Vector2,type_id:String="",record_undo:bool
 			else:value["asset_path"]=String(entry.get("asset_path",""))
 		if placement_type=="structure.bridge":value={"type":placement_type,"position":[x,y,z],"orientation":"vertical","length":5,"width":1.0,"elevation":1.0,"entrance_length":1.0,"traversal_layer":1}
 		elif placement_type=="npc.generic":value.merge({"speaker":"NPC","dialogue":["Hello, traveler!"]})
-		elif placement_type=="npc.opponent":
-			var trainer_id:=_create_trainer_definition()
-			value["trainer_id"]=trainer_id
 		elif entry.has("display_height"):value["height"]=float(entry.display_height)
 		if placement_type=="structure.canal_lock":value.merge({"gate_scale":1.0,"animation_time":1.0,"autoplay":true,"loop":true,"rotation_degrees":0.0})
 		if bool(entry.get("supports_rotation",false)):value["rotation_degrees"]=0.0
@@ -1808,7 +1825,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.keycode == KEY_DELETE and canvas.has_focus() and canvas.collision_polygon_active:
 		if canvas.delete_collision_polygon_vertex():get_viewport().set_input_as_handled()
 		return
-	if event.keycode == KEY_DELETE and canvas.has_focus():
+	if event.keycode == KEY_DELETE and canvas.has_focus() and not canvas.script_read_only:
 		_delete_selected();get_viewport().set_input_as_handled()
 	if event.keycode==KEY_ESCAPE and canvas.wall_tool_active:
 		_wall_finished();get_viewport().set_input_as_handled()
@@ -1842,7 +1859,7 @@ func _refresh_inspector()->void:
 	elif String(object.get("universal_type",""))=="structure.canal_lock":_add_canal_lock_editor(object)
 	elif object.shape=="wall":_add_wall_segment_editor(object)
 	elif object.field=="npcs":_add_npc_inspector(object)
-	elif String(object.get("universal_type","")).begins_with("npc."):_add_character_editor(object)
+	elif object.get("universal_type", "") == "npc.generic":_add_character_editor(object)
 	elif object.field=="objects" and object.shape=="point":
 		var standardize:CheckBox=null
 		if not _is_habitat() and String(object.get("universal_type","")).begins_with("asset."):standardize=_add_asset_scale_standardizer(object)
@@ -2197,72 +2214,177 @@ func _set_bridge_field(object:Dictionary,field:String,value:Variant)->void:
 	_push_undo();var record:Variant=_get_path(String(object.path));if not record is Dictionary:return
 	record[field]=value;document.dirty=true;_after_edit()
 
-func _add_character_editor(object:Dictionary)->void:
-	var record:Variant=_get_path(String(object.path));if not record is Dictionary:return
-	var is_trainer:=String(object.get("universal_type",""))=="npc.opponent"
-	var editable:Dictionary=_trainer_definition(record) if is_trainer else record
-	var catalog_backed:bool=is_trainer and _trainer_is_catalog_backed(record)
-	if is_trainer and record.has("trainer_id"):
-		var id_label:=Label.new();id_label.text="Trainer ID: "+String(record.trainer_id)+" (definition: data/trainers.json)";id_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;inspector.add_child(id_label)
-	var name_field:="name" if is_trainer else "speaker"
-	var name_edit:=LineEdit.new();name_edit.placeholder_text="Trainer name" if name_field=="name" else "Speaker name";name_edit.text=String(editable.get(name_field,""));name_edit.focus_exited.connect(func():editable[name_field]=name_edit.text;_mark_character_dirty(catalog_backed));inspector.add_child(name_edit)
-	var dialogue_edit:=LineEdit.new();dialogue_edit.placeholder_text="Dialogue pages separated by |";dialogue_edit.text=" | ".join(editable.get("dialogue",[]));dialogue_edit.focus_exited.connect(func():editable["dialogue"]=_split_nonempty(dialogue_edit.text,"|");_mark_character_dirty(catalog_backed));inspector.add_child(dialogue_edit)
-	var sprite_edit:=LineEdit.new();sprite_edit.name="NpcSprite";sprite_edit.placeholder_text="Sprite ID (man, woman, boy, girl)";sprite_edit.text=String(editable.get("sprite",""));sprite_edit.focus_exited.connect(func():editable["sprite"]=sprite_edit.text.strip_edges();_mark_character_dirty(catalog_backed));inspector.add_child(sprite_edit)
-	var color_edit:=LineEdit.new();color_edit.name="NpcColor";color_edit.placeholder_text="Fallback color (hex)";color_edit.text=String(editable.get("color",""));color_edit.focus_exited.connect(func():editable["color"]=color_edit.text.strip_edges().trim_prefix("#");_mark_character_dirty(catalog_backed));inspector.add_child(color_edit)
-	if is_trainer:
-		_add_team_rows(editable,catalog_backed)
+func _add_character_editor(object: Dictionary) -> void:
+	var record: Variant = _get_path(String(object.path))
+	if not record is Dictionary:
+		return
+	var fields := {
+		"speaker": "Speaker name",
+		"dialogue": "Dialogue pages separated by |",
+		"sprite": "Sprite ID (man, woman, boy, girl)",
+		"color": "Fallback color (hex)",
+	}
+	for field: String in fields:
+		var input := LineEdit.new()
+		input.placeholder_text = fields[field]
+		input.text = " | ".join(record.get("dialogue", [])) if field == "dialogue" else str(record.get(field, ""))
+		if field == "sprite": input.name = "NpcSprite"
+		input.focus_exited.connect(func():
+			var value: Variant = input.text
+			match field:
+				"dialogue": value = _split_nonempty(input.text, "|")
+				"sprite": value = input.text.strip_edges()
+				"color": value = input.text.strip_edges().trim_prefix("#")
+			if record.get(field) != value:
+				record[field] = value
+				document.dirty = true
+				_refresh_raw())
+		inspector.add_child(input)
 
-func _trainer_definition(record:Dictionary)->Dictionary:
-	var trainer_id:=String(record.get("trainer_id",""))
-	if trainer_catalog_doc!=null and trainer_catalog_doc.data.get("trainers") is Dictionary and trainer_catalog_doc.data.trainers.get(trainer_id) is Dictionary:return trainer_catalog_doc.data.trainers[trainer_id]
-	return record
 
-func _trainer_is_catalog_backed(record:Dictionary)->bool:
-	var trainer_id:=String(record.get("trainer_id",""))
-	return trainer_catalog_doc!=null and trainer_catalog_doc.data.get("trainers") is Dictionary and trainer_catalog_doc.data.trainers.get(trainer_id) is Dictionary
+func _trainer_usage() -> Dictionary:
+	if document == null or _is_habitat() or document.path.is_empty():
+		return trainer_catalog.scan()
+	return trainer_catalog.scan(document.path.simplify_path(), document.data, npc_data.definitions,
+		npc_data.load_error if document.parse_error.is_empty() else document.parse_error)
 
-func _mark_character_dirty(catalog_backed:bool)->void:
-	if catalog_backed and trainer_catalog_doc!=null:trainer_catalog_doc.dirty=true
-	else:document.dirty=true
-	_refresh_raw()
+func _refresh_trainer_panel() -> void:
+	if document != null:
+		trainer_panel.refresh(_trainer_usage(), document.path.simplify_path())
 
-func _add_team_rows(definition:Dictionary,catalog_backed:bool)->void:
-	var team:Variant=definition.get("team",definition.get("party",[]))
-	if not team is Array:team=[];definition["team"]=team
-	var heading:=Label.new();heading.text="Fakemon Team (%d / 7)"%team.size();inspector.add_child(heading)
-	for member_index in team.size():
-		var original:Variant=team[member_index]
-		if not original is Dictionary:
-			original={"fakemon":original,"level":5};team[member_index]=original
-		var member:Dictionary=original;var row:=HBoxContainer.new();inspector.add_child(row)
-		var species:=OptionButton.new();species.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		for species_name in fakemon_names:species.add_item(species_name)
-		var reference:Variant=member.get("fakemon",0);var selected:int=int(reference) if reference is int or reference is float else fakemon_names.find(String(reference));species.select(clampi(selected,0,maxi(0,fakemon_names.size()-1)));species.item_selected.connect(func(index):member["fakemon"]=fakemon_names[index];_mark_character_dirty(catalog_backed));row.add_child(species)
-		var level:=SpinBox.new();level.min_value=1;level.max_value=100;level.value=int(member.get("level",5));level.prefix="Lv. ";level.value_changed.connect(func(v):member["level"]=int(v);_mark_character_dirty(catalog_backed));row.add_child(level)
-		var remove:=Button.new();remove.text="Remove";remove.pressed.connect(func():team.remove_at(member_index);_mark_character_dirty(catalog_backed);_refresh_inspector());row.add_child(remove)
-	var add:=Button.new();add.text="Add Fakemon";add.disabled=team.size()>=7;add.pressed.connect(func():team.append({"fakemon":fakemon_names[0] if not fakemon_names.is_empty() else 0,"level":5});_mark_character_dirty(catalog_backed);_refresh_inspector());inspector.add_child(add)
+func _refresh_trainer_overview() -> void:
+	if document != null:
+		var usage := _trainer_usage()
+		trainer_overview.refresh(usage, trainer_catalog.overview_rows(usage), document.path.simplify_path())
 
-func _create_trainer_definition()->String:
-	if trainer_catalog_doc==null:return ""
-	if not trainer_catalog_doc.data.get("trainers") is Dictionary:trainer_catalog_doc.data["trainers"]={}
-	var number:=1;var trainer_id:="trainer_%03d"%number
-	while trainer_catalog_doc.data.trainers.has(trainer_id):number+=1;trainer_id="trainer_%03d"%number
-	trainer_catalog_doc.data.trainers[trainer_id]={"name":"NEW TRAINER","team":[{"fakemon":fakemon_names[0] if not fakemon_names.is_empty() else 0,"level":5}],"dialogue":["Let's battle!"],"color":"df6d5f"}
-	trainer_catalog_doc.dirty=true
-	return trainer_id
+func _show_trainer(id: String) -> void:
+	_set_activity(4)
+	trainer_panel.select_trainer(id)
+
+func _add_npc_trainer_picker(key: String, definition: Dictionary) -> void:
+	var current := str(definition.get("trainer_id", ""))
+	var label := Label.new()
+	label.text = "Trainer"
+	inspector.add_child(label)
+	var picker := OptionButton.new()
+	picker.name = "NpcTrainer"
+	picker.fit_to_longest_item = false
+	picker.add_item("No trainer")
+	picker.set_item_metadata(0, "")
+	if not current.is_empty() and not trainer_catalog.has_trainer(current):
+		picker.add_item("Missing: " + current)
+		picker.select(1)
+		picker.set_item_disabled(1, true)
+	var ids: Array = trainer_catalog.trainers().keys()
+	ids.sort()
+	for id: String in ids:
+		if not trainer_catalog.has_trainer(id): continue
+		var item := picker.item_count
+		var trainer: Dictionary = trainer_catalog.trainers()[id]
+		picker.add_item("%s · %s" % [str(trainer.get("name", id)), id])
+		picker.set_item_metadata(item, id)
+		if id == current: picker.select(item)
+	picker.item_selected.connect(func(index): _set_npc_trainer(key, str(picker.get_item_metadata(index))))
+	inspector.add_child(picker)
+	if trainer_catalog.has_trainer(current):
+		_add_button(inspector, "Open trainer", func(): _show_trainer(current))
+
+func _set_npc_trainer(key: String, id: String) -> void:
+	var definition: Variant = npc_data.definitions.get(key)
+	if not definition is Dictionary or str(definition.get("trainer_id", "")) == id: return
+	if not id.is_empty() and (definition.get("type") == "vehicle" or not trainer_catalog.has_trainer(id)
+		or not trainer_catalog.catalog_problem().is_empty()): return
+	_push_undo()
+	if id.is_empty(): definition.erase("trainer_id")
+	else: definition["trainer_id"] = id
+	document.dirty = true
+	_after_edit()
+
+func _visit_trainer_map(row: Dictionary, action: Callable) -> void:
+	var path: String = row.file
+	if document.path.simplify_path() == path:
+		action.call()
+		return
+	_run_after_discard_check(func():
+		_load_path(path)
+		if document.path.simplify_path() == path and document.parse_error.is_empty():
+			action.call())
+
+func _open_trainer_npc(row: Dictionary, open_script: bool) -> void:
+	_visit_trainer_map(row, func():
+		if shared_instance_selection != row.instance:
+			_preview_shared_instance(row.instance)
+		for object: Dictionary in editor_objects:
+			var found: bool = object.field == "npcs" and str(object.get("npc_id", "")) == row.npc_id
+			if not found or object.get("linked", false): continue
+			canvas.select_object(String(object.id))
+			var point: Vector3 = object.position
+			canvas.pan += canvas.size * 0.5 - canvas.world_to_screen(Vector2(point.x, point.z))
+			canvas.queue_redraw()
+			_set_activity(3 if open_script else 1)
+			return
+		status_label.text = "This NPC placement could not be selected.")
+
+func _assign_panel_trainer(row: Dictionary, id: String) -> void:
+	_visit_trainer_map(row, func():
+		_set_npc_trainer(str(row.npc_id), id)
+		_set_activity(4))
+
+func _request_trainer_delete(id: String) -> void:
+	var problem: String = trainer_catalog.catalog_problem()
+	if not problem.is_empty():
+		status_label.text = problem
+		return
+	var live_scan := _trainer_usage()
+	var saved_scan: Dictionary = trainer_catalog.scan()
+	if live_scan.unreadable or saved_scan.unreadable:
+		status_label.text = "Repair unreadable map or NPC data before deleting trainer definitions."
+		return
+	if live_scan.references.has(id) or saved_scan.references.has(id):
+		status_label.text = "Clear or replace every assignment and save affected maps before deleting this trainer."
+		return
+	var confirm := ConfirmationDialog.new()
+	confirm.title = "Delete Trainer"
+	confirm.dialog_text = "Delete %s from the trainer catalog?" % id
+	confirm.ok_button_text = "Delete Trainer"
+	confirm.confirmed.connect(func():
+		_push_undo()
+		trainer_catalog.trainers().erase(id)
+		trainer_catalog_doc.dirty = true
+		_show_trainer("")
+		status_label.text = "Trainer deleted. Save Catalog to persist this change."
+		confirm.queue_free())
+	confirm.canceled.connect(confirm.queue_free)
+	add_child(confirm)
+	confirm.popup_centered()
+
+func _save_trainer_catalog() -> bool:
+	var problem: String = trainer_catalog.catalog_problem()
+	if not problem.is_empty():
+		status_label.text = problem
+		return false
+	if not trainer_catalog_doc.dirty:
+		status_label.text = "Trainer catalog is up to date."
+		return true
+	var original: Dictionary = trainer_catalog_doc.original_data.get("trainers", {})
+	var removed := original.keys().filter(func(id): return not trainer_catalog.trainers().has(id))
+	if not removed.is_empty():
+		var saved: Dictionary = trainer_catalog.scan()
+		var live := _trainer_usage()
+		if saved.unreadable or live.unreadable or removed.any(func(id): return saved.references.has(id) or live.references.has(id)):
+			status_label.text = "Catalog save blocked. Resolve references to removed trainers and save the affected maps first."
+			return false
+	if FileAccess.get_file_as_string(trainer_catalog_doc.path) != trainer_catalog_doc.source_text:
+		status_label.text = "Trainer catalog changed on disk. Save blocked to protect those edits."
+		return false
+	var error := trainer_catalog_doc.save_atomic(trainer_catalog_doc.path, [])
+	status_label.text = "Trainer catalog saved." if error == OK else "Trainer catalog save failed: " + error_string(error)
+	return error == OK
 
 func _split_nonempty(text:String,separator:String)->Array:
 	var values:Array=[]
 	for part in text.split(separator):if not part.strip_edges().is_empty():values.append(part.strip_edges())
 	return values
-
-func _parse_team(text:String)->Array:
-	var team:Array=[]
-	for raw in text.split(","):
-		var parts:=raw.strip_edges().rsplit(":",true,1);if parts.is_empty() or parts[0].strip_edges().is_empty():continue
-		var fakemon:Variant=int(parts[0]) if parts[0].strip_edges().is_valid_int() else parts[0].strip_edges()
-		team.append({"fakemon":fakemon,"level":clampi(int(parts[1]) if parts.size()>1 and parts[1].strip_edges().is_valid_int() else 5,1,100)})
-	return team
 
 func _add_asset_collision_editor(asset_path:String)->void:
 	var heading:=Label.new();heading.text="SHARED ASSET COLLISION";heading.add_theme_font_size_override("font_size",16);inspector.add_child(heading)
@@ -3327,12 +3449,12 @@ func _save_to(path:String)->void:
 	if layout_type in ["indoor", "interior"] and MapGraphRef.has_layout_overlap(map_directory, document.data, path.get_file()):
 		_push_undo(); document.data["origin"] = MapGraphRef.available_origin(map_directory, document.data, path.get_file()); document.dirty = true; relocated = true
 	if _normalize_document_walls():document.dirty=true;_refresh_all()
-	issues=MapValidatorRef.validate(document);issues.append_array(npc_data.issues(document.data,npc_visuals));issues.append_array(_header_issues());var error:=_save_npc_pair(path,issues)
+	issues=MapValidatorRef.validate(document);issues.append_array(npc_data.issues(document.data,npc_visuals));issues.append_array(_header_issues())
+	if trainer_catalog_doc.dirty and not _save_trainer_catalog(): return
+	var error:=_save_npc_pair(path,issues)
 	if error==OK:
-		if trainer_catalog_doc!=null and trainer_catalog_doc.dirty:
-			var trainer_error:=trainer_catalog_doc.save_atomic(trainer_catalog_doc.path,[])
-			if trainer_error!=OK:status_label.text="Map saved, but trainer catalog save failed.";return
-		_register_current_map();status_label.text="Saved map and trainer catalog atomically; backup: "+path.get_file()+".bak";_refresh_all()
+		_register_current_map();_refresh_all()
+		status_label.text="Saved map. Backup: "+path.get_file()+".bak"
 		if relocated: status_label.text += " · Moved indoor origin to an unused world position; local layout unchanged."
 	else:
 		var errors: Array[String] = []

@@ -65,17 +65,17 @@ The map editor's Test Map still supplies its existing test party for exploration
 
 ## NPC reputation
 
-Each NPC starts at 50. The optional `reputation_changes` object in the NPC companion
+Each NPC starts at 0. The optional `reputation_changes` object in the NPC companion
 file maps quest flags to signed point changes. The score adds the changes for
 flags that are true and clamps the result to 0–100. A flag contributes once, so
 repeating a conversation cannot stack the same outcome. Existing saves use
 their saved flags to calculate scores.
 
 ```json
-"reputation_changes": {"JaloveaSandcastleBuilt": 10, "JaloveaSandcastleDeclined": -2}
+"reputation_changes": {"JaloveaSandcastleBuilt": 75, "JaloveaSandcastleDeclined": -2}
 ```
 
-Use `IfReputation NPC14 60 SandcastleRecognition` to call a dialogue Block when
+Use `IfReputation NPC14 70 SandcastleRecognition` to call a dialogue Block when
 the NPC's score reaches the threshold.
 
 ## Map resources and authoring

@@ -8,6 +8,7 @@ var source_text := ""
 var data: Dictionary = {}
 var original_data: Dictionary = {}
 var number_tokens: Dictionary = {}
+var duplicate_keys: Dictionary = {}
 var parse_error := ""
 var dirty := false
 var kind := "unknown"
@@ -180,6 +181,7 @@ func _path_parts(json_path: String) -> Array:
 func _scan_number_tokens(text: String) -> Dictionary:
 	var result := {}
 	var state := {"i": 0}
+	duplicate_keys.clear()
 	_scan_value(text, state, "$", result)
 	return result
 
@@ -189,8 +191,13 @@ func _scan_value(text: String, state: Dictionary, json_path: String, out: Dictio
 	var c := text[state.i]
 	if c == "{":
 		state.i += 1; _skip_ws(text, state)
+		var seen := {}
 		while state.i < text.length() and text[state.i] != "}":
 			var key := _scan_string(text, state); _skip_ws(text, state)
+			if seen.has(key):
+				if not duplicate_keys.has(json_path): duplicate_keys[json_path] = []
+				duplicate_keys[json_path].append(key)
+			seen[key] = true
 			if state.i < text.length() and text[state.i] == ":": state.i += 1
 			_scan_value(text, state, json_path + "." + key, out); _skip_ws(text, state)
 			if state.i < text.length() and text[state.i] == ",": state.i += 1; _skip_ws(text, state)

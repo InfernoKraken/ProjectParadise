@@ -16,6 +16,7 @@
 	"holy_ghost_orchid": {"name": "Holy Ghost Orchid", "sprite": "vegitation_holy_ghost_orchid.png", "variants": ["overlay_vegetation_holy_ghost_orchid.png", "habitat_raised_holy_ghost_orchid.png"]},
 	"lemon": {"name": "Lemon", "sprite": "fruit/lemon.png"},
 	"lime": {"name": "Lime", "sprite": "fruit/lime.png"},
+	"mango": {"name": "Mango", "sprite": "Mango.png"},
 	"moss_rose": {"name": "Moss Rose", "sprite": "moss_rose_00.png", "variants": ["moss_rose_01.png", "moss_rose_large.png"]},
 	"orange": {"name": "Orange", "sprite": "fruit/orange.png"},
 	"orchid": {"name": "Orchid", "sprite": "flower_indoor_orchidpot.png", "variants": ["plant_table_orchid_00.png", "plant_table_orchid_01.png", "plant_table_orchid_02.png", "overlay_orchid_hanging_cultivated_00.png", "overlay_orchid_hanging_cultivated_01.png"]},
@@ -33,8 +34,10 @@
 	"pineapple": {"name": "Pineapple", "sprite": "fruit/pineapple.png"},
 	"red_ginger": {"name": "Red Ginger", "sprite": "flower_tall_redginger.png"},
 	"scallop_shell": {"name": "Scallop Shell", "sprite": "beach/beach_shell_scallop.png", "disappears_on_pickup": true},
-	"sunflower": {"name": "Sunflower", "sprite": "sunflower_cluster_00.png", "variants": ["sunflower_cluster_01.png", "sunflower_cluster_large.png"]},
+	"small_fern": {"name": "Small Fern", "sprite": "vegitation_fern_small_00.png", "pickup_from_sprite": false},
+	"sunflower": {"name": "Sunflower", "sprite": "sunflower_cluster_00.png", "variants": ["sunflower_cluster_01.png", "sunflower_cluster_large.png"], "shop_price": 150},
 	"torch_ginger": {"name": "Torch Ginger", "sprite": "flower_tall_torch_ginger_cluster.png"},
 	"torch_ginger_magnificent": {"name": "Magnificent Torch Ginger", "sprite": "flower_tall_magnificent_torchginger.png"},
-	"water_lily": {"name": "Water Lily", "sprite": "floater_water_lily.png"}
+	"water_lily": {"name": "Water Lily", "sprite": "floater_water_lily.png"},
+	"watermelon": {"name": "Watermelon", "sprite": "Watermelon.png"}
 }

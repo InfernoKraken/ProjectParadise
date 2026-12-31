@@ -56,12 +56,44 @@ func _interact_placed_npc(npc: Area3D) -> void:
 	if script_runner.running or script_host.sprite_hidden(npc): return
 	_face_npc_toward_player(npc)
 	if _try_script_npc(npc): return
+	var trainer_id := str(npc.get_meta("trainer_id", ""))
+	var trainer: Variant = trainer_catalog.get(trainer_id)
+	var offer := Callable()
+	if trainer is Dictionary:
+		var team: Variant = trainer.get("team", [])
+		if team is Array and not team.is_empty():
+			var win_flag := _trainer_win_flag(str(npc.get_meta("script_map", "")), ["npc", npc.get_meta("script_npc_id", "")], trainer_id)
+			offer = _offer_npc_trainer_battle.bind(trainer, team, win_flag)
 	var dialogue_data: Dictionary = npc_dialogues.get(npc.get_instance_id(), {})
 	if not dialogue_data.is_empty():
-		_start_dialogue(String(dialogue_data["speaker"]), dialogue_data["pages"], dialogue_data.get("after_dialogue", Callable()))
+		var pages: Array = dialogue_data["pages"]
+		var shop_items: Array = npc.get_meta("shop_items", [])
+		if not shop_items.is_empty():
+			pages = ["%s\nWhat would you like to buy?" % pages[0]]
+		var after_dialogue: Callable = offer if offer.is_valid() else dialogue_data.get("after_dialogue", Callable())
+		_start_dialogue(String(dialogue_data["speaker"]), pages, after_dialogue, npc)
+	elif offer.is_valid():
+		offer.call()
+
+
+func _offer_npc_trainer_battle(trainer: Dictionary, team: Array, win_flag: String) -> void:
+	var verb := "Rematch" if _is_trainer_rematch(trainer, win_flag) else "Battle"
+	_start_yes_no_dialogue("%s %s?" % [verb, str(trainer.get("name", "this trainer"))], func(accepted: bool):
+		if not accepted: return
+		var dialogue: Variant = trainer.get("dialogue", [])
+		var begin := _begin_trainer_battle.bind(team, win_flag, trainer)
+		if dialogue is Array and not dialogue.is_empty():
+			_start_dialogue(str(trainer.get("name", "Trainer")).to_upper(), dialogue, begin)
+		else:
+			begin.call())
 
 func npc_reputation(npc: Node) -> int:
-	return NpcReputation.score(npc.get_meta("reputation_changes", {}), game_flags)
+	var earned := int(shop_purchase_influence.get(_npc_influence_key(npc), 0))
+	return NpcReputation.score(npc.get_meta("reputation_changes", {}), game_flags, earned)
+
+
+func _npc_influence_key(npc: Node) -> String:
+	return "%s:%s" % [npc.get_meta("script_map", ""), npc.get_meta("script_npc_id", "")]
 
 func _try_script_object_click(screen_position: Vector2) -> bool:
 	for filename: String in map_data.get("_map_files", {}):
@@ -84,6 +116,7 @@ const PLATFORM_WALL_LAYER := 4
 const ACTOR_COLLISION_LAYER := 8
 const FENCE_COLLISION_LAYER := 16
 const MapDataLoader := preload("res://world/map_data_loader.gd")
+const TrainerRematch := preload("res://world/trainer_rematch.gd")
 const NpcReputation := preload("res://world/npc_reputation.gd")
 const MapHeader := preload("res://world/scripting/map_header.gd")
 var clock_map_headers: Array[Dictionary] = []
@@ -132,7 +165,10 @@ const NpcSpriteLibrary := preload("res://world/npc_sprite_library.gd")
 const DayNightControllerScript := preload("res://world/day_night_controller.gd")
 const AUTO_SAVE_PATH := "user://project_paradise_autosave.json"
 const SAVE_SLOT_COUNT := 5
-const SAVE_VERSION := 4
+const SAVE_VERSION := 6
+const SHOP_PURCHASE_INFLUENCE := 5
+const TATION_SYMBOL := "₮"
+const TATION_SPIN := preload("res://assets/overworld/anim/tation_spin.tres")
 const MOVE_SPEED := 5.0
 const PLAYER_VISUAL_HEIGHT := 1.6
 # Match the visible silhouettes while keeping one uniform scale across land poses.
@@ -279,16 +315,14 @@ var active_traversal_layer := 0
 var active_traversal_surface: Dictionary = {}
 var follower_target := Vector3.ZERO
 var follower_facing := "Down"
-var opponent: Area3D
 var camera: Camera3D
 var spawn_position: Vector3
 var respawn_position: Vector3
 var respawn_location := "rainforest"
 var respawn_title := "RAINFOREST CLEARING - PLACEHOLDER MAP"
-var opponent_fakemon_index := 2
-var opponent_fakemon_indices: Array[int] = []
 var in_battle := false
 var active_battle_is_wild := false
+var active_trainer_win_flag := ""
 var game_flags = preload('res://world/scripting/game_flags.gd').new()
 var script_runner = preload('res://world/scripting/script_runner.gd').new()
 var script_host = preload('res://world/scripting/world_script_host.gd').new(self)
@@ -318,6 +352,8 @@ var outfit_buttons: Dictionary = {}
 var outfit_buttons_body_type := ""
 var bag_panel: PanelContainer
 var bag_items_list: VBoxContainer
+var bag_balance: Label
+var tation_font: Font
 var item_inventory := ItemInventory.new()
 var item_pickups: Array[Dictionary] = []
 var ocean_coasts: Dictionary[String, OceanShellWash] = {}
@@ -387,6 +423,16 @@ var selected_save_slot := 1
 var npc_dialogues: Dictionary = {}
 var family_children: Array[Dictionary] = []
 var dialog_choice_row: HBoxContainer
+var dialog_speaker_frame: PanelContainer
+var dialog_shop_status: PanelContainer
+var dialog_shop_panel: PanelContainer
+var dialog_shop_grid: GridContainer
+var dialog_shop_balance: Label
+var dialog_shop_close: Button
+var dialog_shopkeeper: Area3D
+var shop_purchase_influence: Dictionary = {}
+var dialog_shop_hearts: Array[TextureRect] = []
+var shop_heart_textures: Array[AtlasTexture] = []
 var dialog_yes_button: Button
 var dialog_no_button: Button
 var dialogue_choice_action := Callable()
@@ -430,6 +476,7 @@ func _ready() -> void:
 	if map_data.is_empty():
 		return
 	item_inventory.load_catalog()
+	tation_font = _make_tation_font()
 	footprints = FootprintPool.new()
 	footprints.name = "Footprints"
 	world.add_child(footprints)
@@ -658,13 +705,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
-	if hit["collider"] == opponent:
-		_face_npc_toward_player(opponent)
-		_start_battle()
-	elif hit["collider"] == house_npc:
+	if hit["collider"] == house_npc:
 		_face_npc_toward_player(house_npc)
 		_start_burn_dialogue()
-	elif npc_dialogues.has(hit["collider"].get_instance_id()):
+	elif npc_dialogues.has(hit["collider"].get_instance_id()) or hit["collider"].has_meta("trainer_id"):
 		_interact_placed_npc(hit["collider"] as Area3D)
 
 
@@ -712,25 +756,6 @@ func build_rainforest() -> void:
 	follower.hide()
 	world.add_child(follower)
 
-	var opponent_data: Dictionary = map_data["opponent"]
-	opponent_fakemon_index = int(opponent_data["fakemon_index"])
-	opponent_fakemon_indices.clear()
-	for enemy_index: Variant in opponent_data.get("fakemon_indices", [opponent_fakemon_index]):
-		opponent_fakemon_indices.append(int(enemy_index))
-	opponent = Area3D.new()
-	opponent.name = "RainforestTrainerPlaceholder"
-	opponent.position = _array_to_vector3(opponent_data["position"])
-	var opponent_texture:=NpcSpriteLibrary.texture_for(String(opponent_data.get("sprite","man")))
-	var opponent_visual:=_billboard_sprite(opponent_texture,NPC_ADULT_VISUAL_HEIGHT,"BATTLESprite") if opponent_texture!=null else _square_sprite(Color("#df6d5f"),"BATTLE",Vector2(1.0,1.25))
-	if opponent_texture!=null:opponent_visual.offset=Vector2(0.0,float(opponent_texture.get_height())*0.5)
-	opponent.add_child(opponent_visual)
-	opponent.set_meta("sprite_id",String(opponent_data.get("sprite","man")))
-	opponent.set_meta("facing","down")
-	opponent.set_meta("visual_height",NPC_ADULT_VISUAL_HEIGHT)
-	opponent.add_child(_box_shape(Vector3(1.0, 1.3, 1.0)))
-	opponent.add_child(_npc_foot_body())
-	world.add_child(opponent)
-
 	# The clearing references the same complete ward-instance schema as Mossvale.
 	# The legacy clearing `building` record remains compatible with old maps.
 	var building_data: Dictionary = map_data.get(String(map_data.get("medical_ward_instance", "")), map_data["building"])
@@ -749,7 +774,6 @@ func build_rainforest() -> void:
 	_build_rainforest_city(map_data["rainforest_city"])
 	_build_authored_maps()
 	_build_editor_authored_warps()
-	_build_trainers(map_data.get("trainers", []), Vector3.ZERO, "Clearing")
 
 	# Clearing terrain uses the same data-driven asset fields as every outdoor route.
 	_build_outdoor_terrain_assets(map_data, Vector3.ZERO, "Clearing")
@@ -791,12 +815,7 @@ func build_rainforest() -> void:
 	_build_dialog_ui()
 
 
-func _start_battle() -> void:
-	active_battle_is_wild = false
-	_open_battle(opponent_fakemon_index, opponent_fakemon_indices)
-
-
-func _open_battle(enemy_index: int, enemy_party_indices: Array = [], enemy_team: Array[Dictionary] = []) -> void:
+func _open_battle(enemy_team: Array[Dictionary], wild_battle: bool, trainer_win_flag: String = "") -> void:
 	if party.is_empty():
 		hint_label.text = "Choose your starter at the Institute before battling."
 		return
@@ -813,21 +832,17 @@ func _open_battle(enemy_index: int, enemy_party_indices: Array = [], enemy_team:
 		_update_follower_appearance()
 		_refresh_party_menu()
 	in_battle = true
+	active_battle_is_wild = wild_battle
+	active_trainer_win_flag = trainer_win_flag
 	_set_overworld_visuals_visible(false)
 	map_ui.visible = false
 	battle.set_battle_background(_map_type_for_location(_current_location()), active_battle_is_wild and swimming)
-	if active_battle_is_wild:
-		if not enemy_team.is_empty(): battle.begin_battle_with_enemy_party(party,active_party_index,enemy_team,true)
-		else: battle.begin_battle_with_party(party, active_party_index, enemy_index, true)
-	elif not enemy_team.is_empty():
-		battle.begin_battle_with_enemy_party(party, active_party_index, enemy_team, false)
-	else:
-		var trainer_party := enemy_party_indices if not enemy_party_indices.is_empty() else [enemy_index]
-		battle.begin_battle_with_opponent_party(party, active_party_index, trainer_party, false)
+	battle.begin_battle_with_enemy_party(party, active_party_index, enemy_team, wild_battle)
 
 
 func _begin_unpartnered_adventure() -> void:
 	script_runner.stop(); npc_script_movement.clear(); script_host.hidden_objects.clear(); script_host.reset_sprites(); game_flags.restore({})
+	shop_purchase_influence.clear()
 	cloud.clear()
 	party.clear(); active_party_index = 0
 	exhibits.restore([], {})
@@ -873,9 +888,8 @@ func _on_grass_tile_entered(body: Node3D, tile_id: String, encounter_chance: flo
 		if encounter.is_empty():
 			hint_label.text = "This tall grass has no encounter species assigned yet."
 			return
-		active_battle_is_wild = true
 		var enemies := _build_trainer_team([encounter])
-		if not enemies.is_empty(): _open_battle(0, [], enemies)
+		if not enemies.is_empty(): _open_battle(enemies, true)
 	else:
 		hint_label.text = "No encounter on this grass tile. Each newly stepped-on tile rolls 20%."
 
@@ -922,10 +936,9 @@ func _process_water_encounter(distance_traveled: float) -> void:
 	if encounter.is_empty():
 		hint_label.text = "This water has no encounter species assigned yet."
 		return
-	active_battle_is_wild = true
 	var enemies := _build_trainer_team([encounter])
 	if not enemies.is_empty():
-		_open_battle(0, [], enemies)
+		_open_battle(enemies, true)
 
 
 func _on_exterior_door_entered(body: Node3D) -> void:
@@ -1172,6 +1185,9 @@ func _start_door_cooldown() -> void:
 
 
 func _on_battle_finished(player_won: bool, escaped: bool, captured_mon: Dictionary, experience_earned: int, experience_recipients: Array[int], _final_active_index: int, final_party_hp: Array[int], final_party_conditions: Array[Dictionary]) -> void:
+	if player_won and not escaped and not active_trainer_win_flag.is_empty():
+		game_flags.set_flag(active_trainer_win_flag, true)
+	active_trainer_win_flag = ""
 	var sent_to_cloud := false
 	if experience_earned > 0 and not experience_recipients.is_empty():
 		var valid_recipients: Array[int] = []
@@ -1817,12 +1833,10 @@ func _build_universal_objects(region_data: Dictionary, origin: Vector3, prefix: 
 			if not _add_asset_polygon_collision(node_name+"AssetPolygon",position,size,float(object.get("rotation_degrees",0.0)),asset_path):
 				_add_building_collision(node_name+"Collision",position,size,"medical_ward" if type_id=="building.medical_ward" else "house")
 				_add_asset_collision_boxes(node_name,position,asset_path,size,float(object.get("rotation_degrees",0.0)))
-		elif type_id in ["npc.generic", "npc.opponent"]:
-			var character:=_resolved_trainer(object) if type_id=="npc.opponent" else object
-			var speaker := String(character.get("name" if type_id == "npc.opponent" else "speaker", "TRAINER" if type_id == "npc.opponent" else "NPC"))
-			var pages: Array = character.get("dialogue", ["Let's battle!"] if type_id == "npc.opponent" else ["Hello, traveler!"])
-			var after_dialogue := _begin_trainer_battle.bind(character.get("team", character.get("party",[]))) if type_id == "npc.opponent" else Callable()
-			var npc := _add_talking_npc(node_name, position, Color(String(character.get("color", "df6d5f" if type_id == "npc.opponent" else "e9c35b"))), speaker.to_upper(), pages, after_dialogue, String(character.get("sprite","")))
+		elif type_id == "npc.generic":
+			var speaker := str(object.get("speaker", "NPC")).to_upper()
+			var pages: Array = object.get("dialogue", ["Hello, traveler!"])
+			_add_talking_npc(node_name, position, Color(str(object.get("color", "e9c35b"))), speaker, pages, Callable(), str(object.get("sprite", "")))
 		elif type_id.begins_with("asset.") and not WaterDecoration.kind(String(object.get("asset_path",""))).is_empty():
 			var asset_path := String(object.asset_path)
 			var texture := load(asset_path) as Texture2D
@@ -2183,7 +2197,6 @@ func _build_route(route_data: Dictionary) -> void:
 	_build_outdoor_terrain_assets(route_data, route_origin, "CanopyRoute")
 	for tree_data: Array in route_data["trees"]:
 		_add_tree(route_origin + Vector3(float(tree_data[0]), float(tree_data[1]), float(tree_data[2])), int(tree_data[3]), "Route")
-	_build_trainers(route_data.get("trainers", []), route_origin, "CanopyRoute")
 
 
 func _build_side_route(route_data: Dictionary, prefix: String, is_east: bool) -> void:
@@ -2198,7 +2211,6 @@ func _build_side_route(route_data: Dictionary, prefix: String, is_east: bool) ->
 	_build_outdoor_terrain_assets(route_data, origin, prefix + "Route")
 	for tree_data: Array in route_data["trees"]:
 		_add_tree(origin + Vector3(float(tree_data[0]), float(tree_data[1]), float(tree_data[2])), int(tree_data[3]), prefix + "Route")
-	_build_trainers(route_data.get("trainers", []), origin, prefix + "Route")
 	if is_east:
 		_build_forest_warp("EasternRouteCaveEntrance", origin + _array_to_vector3(route_data["cave_warp"]), _on_east_cave_entered, "east")
 
@@ -2216,7 +2228,6 @@ func _build_east_cave(cave_data: Dictionary) -> void:
 	for vine_data: Array in cave_data["vines"]:
 		_add_prop_billboard("CaveVine", east_cave_origin + Vector3(float(vine_data[0]), float(vine_data[1]), float(vine_data[2])), TEX_VINES, 1.25)
 	_build_universal_objects(cave_data, east_cave_origin, "VinestoneCave")
-	_build_trainers(cave_data.get("trainers", []), east_cave_origin, "VinestoneCave")
 
 
 func _build_rainforest_city(city_data: Dictionary) -> void:
@@ -2249,7 +2260,6 @@ func _build_rainforest_city(city_data: Dictionary) -> void:
 		var child_data: Dictionary = city_data["family_house"]["children"][index]
 		var child := _add_talking_npc("FamilyChild%d" % (index + 1), family_house_origin + _array_to_vector3(child_data["position"]), Color("#e9c35b"), "CHILD", [String(child_data.get("dialogue", "We like playing together inside when the rainforest rain gets heavy!"))], Callable(), String(child_data["sprite"]))
 		family_children.append({"node": child, "target": child.position, "timer": randf_range(0.5, 2.0), "animation_time": 0.0, "frame": 0})
-	_build_trainers(city_data.get("trainers", []), city_origin, "Mossvale")
 
 
 func _build_city_exterior(building_data: Dictionary, building_name: String, color: Color, callback: Callable) -> void:
@@ -2371,49 +2381,31 @@ func _add_talking_npc(npc_name: String, position: Vector3, color: Color, speaker
 	return npc
 
 
-func _build_trainers(trainers: Array, map_origin: Vector3, prefix: String) -> void:
-	for index in trainers.size():
-		var placement:Dictionary=trainers[index]
-		var trainer: Dictionary = _resolved_trainer(placement)
-		var party_indices: Array = trainer.get("team",trainer.get("party", [int(trainer.get("fakemon_index", 0))]))
-		var trainer_name := String(trainer.get("name", "RAIN FOREST TRAINER"))
-		var dialogue: Array = trainer.get("dialogue", ["My Fakemon and I are ready for a friendly battle!"])
-		var npc := _add_talking_npc("%sTrainer%d" % [prefix, index + 1], map_origin + _array_to_vector3(placement["position"]), Color(String(trainer.get("color", "df6d5f"))), trainer_name.to_upper(), dialogue, _begin_trainer_battle.bind(party_indices), String(trainer.get("sprite","")))
-
-func _resolved_trainer(placement:Dictionary)->Dictionary:
-	var trainer_id:=String(placement.get("trainer_id",""))
-	if not trainer_id.is_empty() and trainer_catalog.get(trainer_id) is Dictionary:
-		# Editor placements own their map-only fields (such as position), while the
-		# catalog remains authoritative for the reusable trainer definition.  This
-		# also keeps pre-catalog, inline trainer records working unchanged below.
-		var resolved:Dictionary=placement.duplicate(true)
-		resolved.merge((trainer_catalog[trainer_id] as Dictionary).duplicate(true),true)
-		resolved["trainer_id"]=trainer_id
-		return resolved
-	return placement
+func _trainer_win_flag(map_key: String, placement_key: Array, trainer_id: String) -> String:
+	return "TrainerWon:" + JSON.stringify([map_key, placement_key, trainer_id])
 
 
-func _begin_trainer_battle(team: Array) -> void:
+func _is_trainer_rematch(trainer: Dictionary, win_flag: String) -> bool:
+	return TrainerRematch.enabled(trainer) and game_flags.has_flag(win_flag)
+
+
+func _begin_trainer_battle(team: Array, win_flag: String, trainer: Dictionary) -> void:
 	if team.is_empty() or in_battle:
 		return
-	active_battle_is_wild = false
-	if team[0] is Dictionary:
-		var enemies := _build_trainer_team(team)
-		if not enemies.is_empty():_open_battle(0, [], enemies)
-	else:
-		_open_battle(int(team[0]), team)
+	var rematch := _is_trainer_rematch(trainer, win_flag)
+	var bonus := TrainerRematch.level_bonus(trainer) if rematch else 0
+	var enemies := _build_trainer_team(team, bonus, rematch and TrainerRematch.auto_evolve(trainer))
+	if not enemies.is_empty():
+		_open_battle(enemies, false, win_flag)
 
-func _build_trainer_team(team:Array)->Array[Dictionary]:
-	var enemies:Array[Dictionary]=[]
-	for member:Variant in team:
-		if not member is Dictionary:continue
-		var reference:Variant=member.get("fakemon",0);var species_index:=int(reference) if reference is int or reference is float or String(reference).is_valid_int() else -1
-		if species_index<0:
-			for index in battle.battle_data["fakemon"].size():
-				if String(battle.battle_data["fakemon"][index].get("name","")).to_lower()==String(reference).to_lower():species_index=index;break
-		if species_index<0 or species_index>=battle.battle_data["fakemon"].size():continue
-		var species: Dictionary = battle.battle_data["fakemon"][species_index]
-		var enemy_level := clampi(int(member.get("level", species.get("level", 5))), 1, 100)
+
+func _build_trainer_team(team: Array, bonus: int = 0, evolve: bool = false) -> Array[Dictionary]:
+	var enemies: Array[Dictionary] = []
+	var species_data: Array = battle.battle_data["fakemon"]
+	var resolved := TrainerRematch.resolve(team, species_data, bonus, evolve)
+	for row: Dictionary in resolved.rows:
+		var species: Dictionary = species_data[row.species_index]
+		var enemy_level: int = row.level
 		var enemy: Dictionary = battle.create_fakemon(species, enemy_level)
 		enemy["experience"] = int(pow(float(enemy_level), 3.0))
 		enemy["current_hp"] = int(enemy["max_hp"])
@@ -2556,7 +2548,6 @@ func _build_authored_maps() -> void:
 			ocean_coasts[prefix].visual_layer = map_layer
 		# _build_outdoor_terrain_assets already builds universal objects, including
 		# their art and collision. A second call hides platform actors under a copy.
-		_build_trainers(authored.get("trainers",[]),origin,"AuthoredMap_"+String(map_id).to_pascal_case())
 		for index in range(first_tree,tree_sort_entries.size()):tree_sort_entries[index]["visual_layer"]=map_layer
 		for index in range(first_object,object_sort_entries.size()):
 			var entry := object_sort_entries[index]
@@ -3804,6 +3795,7 @@ func _build_party_menu() -> void:
 	map_ui.add_child(settings_panel)
 	settings_panel.anchor_top = 1.0
 	settings_panel.anchor_bottom = 1.0
+	settings_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	settings_panel.offset_left = 24.0
 	settings_panel.offset_top = -420.0
 	settings_panel.offset_right = 244.0
@@ -3818,10 +3810,18 @@ func _build_party_menu() -> void:
 	var bag_list := VBoxContainer.new()
 	bag_list.add_theme_constant_override("separation", 8)
 	bag_margin.add_child(bag_list)
+	var bag_header := HBoxContainer.new()
+	bag_list.add_child(bag_header)
 	var bag_title := Label.new()
 	bag_title.text = "BAG"
-	bag_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bag_list.add_child(bag_title)
+	bag_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bag_header.add_child(bag_title)
+	var bag_close := Button.new()
+	bag_close.name = "CloseButton"
+	bag_close.text = "Close"
+	bag_close.pressed.connect(bag_panel.hide)
+	bag_header.add_child(bag_close)
+	bag_balance = _add_tation_balance(bag_list)
 	var items_label := Label.new()
 	items_label.name = "ItemsCategory"
 	items_label.text = "Items"
@@ -3899,6 +3899,7 @@ func _set_bottom_right_rect(control: Control, offset: Vector2, control_size: Vec
 	control.anchor_top = 1.0
 	control.anchor_right = 1.0
 	control.anchor_bottom = 1.0
+	control.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	control.offset_left = offset.x
 	control.offset_top = offset.y
 	control.offset_right = offset.x + control_size.x
@@ -3931,15 +3932,28 @@ func _build_dialog_ui() -> void:
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 10)
 	margin.add_child(content)
+	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 12)
+	content.add_child(heading)
+	dialog_speaker_frame = PanelContainer.new()
+	dialog_speaker_frame.theme_type_variation = &"CompactPanel"
+	dialog_speaker_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	heading.add_child(dialog_speaker_frame)
 	dialog_speaker = Label.new()
 	dialog_speaker.text = "RAINFOREST RESIDENT"
 	dialog_speaker.add_theme_font_size_override("font_size", 16)
-	content.add_child(dialog_speaker)
+	dialog_speaker_frame.add_child(dialog_speaker)
+	var heading_space := Control.new()
+	heading_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(heading_space)
+	_build_shop_status(heading)
 	dialog_label = Label.new()
 	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialog_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dialog_label.add_theme_font_size_override("font_size", 17)
 	content.add_child(dialog_label)
+	_build_shop_panel(content)
 	dialog_button = Button.new()
 	dialog_button.pressed.connect(_advance_dialogue)
 	content.add_child(dialog_button)
@@ -3956,6 +3970,66 @@ func _build_dialog_ui() -> void:
 	content.add_child(dialog_choice_row); dialog_choice_row.hide()
 	dialog_panel.hide()
 	map_ui.add_child(dialog_panel)
+
+
+func _build_shop_status(heading: HBoxContainer) -> void:
+	dialog_shop_status = PanelContainer.new()
+	dialog_shop_status.theme_type_variation = &"CompactPanel"
+	heading.add_child(dialog_shop_status)
+	var status_row := HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 8)
+	dialog_shop_status.add_child(status_row)
+	var influence := Label.new()
+	influence.text = "Influence"
+	status_row.add_child(influence)
+	var hearts := HBoxContainer.new()
+	hearts.name = "InfluenceHearts"
+	hearts.add_theme_constant_override("separation", 1)
+	status_row.add_child(hearts)
+	var heart_sheet := load("res://assets/overworld/InfluenceState.png") as Texture2D
+	for x: int in [105, 52, 0]:
+		var texture := AtlasTexture.new()
+		texture.atlas = heart_sheet
+		texture.region = Rect2(x, 0, 50, 50)
+		texture.filter_clip = true
+		shop_heart_textures.append(texture)
+	for index in 5:
+		var heart := TextureRect.new()
+		heart.custom_minimum_size = Vector2(24, 24)
+		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		hearts.add_child(heart)
+		dialog_shop_hearts.append(heart)
+	var divider := ColorRect.new()
+	divider.color = Color("#ad884d")
+	divider.custom_minimum_size.x = 1.0
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status_row.add_child(divider)
+	dialog_shop_balance = _add_tation_balance(status_row)
+	dialog_shop_status.hide()
+
+
+func _build_shop_panel(content: VBoxContainer) -> void:
+	dialog_shop_panel = PanelContainer.new()
+	dialog_shop_panel.theme_type_variation = &"PaddedPanel"
+	content.add_child(dialog_shop_panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 8)
+	dialog_shop_panel.add_child(layout)
+	dialog_shop_grid = GridContainer.new()
+	dialog_shop_grid.columns = 3
+	dialog_shop_grid.add_theme_constant_override("h_separation", 12)
+	dialog_shop_grid.add_theme_constant_override("v_separation", 6)
+	layout.add_child(dialog_shop_grid)
+	dialog_shop_close = Button.new()
+	dialog_shop_close.theme_type_variation = &"PrimaryButton"
+	dialog_shop_close.text = "Close"
+	dialog_shop_close.custom_minimum_size = Vector2(140, 30)
+	dialog_shop_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	dialog_shop_close.pressed.connect(_advance_dialogue)
+	layout.add_child(dialog_shop_close)
+	dialog_shop_panel.hide()
 
 
 func _start_burn_dialogue() -> void:
@@ -4014,8 +4088,14 @@ func _paginate_dialogue_text(text: String) -> Array[String]:
 	return pages
 
 
-func _start_dialogue(speaker: String, pages: Array, after_dialogue := Callable()) -> void:
+func _start_dialogue(speaker: String, pages: Array, after_dialogue := Callable(), shopkeeper: Area3D = null) -> void:
 	_clear_dialogue_choice()
+	var shop_items: Array = shopkeeper.get_meta("shop_items", []) if shopkeeper != null else []
+	_set_dialogue_shop_items(shop_items)
+	dialog_shopkeeper = null
+	if dialog_shop_grid.get_child_count() > 0:
+		dialog_shopkeeper = shopkeeper
+		_refresh_shop_influence()
 	active_dialogue.clear()
 	for page: Variant in pages:
 		active_dialogue.append_array(_paginate_dialogue_text(String(page)))
@@ -4034,6 +4114,7 @@ func _advance_dialogue() -> void:
 	if dialog_page >= active_dialogue.size():
 		dialog_open = false
 		dialog_panel.hide()
+		dialog_shopkeeper = null
 		var action := dialogue_complete_action
 		dialogue_complete_action = Callable()
 		if action.is_valid():
@@ -4046,10 +4127,131 @@ func _update_dialogue() -> void:
 	dialog_speaker.text = active_dialogue_speaker
 	dialog_label.text = active_dialogue[dialog_page]
 	var final_page := dialog_page == active_dialogue.size() - 1
+	var show_shop := final_page and dialog_shop_grid.get_child_count() > 0
 	dialog_button.text = "Close" if final_page else "Next (%d/%d)" % [dialog_page + 1, active_dialogue.size()]
-	dialog_button.visible = not (dialog_choosing and final_page)
+	dialog_button.visible = not show_shop and not (dialog_choosing and final_page)
 	dialog_choice_row.visible = dialog_choosing and final_page
+	dialog_shop_panel.visible = show_shop
+	dialog_shop_status.visible = show_shop
+	dialog_panel.offset_top = -288.0 if show_shop else -240.0
+	dialog_speaker.add_theme_font_size_override("font_size", 20 if show_shop else 16)
+	if show_shop:
+		dialog_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		dialog_speaker_frame.remove_theme_stylebox_override("panel")
+	else:
+		dialog_panel.remove_theme_stylebox_override("panel")
+		dialog_speaker_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	if dialog_choice_row.visible: dialog_no_button.grab_focus()
+	if show_shop:
+		dialog_shop_balance.text = _format_tations(item_inventory.tations)
+		dialog_shop_close.grab_focus()
+
+
+func _refresh_shop_influence() -> void:
+	var points := npc_reputation(dialog_shopkeeper)
+	var half_hearts := NpcReputation.half_hearts(points)
+	for index in dialog_shop_hearts.size():
+		var heart := dialog_shop_hearts[index]
+		heart.texture = shop_heart_textures[clampi(half_hearts - index * 2, 0, 2)]
+		heart.tooltip_text = "Influence: %d / %d" % [points, NpcReputation.MAX_SCORE]
+	for button: Button in dialog_shop_grid.get_children():
+		var item_id: String = button.get_meta("shop_item_id")
+		var price := item_inventory.shop_price(item_id, half_hearts)
+		button.text = "%s  ·  %s" % [item_inventory.catalog[item_id].name, _format_tations(price)]
+
+
+func _set_dialogue_shop_items(shop_items: Array) -> void:
+	for previous_button: Node in dialog_shop_grid.get_children():
+		dialog_shop_grid.remove_child(previous_button)
+		previous_button.queue_free()
+	for item_id: Variant in shop_items:
+		if not item_id is String or not item_inventory.catalog.has(item_id):
+			continue
+		var item: Dictionary = item_inventory.catalog[item_id]
+		var button := Button.new()
+		button.set_meta("shop_item_id", item_id)
+		if item.has("sprite"):
+			button.icon = load(ItemInventory.ART_DIRECTORY + String(item.sprite))
+		button.expand_icon = true
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		button.custom_minimum_size.y = 38.0
+		button.add_theme_constant_override("icon_max_width", 30)
+		button.add_theme_constant_override("h_separation", 8)
+		button.add_theme_font_override("font", tation_font)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_buy_shop_item.bind(item_id))
+		dialog_shop_grid.add_child(button)
+
+
+func _buy_shop_item(item_id: String) -> void:
+	if not dialog_open or not dialog_shop_panel.visible or not is_instance_valid(dialog_shopkeeper):
+		return
+	var half_hearts := NpcReputation.half_hearts(npc_reputation(dialog_shopkeeper))
+	if not item_inventory.buy_item(item_id, half_hearts):
+		dialog_label.text = "You don’t have enough Tations for that item."
+		return
+	var key := _npc_influence_key(dialog_shopkeeper)
+	var earned := int(shop_purchase_influence.get(key, 0))
+	shop_purchase_influence[key] = mini(earned + SHOP_PURCHASE_INFLUENCE, NpcReputation.MAX_SCORE)
+	_refresh_shop_influence()
+	dialog_label.text = "%s added to your Bag." % item_inventory.catalog[item_id].name
+	dialog_shop_balance.text = _format_tations(item_inventory.tations)
+	if bag_panel.visible:
+		_refresh_bag_items()
+	_auto_save()
+
+
+func _make_tation_font() -> Font:
+	var default_font := ThemeDB.fallback_font
+	if default_font.has_char(TATION_SYMBOL.unicode_at(0)):
+		return default_font
+	var system_font := SystemFont.new()
+	system_font.font_names = PackedStringArray(["Segoe UI", "Noto Sans", "DejaVu Sans", "Arial"])
+	var currency_font := FontVariation.new()
+	currency_font.base_font = default_font
+	currency_font.fallbacks = [system_font]
+	return currency_font
+
+
+func _format_tations(amount: int) -> String:
+	if tation_font.has_char(TATION_SYMBOL.unicode_at(0)):
+		return "%s%d" % [TATION_SYMBOL, amount]
+	return "%d Tations" % amount
+
+
+func _add_tation_balance(parent: Container) -> Label:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	parent.add_child(row)
+	_add_spinning_tation(row)
+	var balance := Label.new()
+	balance.add_theme_font_override("font", tation_font)
+	balance.text = _format_tations(item_inventory.tations)
+	row.add_child(balance)
+	return balance
+
+
+func _add_spinning_tation(row: Container) -> void:
+	var slot := Control.new()
+	slot.custom_minimum_size = Vector2(28, 28)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var coin := AnimatedSprite2D.new()
+	coin.name = "SpinningTation"
+	coin.sprite_frames = TATION_SPIN
+	coin.animation = &"spin"
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var first_frame := TATION_SPIN.get_frame_texture(&"spin", 0)
+	coin.scale = Vector2.ONE * (slot.custom_minimum_size.y / first_frame.get_height())
+	slot.add_child(coin)
+	slot.resized.connect(func(): coin.position = slot.size * 0.5)
+	slot.visibility_changed.connect(func():
+		if slot.is_visible_in_tree():
+			coin.play()
+		else:
+			coin.stop()
+	)
+	row.add_child(slot)
 
 
 func _update_family_children(delta: float) -> void:
@@ -4144,6 +4346,7 @@ func _toggle_bag_menu() -> void:
 
 
 func _refresh_bag_items() -> void:
+	bag_balance.text = _format_tations(item_inventory.tations)
 	for row: Node in bag_items_list.get_children():
 		bag_items_list.remove_child(row)
 		row.queue_free()
@@ -4161,7 +4364,10 @@ func _refresh_bag_items() -> void:
 		row.add_theme_constant_override("separation", 8)
 		bag_items_list.add_child(row)
 		var icon := TextureRect.new()
-		icon.texture = load(ItemInventory.ART_DIRECTORY + String(item.sprite))
+		if item.has("sprite"):
+			icon.texture = load(ItemInventory.ART_DIRECTORY + String(item.sprite))
+		else:
+			icon.texture = _solid_texture(Color("#a8b68d"))
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.custom_minimum_size = Vector2(28, 28)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -4638,6 +4844,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE: npc_script_movement.release_player()
 	if dialog_open and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
+			if dialog_shop_panel.visible:
+				return
 			if dialog_choosing and dialog_page == active_dialogue.size() - 1:
 				_answer_dialogue_choice(dialog_yes_button.has_focus())
 				get_viewport().set_input_as_handled()
@@ -4645,6 +4853,7 @@ func _input(event: InputEvent) -> void:
 		elif event.keycode == KEY_ESCAPE:
 			script_runner.stop(); dialogue_complete_action = Callable()
 			dialog_open = false
+			dialog_shopkeeper = null
 			dialog_panel.hide(); _clear_dialogue_choice()
 		return
 	if script_runner.running: return
@@ -5021,7 +5230,9 @@ func _write_save(path: String, show_feedback: bool, success_message: String) -> 
 		"habitat_exhibits": exhibits.assignments,
 		"version": SAVE_VERSION,
 		"game_flags": game_flags.values,
+		"shop_purchase_influence": shop_purchase_influence,
 		"bag_items": item_inventory.quantities,
+		"tations": item_inventory.tations,
 		"collected_item_pickups": item_inventory.collected.keys(),
 		"ocean_shells": _saved_ocean_shells(),
 		"player_gender": player_gender,
@@ -5082,7 +5293,14 @@ func _restore_save(path: String) -> bool:
 	player_color = Color(String(data.get("player_color", "173f73")))
 	_apply_player_appearance()
 	game_flags.restore(data.get("game_flags", {}))
-	item_inventory.restore(data.get("bag_items", {}), data.get("collected_item_pickups", []))
+	shop_purchase_influence.clear()
+	var saved_shop_influence: Variant = data.get("shop_purchase_influence", {})
+	if saved_shop_influence is Dictionary:
+		for key: String in saved_shop_influence:
+			var points: Variant = saved_shop_influence[key]
+			if (points is int or points is float) and is_finite(float(points)):
+				shop_purchase_influence[key] = int(clampf(float(points), 0.0, NpcReputation.MAX_SCORE))
+	item_inventory.restore(data.get("bag_items", {}), data.get("collected_item_pickups", []), data.get("tations", ItemInventory.STARTING_TATIONS))
 	_restore_ocean_shells(data.get("ocean_shells", {}))
 	var save_version := int(data.get("version", 1))
 	if save_version < 4:
@@ -5115,6 +5333,7 @@ func _restore_save(path: String) -> bool:
 	inside_family_house = location == "family_house"
 	active_authored_map_id = location.trim_prefix("authored:") if location.begins_with("authored:") else ""
 	dialog_open = false
+	dialog_shopkeeper = null
 	dialog_panel.hide()
 	if player_selection_panel != null: player_selection_panel.hide()
 	party_panel.hide()
@@ -5510,6 +5729,10 @@ func _spawn_placed_npc(region_data: Dictionary, origin: Vector3, record: Diction
 	npc.set_meta("authored_hidden", bool(record.get("hidden", false)))
 	npc.set_meta("sprite_id", String(record.sprite))
 	npc.set_meta("npc_definition", {"type":record.type,"sprite":record.sprite,"interaction_text":record.get("interaction_text", "")})
+	if record.get("trainer_id") is String and trainer_catalog.get(record.trainer_id) is Dictionary:
+		npc.set_meta("trainer_id", record.trainer_id)
+	if record.get("shop_items") is Array:
+		npc.set_meta("shop_items", record.shop_items)
 	if record.has("reputation_changes"): npc.set_meta("reputation_changes", record.reputation_changes)
 	npc.set_meta("movement_mode", "swimming" if record.type == "vehicle" else String(record.get("movement_mode","ground")))
 	npc.set_meta("base_elevation", origin.y + float(record.position[1]))

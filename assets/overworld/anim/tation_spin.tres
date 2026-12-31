@@ -1,0 +1,139 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/overworld/anim/Tation.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="TationFrame0"]
+atlas = ExtResource("1")
+region = Rect2(21, 78, 279, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame1"]
+atlas = ExtResource("1")
+region = Rect2(322, 78, 244, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame2"]
+atlas = ExtResource("1")
+region = Rect2(603, 78, 200, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame3"]
+atlas = ExtResource("1")
+region = Rect2(862, 78, 134, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame4"]
+atlas = ExtResource("1")
+region = Rect2(1074, 78, 62, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame5"]
+atlas = ExtResource("1")
+region = Rect2(1215, 78, 141, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame6"]
+atlas = ExtResource("1")
+region = Rect2(1417, 78, 228, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame7"]
+atlas = ExtResource("1")
+region = Rect2(1679, 78, 279, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame8"]
+atlas = ExtResource("1")
+region = Rect2(21, 443, 276, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame9"]
+atlas = ExtResource("1")
+region = Rect2(330, 443, 230, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame10"]
+atlas = ExtResource("1")
+region = Rect2(617, 443, 147, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame11"]
+atlas = ExtResource("1")
+region = Rect2(852, 443, 67, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame12"]
+atlas = ExtResource("1")
+region = Rect2(1006, 443, 125, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame13"]
+atlas = ExtResource("1")
+region = Rect2(1187, 443, 188, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame14"]
+atlas = ExtResource("1")
+region = Rect2(1411, 443, 246, 286)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="TationFrame15"]
+atlas = ExtResource("1")
+region = Rect2(1681, 443, 278, 286)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("TationFrame0")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame1")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame2")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame3")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame4")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame5")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame6")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame7")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame8")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame9")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame10")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame11")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame12")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame13")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame14")
+}, {
+"duration": 1.0,
+"texture": SubResource("TationFrame15")
+}],
+"loop": true,
+"name": &"spin",
+"speed": 6.0
+}]

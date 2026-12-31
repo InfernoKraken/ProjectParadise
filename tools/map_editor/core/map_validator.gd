@@ -163,7 +163,7 @@ static func _validate_canonical_terrain(doc:MapDocument,issues:Array[Dictionary]
 static func _validate_universal_objects(doc: MapDocument, issues: Array[Dictionary]) -> void:
 	if not doc.data.has("objects"): return
 	if not doc.data.objects is Array: issues.append(_issue("error", "$.objects", "Expected an array of universal map objects.")); return
-	var supported := ["tree.main","tree.palm","flower.red_ginger","flower.torch_ginger","flower.blue","flower.orchid","flower.passion_vine_horizontal","cave.vine","structure.bridge","block.water","block.sand","block.rock","building.house","building.medical_ward","background.citybuilding_00","background.citybuilding_01","background.citybuilding_02","background.citybuilding_03","background.citybuilding_04","background.citybuilding_apartment_00","background.citybuilding_apartment_01","background.citybuilding_apartment_02","background.citybuilding_apartment_03","background.citybuilding_apartment_04","npc.generic","npc.opponent","wall.fence"]
+	var supported := ["tree.main","tree.palm","flower.red_ginger","flower.torch_ginger","flower.blue","flower.orchid","flower.passion_vine_horizontal","cave.vine","structure.bridge","block.water","block.sand","block.rock","building.house","building.medical_ward","background.citybuilding_00","background.citybuilding_01","background.citybuilding_02","background.citybuilding_03","background.citybuilding_04","background.citybuilding_apartment_00","background.citybuilding_apartment_01","background.citybuilding_apartment_02","background.citybuilding_apartment_03","background.citybuilding_apartment_04","npc.generic","wall.fence"]
 	supported.append("structure.canal_lock")
 	var instance_ids:Dictionary={};var valid_hosts:Dictionary={}
 	for i in doc.data.objects.size():
@@ -229,20 +229,10 @@ static func _validate_universal_objects(doc: MapDocument, issues: Array[Dictiona
 			_validate_bridge_number(value,"elevation",path,issues,0.5,false)
 			_validate_bridge_number(value,"entrance_length",path,issues,0.5,false)
 			_validate_bridge_number(value,"traversal_layer",path,issues,1.0,true)
-		if type_id in ["npc.generic","npc.opponent"]:
-			var catalog_trainer:=type_id=="npc.opponent" and not String(value.get("trainer_id","")).is_empty()
-			var speaker_field := "name" if type_id=="npc.opponent" else "speaker"
-			if not catalog_trainer and String(value.get(speaker_field,"")).is_empty():issues.append(_issue("error",path+"."+speaker_field,"Expected a non-empty display name."))
-			if not catalog_trainer and (not value.get("dialogue") is Array or value.get("dialogue",[]).is_empty()):issues.append(_issue("error",path+".dialogue","Expected at least one dialogue page."))
-		if type_id=="npc.opponent" and String(value.get("trainer_id","")).is_empty():
-			var team:Variant=value.get("team",[])
-			if not team is Array or team.is_empty() or team.size()>7:issues.append(_issue("error",path+".team","Trainer teams must contain 1 to 7 Fakemon."))
-			else:
-				for member_index in team.size():
-					var member:Variant=team[member_index];var member_path:="%s.team[%d]"%[path,member_index]
-					if not member is Dictionary:issues.append(_issue("error",member_path,"Expected a Fakemon/level record."));continue
-					if not member.has("fakemon") or (not member.fakemon is String and not member.fakemon is int and not member.fakemon is float):issues.append(_issue("error",member_path+".fakemon","Expected a Fakemon name or index."))
-					var level:=int(member.get("level",0));if level<1 or level>100:issues.append(_issue("error",member_path+".level","Level must be between 1 and 100."))
+		if type_id == "npc.generic":
+			if String(value.get("speaker", "")).is_empty(): issues.append(_issue("error", path + ".speaker", "Expected a non-empty display name."))
+			if not value.get("dialogue") is Array or value.get("dialogue", []).is_empty(): issues.append(_issue("error", path + ".dialogue", "Expected at least one dialogue page."))
+
 
 static func _validate_connections(doc: MapDocument, issues: Array[Dictionary]) -> void:
 	if doc.data.has("arrival_points"):
@@ -283,7 +273,7 @@ static func _validate_shape(value: Variant, shape: String, path: String, issues:
 			if not value is Array:issues.append(_issue("error",path,"Expected a universal object array."))
 		"connections":
 			if not value is Array:issues.append(_issue("error",path,"Expected a connection array."))
-		"points", "trees", "blocks", "zones", "furnishings", "trainers":
+		"points", "trees", "blocks", "zones", "furnishings":
 			if not value is Array: issues.append(_issue("error", path, "Expected an array.")); return
 			for i in value.size():
 				if shape == "points":
@@ -312,13 +302,6 @@ static func _validate_shape(value: Variant, shape: String, path: String, issues:
 						if not value[i].get("type") is String or String(value[i].get("type","")).is_empty():issues.append(_issue("error","%s[%d].type"%[path,i],"Expected a furnishing type."))
 						_numeric_array(value[i].get("position",null),3,"%s[%d].position"%[path,i],issues)
 						if value[i].has("footprint"):_numeric_array(value[i].footprint,2,"%s[%d].footprint"%[path,i],issues)
-				elif shape == "trainers":
-					if not value[i] is Dictionary: issues.append(_issue("error", "%s[%d]" % [path, i], "Expected a trainer object."))
-					else:
-						_numeric_array(value[i].get("position", null), 3, "%s[%d].position" % [path, i], issues)
-						if String(value[i].get("trainer_id","")).is_empty():
-							if not value[i].get("name") is String or String(value[i].get("name", "")).is_empty(): issues.append(_issue("error", "%s[%d].name" % [path, i], "Expected a trainer name or trainer_id."))
-							if not value[i].get("party") is Array or value[i].get("party", []).is_empty(): issues.append(_issue("error", "%s[%d].party" % [path, i], "Expected at least one Fakemon index."))
 				elif not value[i] is Dictionary: issues.append(_issue("error", "%s[%d]" % [path, i], "Expected a grass-zone object."))
 	if shape == "zone" and value is Dictionary:
 		for key in ["position", "size", "encounter_chance"]:

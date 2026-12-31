@@ -56,6 +56,10 @@ window/size/window_height_override=540
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom="res://assets/ui/paradise_theme.tres"
+
 [input]
 
 move_left={

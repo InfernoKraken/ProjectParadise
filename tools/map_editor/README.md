@@ -102,16 +102,8 @@ universal object format; they receive the same billboard scaling, Y-sort registr
 and collision generation. Entrances remain separate warp/connection data, allowing
 the exterior and its travel destination to be authored independently.
 
-`Trainer Opponent` and `NPC Position` are also universal. Selecting either placeholder
-cube exposes its speaker/name and dialogue in the inspector; separate dialogue pages
-use `|`. Trainers additionally expose a comma-separated team such as
-`Scorchick:8, Sylvafin:12`. Fakemon may be identified by name or roster index, teams
-may contain one to seven members, and levels are constrained to 1–100. Clicking an
-NPC shows its text, while closing a trainer's final text page begins the configured
-battle.
-Legacy `trainers` records use the same inspector: their old index-only `party` values
-are displayed as level-5 members and become named/indexed Fakemon-and-level records
-when edited.
+The `NPC Position` palette item is universal. Selecting its placeholder opens
+the speaker name and dialogue in the inspector. Separate dialogue pages with `|`.
 
 Universal sprite objects serialize an explicit visual `height`. The canvas and
 runtime consume that same number; building-only width scaling is never applied to
@@ -149,7 +141,34 @@ its current filename, so Rename and Save As cannot disguise or relocate it. The
 editor's Rename action edits `index_metadata.display_name`, allowing the world/index
 to be named without breaking the runtime bootstrap path.
 
-Trainer placements store a stable `trainer_id`; reusable names, dialogue, colors, and explicit Fakemon/level team rows live in `data/trainers.json`. Saving a map also atomically saves any edited trainer definitions. Legacy inline trainer records remain readable during migration.
+Open **Trainers** to edit the shared catalog, search by name or ID, and filter by
+map or assignment. Teams use the existing Fakemon catalog, including evolved
+species. **Save Catalog** saves definitions independently. Use the Map Editor's
+**Save** to persist NPC assignments.
+
+Use the map and NPC pickers in **Trainers** or the **Trainer** field on an NPC's
+inspector. The panel previews the NPC and its assigned OnInteract block, and
+opens the existing Script editor where it can edit that block. An assigned
+script runs first. An unscripted NPC offers a battle after its usual dialogue.
+Shared-layout NPC assignments apply wherever that NPC definition is placed.
+
+Clear or replace NPC assignments and save the affected maps before deleting a
+trainer from the catalog.
+
+Enable **Rematch enabled** on a trainer to offer its rematch team after the
+player first wins against that NPC. The level bonus starts from the authored
+team each time and caps each member at level 100. Auto-evolution follows one
+eligible level-based evolution at a time. The preview reports ambiguous or
+malformed paths and shows where the team stops evolving.
+
+Wins use the existing save flags and are tracked per map, NPC ID, and trainer.
+Moving an NPC within the same map preserves its win.
+
+Open **Overview** for a map's first-battle trainer distribution. Each row shows
+team size, the lowest and highest Fakemon levels, and a dot at the mean. Click a
+trainer to open its definition. The comparison line and map
+group table use the existing map groups. Each resolved Fakemon contributes one
+level to the mean, so larger teams carry proportionally more weight.
 
 Warps expose a numeric ID, their X/Y/Z position, an Entrance Map picker populated
 from the map directory, and an Entrance Map Warp ID. These editor-facing fields are

@@ -41,7 +41,7 @@
 			]
 		},
 		"reputation_changes": {
-			"JaloveaSandcastleBuilt": 10,
+			"JaloveaSandcastleBuilt": 75,
 			"JaloveaSandcastleDeclined": -2
 		},
 		"sprite": "Young Boy",
@@ -71,7 +71,7 @@
 		},
 		"reputation_changes": {
 			"JaloveaCoconutDeclined": -2,
-			"JaloveaCoconutDelivered": 10
+			"JaloveaCoconutDelivered": 35
 		},
 		"sprite": "Young Man",
 		"type": "human"
@@ -163,7 +163,7 @@
 		"movement_mode": "swimming",
 		"reputation_changes": {
 			"JaloveaSwimmerHelpDeclined": -2,
-			"JaloveaSwimmersTogether": 10
+			"JaloveaSwimmersTogether": 85
 		},
 		"sprite": "Swimmer (F)",
 		"type": "human"
@@ -202,7 +202,7 @@
 	},
 	"28": {
 		"hidden": true,
-		"interaction_text": "I like to get moving before the heat sets in. \nWell, before the light, actually...",
+		"interaction_text": "I like to get moving before it gets hot. Not that it ever really cools down here...\n\nBefore it gets light, I mean.",
 		"movement": {
 			"preset": "left_right",
 			"range": [
@@ -225,10 +225,122 @@
 		"sprite": "Tug",
 		"type": "vehicle"
 	},
+	"30": {
+		"hidden": false,
+		"interaction_text": "Fresh flowers every day!",
+		"shop_items": [
+			"sunflower",
+			"hibiscus",
+			"bird_of_paradise",
+			"small_fern"
+		],
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"31": {
+		"hidden": false,
+		"interaction_text": "Fresh fruit from my orchard sold here!",
+		"shop_items": [
+			"banana",
+			"pineapple",
+			"mango"
+		],
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"32": {
+		"hidden": false,
+		"interaction_text": "Sun kissed fruit! Fresh from our farm.",
+		"shop_items": [
+			"coconut",
+			"lemon",
+			"lime",
+			"watermelon",
+			"papaya",
+			"orange"
+		],
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"33": {
+		"hidden": false,
+		"interaction_text": "Tropical goods here! Don't miss them!",
+		"shop_items": [
+			"pineapple",
+			"banana",
+			"hibiscus",
+			"lemon",
+			"lime",
+			"moss_rose"
+		],
+		"sprite": "Young Man",
+		"type": "human"
+	},
+	"34": {
+		"hidden": false,
+		"interaction_text": "I come here to watch the new trainers leave the lab. I remember how nervous I was.",
+		"sprite": "Young Girl",
+		"type": "human"
+	},
+	"35": {
+		"hidden": false,
+		"interaction_text": "My Lochirp likes this street. It sings along when the neighbors open their windows.",
+		"sprite": "Young Boy",
+		"type": "human"
+	},
+	"36": {
+		"hidden": false,
+		"interaction_text": "I practice out here before I go into the Challenger Center.",
+		"sprite": "Young Woman",
+		"trainer_id": "jalovea_isabela",
+		"type": "human"
+	},
+	"37": {
+		"hidden": false,
+		"interaction_text": "I finished my shopping for the day. I've got time for a practice match.",
+		"sprite": "Young Man",
+		"trainer_id": "jalovea_rafael",
+		"type": "human"
+	},
+	"38": {
+		"hidden": false,
+		"interaction_text": "I stop by the gardens most afternoons. If you've been training around town, I'd love to see how you're doing.",
+		"sprite": "Elderly Woman",
+		"trainer_id": "jalovea_sofia",
+		"type": "human"
+	},
+	"39": {
+		"hidden": false,
+		"interaction_text": "I'll raise my Dartlet into a beautiful orchestra! They aren't just a cute danger.",
+		"sprite": "Young Woman",
+		"trainer_id": "jalovea_camila",
+		"type": "human"
+	},
 	"4": {
 		"hidden": false,
 		"interaction_text": "",
 		"sprite": "Young Man",
+		"type": "human"
+	},
+	"40": {
+		"hidden": false,
+		"interaction_text": "I'll admit, my training schedule is a little lax. Some days it's so peaceful out here, I end up taking a nap instead.",
+		"movement": {
+			"preset": "random",
+			"range": [
+				2.0,
+				2.0
+			]
+		},
+		"sprite": "Young Woman",
+		"trainer_id": "jalovea_mateo",
+		"type": "human"
+	},
+	"41": {
+		"hidden": false,
+		"interaction_text": "Have you been to the Tropical Research Institute yet?",
+		"sprite": "Young Man",
+		"trainer_id": "trainer_001",
 		"type": "human"
 	},
 	"5": {

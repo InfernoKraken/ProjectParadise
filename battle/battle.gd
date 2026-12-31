@@ -123,22 +123,6 @@ func _ready() -> void:
 		_show_selection()
 
 
-func begin_battle_with_party(party_members: Array[Dictionary], starting_index: int, opponent_index: int, wild_battle: bool) -> void:
-	begin_battle_with_opponent_party(party_members, starting_index, [opponent_index], wild_battle)
-
-
-func begin_battle_with_opponent_party(party_members: Array[Dictionary], starting_index: int, opponent_indices: Array, wild_battle: bool) -> void:
-	if opponent_indices.is_empty() or opponent_indices.size() > 7:
-		push_error("Enemy parties must contain between 1 and 7 Fakemon indices.")
-		return
-	var enemy_members: Array[Dictionary] = []
-	for opponent_index: Variant in opponent_indices:
-		var index := int(opponent_index)
-		if index >= 0 and index < battle_data["fakemon"].size():
-			enemy_members.append(create_fakemon(battle_data["fakemon"][index]))
-	begin_battle_with_enemy_party(party_members, starting_index, enemy_members, wild_battle)
-
-
 func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_index: int, enemy_members: Array[Dictionary], wild_battle: bool) -> void:
 	if enemy_members.is_empty() or enemy_members.size() > 7:
 		push_error("Enemy parties must contain between 1 and 7 Fakemon.")
@@ -356,8 +340,8 @@ func _validate_fakemon_moves(data: Dictionary) -> bool:
 
 
 func _build_background() -> void:
-	var background := ColorRect.new()
-	background.color = Color("#d9ead3")
+	var background := Panel.new()
+	background.theme_type_variation = &"ScreenPanel"
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
@@ -371,7 +355,6 @@ func _build_selection_screen() -> void:
 	title.text = "CHOOSE YOUR FAKEMON"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", Color("#203029"))
 	title.position = Vector2(0, 18)
 	title.size = Vector2(960, 45)
 	selection_screen.add_child(title)
@@ -381,7 +364,6 @@ func _build_selection_screen() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.position = Vector2(0, 62)
 	subtitle.size = Vector2(960, 30)
-	subtitle.add_theme_color_override("font_color", Color("#31463b"))
 	selection_screen.add_child(subtitle)
 
 	var roster: Array = battle_data["fakemon"]

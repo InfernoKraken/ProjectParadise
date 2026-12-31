@@ -1,6 +1,5 @@
 ## Shared, data-driven presentation colors for every elemental type.
-## Keep these values dark enough for text on the Dex's light background while
-## retaining enough saturation to read clearly in battle effects.
+## UI can lighten these base colors for text on dark surfaces.
 extends RefCounted
 
 const COLORS := {

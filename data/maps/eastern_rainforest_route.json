@@ -461,42 +461,6 @@
 			"terrain_type": "stone"
 		}
 	],
-	"trainers": [
-		{
-			"color": "d05f72",
-			"dialogue": [
-				"I run messages between Mossvale and the cave.",
-				"A quick battle keeps me quick on my feet!"
-			],
-			"name": "COURIER RHEA",
-			"party": [
-				1.0
-			],
-			"position": [
-				-1.0,
-				0.65,
-				5.5
-			],
-			"trainer_id": "courier_rhea"
-		},
-		{
-			"color": "8a6a4d",
-			"dialogue": [
-				"The cave ahead is no place for an untested partner.",
-				"Let us see if you are prepared."
-			],
-			"name": "CAVER BEX",
-			"party": [
-				2.0
-			],
-			"position": [
-				5.0,
-				0.64999997615814,
-				-5.0
-			],
-			"trainer_id": "caver_bex"
-		}
-	],
 	"trees": [
 		[
 			-8.2,

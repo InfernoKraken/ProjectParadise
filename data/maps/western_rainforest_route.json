@@ -413,42 +413,6 @@
       "terrain_type": "water"
     }
   ],
-  "trainers": [
-    {
-      "color": "b26f78",
-      "dialogue": [
-        "The western path has the richest soil in the rainforest.",
-        "Let us grow stronger together in battle!"
-      ],
-      "name": "GARDENER NIA",
-      "party": [
-        2.0
-      ],
-      "position": [
-        0.0,
-        0.64999997615814,
-        2.0
-      ],
-      "trainer_id": "gardener_nia"
-    },
-    {
-      "color": "d89258",
-      "dialogue": [
-        "A picnic always tastes better after a friendly match.",
-        "Ready when you are!"
-      ],
-      "name": "PICNICKER SOL",
-      "party": [
-        0.0
-      ],
-      "position": [
-        -1.5,
-        0.65,
-        -6.5
-      ],
-      "trainer_id": "picnicker_sol"
-    }
-  ],
   "trees": [
     [
       -8.2,

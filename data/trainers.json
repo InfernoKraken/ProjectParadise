@@ -1,17 +1,30 @@
 {
 	"format_version": 1,
+	"next_trainer_number": 2,
 	"trainers": {
-		"ace_ivo": {
-			"color": "9a5ac8",
+		"jalovea_camila": {
 			"dialogue": [
-				"Mossvale trainers look after one another by testing one another.",
-				"I will lead with my best foot forward!"
+				"Just you and me to start. Ready, Dartlet?"
 			],
-			"name": "ACE IVO",
-			"sprite": "man",
+			"name": "Camila",
+			"rematch_auto_evolve": true,
+			"rematch_enabled": true,
+			"rematch_level_bonus": 2.0,
 			"team": [
 				{
-					"fakemon": "Slumboth",
+					"fakemon": "Dartlet",
+					"level": 3
+				}
+			]
+		},
+		"jalovea_isabela": {
+			"dialogue": [
+				"I brought three partners today. Let's see how we do."
+			],
+			"name": "Isabela",
+			"team": [
+				{
+					"fakemon": "Dartlet",
 					"level": 5
 				},
 				{
@@ -19,154 +32,77 @@
 					"level": 5
 				},
 				{
-					"fakemon": "Balopod",
+					"fakemon": "Ruggrit",
 					"level": 5
 				}
 			]
 		},
-		"caver_bex": {
-			"color": "8a6a4d",
+		"jalovea_mateo": {
 			"dialogue": [
-				"The cave ahead is no place for an untested partner.",
-				"Let us see if you are prepared."
+				"Ready when you are, Lochirp!"
 			],
-			"name": "CAVER BEX",
-			"sprite": "man",
-			"team": [
-				{
-					"fakemon": "Keklid",
-					"level": 5
-				}
-			]
-		},
-		"courier_rhea": {
-			"color": "d05f72",
-			"dialogue": [
-				"I run messages between Mossvale and the cave.",
-				"A quick battle keeps me quick on my feet!"
-			],
-			"name": "COURIER RHEA",
-			"sprite": "woman",
+			"name": "Julia",
+			"rematch_auto_evolve": true,
+			"rematch_enabled": true,
+			"rematch_level_bonus": 1.0,
 			"team": [
 				{
 					"fakemon": "Lochirp",
-					"level": 5
+					"level": 4
+				}
+			]
+		},
+		"jalovea_rafael": {
+			"dialogue": [
+				"I'll lead with Tuggle. Let's see who finds an opening first."
+			],
+			"name": "Rafael",
+			"team": [
+				{
+					"fakemon": "Tuggle",
+					"level": 6
+				},
+				{
+					"fakemon": "Lochirp",
+					"level": 6
+				}
+			]
+		},
+		"jalovea_sofia": {
+			"dialogue": [
+				"Let's take our time. I'll send out Balopod first."
+			],
+			"name": "Sofia",
+			"team": [
+				{
+					"fakemon": "Balopod",
+					"level": 7
 				},
 				{
 					"fakemon": "Dartlet",
-					"level": 5
+					"level": 8
 				}
 			]
 		},
-		"gardener_nia": {
-			"color": "b26f78",
+		"trainer_001": {
 			"dialogue": [
-				"The western path has the richest soil in the rainforest.",
-				"Let us grow stronger together in battle!"
+				"I see you have begun your own team. How about a challenge?"
 			],
-			"name": "GARDENER NIA",
-			"sprite": "woman",
+			"name": "Carlos",
+			"rematch_auto_evolve": true,
+			"rematch_enabled": true,
+			"rematch_level_bonus": 1.0,
 			"team": [
 				{
-					"fakemon": "Lochirp",
-					"level": 5
-				},
-				{
-					"fakemon": "Lochirp",
-					"level": 5
-				}
-			]
-		},
-		"hiker_vera": {
-			"color": "d58955",
-			"dialogue": [
-				"Every turn on this route teaches a new lesson.",
-				"Care for a trail battle?"
-			],
-			"name": "HIKER VERA",
-			"sprite": "woman",
-			"team": [
-				{
-					"fakemon": "Lochirp",
+					"fakemon": "Dartlet",
 					"level": 5
 				},
 				{
 					"fakemon": "Moach",
 					"level": 5
-				}
-			]
-		},
-		"naturalist_orin": {
-			"color": "a96f43",
-			"dialogue": [
-				"The canopy is alive with unusual Fakemon.",
-				"Mine is eager to meet yours."
-			],
-			"name": "NATURALIST ORIN",
-			"sprite": "man",
-			"team": [
+				},
 				{
-					"fakemon": "Sylvafin",
-					"level": 5
-				}
-			]
-		},
-		"picnicker_sol": {
-			"color": "d89258",
-			"dialogue": [
-				"A picnic always tastes better after a friendly match.",
-				"Ready when you are!"
-			],
-			"name": "PICNICKER SOL",
-			"sprite": "man",
-			"team": [
-				{
-					"fakemon": "Dartlet",
-					"level": 5
-				}
-			]
-		},
-		"ranger_moss": {
-			"color": "c8794e",
-			"dialogue": [
-				"I keep the trails clear and my partner sharp.",
-				"Show me what your team can do!"
-			],
-			"name": "RANGER MOSS",
-			"sprite": "man",
-			"team": [
-				{
-					"fakemon": "Keklid",
-					"level": 5
-				}
-			]
-		},
-		"scout_lina": {
-			"color": "df6d5f",
-			"dialogue": [
-				"The clearing is a great place to learn the rhythm of a Fakemon battle.",
-				"Let us have a quick match!"
-			],
-			"name": "SCOUT LINA",
-			"sprite": "woman",
-			"team": [
-				{
-					"fakemon": "Scorchick",
-					"level": 5
-				}
-			]
-		},
-		"student_mira": {
-			"color": "5d90cc",
-			"dialogue": [
-				"I am studying how different types battle in the wild.",
-				"Would you help with a field observation?"
-			],
-			"name": "STUDENT MIRA",
-			"sprite": "girl",
-			"team": [
-				{
-					"fakemon": "Keklid",
+					"fakemon": "Slumboth",
 					"level": 5
 				}
 			]

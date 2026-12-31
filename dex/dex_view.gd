@@ -15,15 +15,8 @@ const PORTRAIT_PATH_TEMPLATES := [
 
 
 func _ready() -> void:
-	var dex_theme := Theme.new()
-	dex_theme.set_color("font_color", "Label", Color("#18251f"))
-	dex_theme.set_color("font_color", "Button", Color("#ffffff"))
-	dex_theme.set_color("font_hover_color", "Button", Color("#ffffff"))
-	dex_theme.set_color("font_pressed_color", "Button", Color("#ffffff"))
-	dex_theme.set_color("font_disabled_color", "Button", Color("#26332c"))
-	theme = dex_theme
-	var background := ColorRect.new()
-	background.color = Color("#f2f6ec")
+	var background := Panel.new()
+	background.theme_type_variation = &"ScreenPanel"
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var margin := MarginContainer.new()
@@ -85,7 +78,7 @@ func _show_overview_page() -> void:
 	var portrait_text := Label.new()
 	portrait_text.text = "FAKEMON\nPICTURE\nPLACEHOLDER"
 	portrait_text.visible = not has_portrait
-	portrait_text.add_theme_color_override("font_color", Color(current_mon["color"]))
+	portrait_text.add_theme_color_override("font_color", Color(current_mon["color"]).lightened(0.5))
 	portrait_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	portrait_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	portrait_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -254,7 +247,7 @@ func _add_return_button() -> void:
 
 
 func _type_color(type_name: String) -> Color:
-	return TYPE_PALETTE.color_for(type_name)
+	return TYPE_PALETTE.color_for(type_name).lightened(0.5)
 
 
 func _portrait_texture(mon: Dictionary) -> Texture2D:

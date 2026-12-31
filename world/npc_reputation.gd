@@ -1,8 +1,9 @@
 extends RefCounted
 
-const DEFAULT_SCORE := 50
+const DEFAULT_SCORE := 0
 const MIN_SCORE := 0
 const MAX_SCORE := 100
+const POINTS_PER_HALF_HEART := 10
 const Registry := preload("scripting/command_registry.gd")
 
 
@@ -18,9 +19,13 @@ static func validation_error(changes: Variant) -> String:
 	return ""
 
 
-static func score(changes: Dictionary, flags: RefCounted) -> int:
-	var points := DEFAULT_SCORE
+static func score(changes: Dictionary, flags: RefCounted, earned_points := 0) -> int:
+	var points := DEFAULT_SCORE + earned_points
 	for flag: String in changes:
 		if flags.has_flag(flag):
 			points += int(changes[flag])
 	return clampi(points, MIN_SCORE, MAX_SCORE)
+
+
+static func half_hearts(points: int) -> int:
+	return floori(float(clampi(points, MIN_SCORE, MAX_SCORE)) / POINTS_PER_HALF_HEART)

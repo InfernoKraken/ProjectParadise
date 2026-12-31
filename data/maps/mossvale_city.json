@@ -74,43 +74,6 @@
 		"Skeeter",
 		"Lochirp"
 	],
-	"trainers": [
-		{
-			"color": "9a5ac8",
-			"dialogue": [
-				"Mossvale trainers look after one another by testing one another.",
-				"I will lead with my best foot forward!"
-			],
-			"name": "ACE IVO",
-			"party": [
-				0,
-				1
-			],
-			"position": [
-				-7.0,
-				0.65,
-				3.5
-			],
-			"trainer_id": "ace_ivo"
-		},
-		{
-			"color": "5d90cc",
-			"dialogue": [
-				"I am studying how different types battle in the wild.",
-				"Would you help with a field observation?"
-			],
-			"name": "STUDENT MIRA",
-			"party": [
-				2
-			],
-			"position": [
-				7.0,
-				0.65,
-				-3.0
-			],
-			"trainer_id": "student_mira"
-		}
-	],
 	"trees": [
 		[
 			-12,
