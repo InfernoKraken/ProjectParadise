@@ -6,7 +6,9 @@ const ALLOWED = ["ShowSprite", "HideSprite", "ShowObject", "HideObject", "FaceSp
 
 static func clock_block(header: Dictionary, minutes: float) -> String:
 	var hours: Array = header.hours
-	return header.true_block if minutes >= float(hours[0]) * 60.0 and minutes < float(hours[1]) * 60.0 else header.false_block
+	var opens := roundf(float(hours[0]) * 60.0)
+	var closes := roundf(float(hours[1]) * 60.0)
+	return header.true_block if minutes >= opens and minutes < closes else header.false_block
 
 static func entries(map: Dictionary) -> Array:
 	var result: Array = []

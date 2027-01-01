@@ -71,13 +71,14 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 			var index: int = _species_index(str(args[0]))
 			if index < 0: return {"error":"Unknown species: " + str(args[0])}
 			var mon: Dictionary = game.battle.create_fakemon(game.battle.battle_data.fakemon[index], int(args[1]))
+			if map_file == "tropical_research_lab.json" and game.script_runner.context.get("block") in ["ReceiveStarterFire", "ReceiveStarterWater", "ReceiveStarterGrass"]:
+				mon["is_starter"] = true
 			game.exhibits.record(mon)
 			mon.experience = int(pow(float(mon.level), 3.0)); mon.current_hp = int(mon.max_hp); mon.condition = ""; mon.condition_turns = 0
 			game.party.append(mon); game._refresh_party_menu(); game._update_follower_appearance()
 			if game.party.size() == 1:
 				game.active_party_index = 0
 				game._place_follower_behind_player()
-				if game.follower != null: game.follower.visible = not game.swimming
 		"Warp":
 			var filename: String = args[0] if String(args[0]).ends_with(".json") else String(args[0]) + ".json"
 			var target: Dictionary = game.map_data.get("_map_files", {}).get(filename, {})

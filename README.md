@@ -47,6 +47,7 @@ Project Paradise is also a content-authoring and systems-engineering project. Th
 | Overworld | 2.5D world coordinates, depth-sorted sprite art, terrain, collision, map transitions, and shared interior layouts |
 | Map authoring | Standalone [Map Editor](tools/map_editor/README.md) with object placement, terrain painting, NPC editing, warps, scripting, validation, and shoreline controls |
 | Creature authoring | Standalone [Fakemon Editor](tools/fakemon_editor/README.md) for species data, evolution relationships, moves, encounters, art packages, and battle anchors |
+| Item authoring | Standalone [Item Editor](tools/item_editor/README.md) for catalog entries, shop prices, gift tags, pickup settings, and sprite checks |
 | Event scripting | A purpose-built [scripting language](docs/scripting_reference.md) for dialogue, conditions, movement, item exchanges, persistent flags, reputation, and world events |
 | Appearance | Resource-based [outfit catalog](data/outfits/README.md), synchronized sprite layers, and cached animation frames |
 | Rendering | Custom shoreline and caustic shaders, world lighting, terrain batching, and cached art projection |

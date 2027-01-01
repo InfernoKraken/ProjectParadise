@@ -1,5 +1,7 @@
 extends Control
 
+const PROGRESSION := preload("res://data/fakemon_progression.gd")
+
 signal battle_finished(player_won: bool, escaped: bool, captured_mon: Dictionary, experience_earned: int, experience_recipients: Array[int], final_active_index: int, final_party_hp: Array[int], final_party_conditions: Array[Dictionary])
 signal fakemon_selected(index: int)
 signal scheduled_effect_animation_requested(animation_id: String, effect_id: String)
@@ -80,7 +82,8 @@ var participating_party_indices: Array[int] = []
 var forced_switch := false
 var escaped := false
 var run_attempts := 0
-var current_move_ids: Array[String] = []
+const MOVE_SHORTCUT_COUNT := 6
+var move_shortcuts: Array[Button] = []
 var weather := ""
 var weather_turns_remaining := 0
 var battle_effects: Array = []
@@ -141,7 +144,7 @@ func _ready() -> void:
 		_show_selection()
 
 
-func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_index: int, enemy_members: Array[Dictionary], wild_battle: bool, doubles: bool = false, companion_member: Dictionary = {}) -> void:
+func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_index: int, enemy_members: Array[Dictionary], wild_battle: bool, doubles: bool = false, companion_member: Dictionary = {}, companion_reserves: Array[Dictionary] = []) -> void:
 	if party_members.is_empty():
 		return
 	if enemy_members.is_empty() or enemy_members.size() > 7:
@@ -159,6 +162,7 @@ func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_in
 	companion_party_index = lineup.size() if has_companion else -1
 	if has_companion:
 		lineup.append(companion_member)
+		lineup.append_array(companion_reserves)
 	selecting_for_adventure = false
 	battle_party.clear()
 	party_hp.clear()
@@ -187,7 +191,7 @@ func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_in
 	is_double_battle = doubles
 	if doubles:
 		var leads := _conscious_indices(party_hp)
-		leads.erase(companion_party_index)
+		leads = leads.filter(func(index: int): return not _is_companion_index(index))
 		if not leads.has(active_party_index):
 			active_party_index = leads[0]
 		leads.erase(active_party_index)
@@ -703,7 +707,18 @@ func _create_combatant_panel(sidebar_y: float, field_slot: String, hotkey := 0) 
 	battlefield.add_child(square)
 	_place_battle_art(square)
 
-	return {"panel": panel, "name": name_label, "level": level_label, "bar": hp_bar, "hp": hp_label, "details": details, "square": square}
+	var exp_bar: ProgressBar
+	if field_slot.begins_with("ALLY"):
+		exp_bar = ProgressBar.new()
+		exp_bar.name = "ExperienceBar"
+		exp_bar.show_percentage = false
+		exp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		exp_bar.add_theme_stylebox_override("background", _battle_panel_style(Color("#3b483d"), Color.TRANSPARENT, 0))
+		exp_bar.add_theme_stylebox_override("fill", _battle_panel_style(Color("#93cdd9"), Color.TRANSPARENT, 0))
+		exp_bar.position = Vector2(10, 88 if hotkey == 0 else 65)
+		panel.add_child(exp_bar)
+		exp_bar.size = Vector2(92, 3)
+	return {"panel": panel, "name": name_label, "level": level_label, "bar": hp_bar, "hp": hp_label, "details": details, "square": square, "exp": exp_bar}
 
 
 func _on_fakemon_selected(index: int) -> void:
@@ -859,7 +874,11 @@ func _begin_double_commands() -> void:
 
 
 func _player_command_slots() -> Array[int]:
-	return _living_slots(player_slots, party_hp).filter(func(slot: int): return player_slots[slot] != companion_party_index)
+	return _living_slots(player_slots, party_hp).filter(func(slot: int): return not _is_companion_index(player_slots[slot]))
+
+
+func _is_companion_index(index: int) -> bool:
+	return companion_party_index >= 0 and index >= companion_party_index
 
 
 func _show_double_command_prompt() -> void:
@@ -881,6 +900,7 @@ func _show_double_command_prompt() -> void:
 
 
 func _clear_move_menu() -> void:
+	move_shortcuts.clear()
 	for child: Node in move_menu.get_children():
 		move_menu.remove_child(child)
 		child.queue_free()
@@ -983,9 +1003,8 @@ func _resolve_double_turn(action_log := "") -> void:
 	command_prompt.text = "Resolving turn…"
 	_process_scheduled_effects("start_of_turn")
 	var commands := double_commands.duplicate()
-	var companion_slot := player_slots.find(companion_party_index) if companion_party_index >= 0 else -1
-	if _living_slots(player_slots, party_hp).has(companion_slot):
-		commands.append(_double_ai_command(true, companion_slot, _living_slots(opponent_slots, opponent_party_hp)))
+	if _is_companion_index(player_slots[1]) and party_hp[player_slots[1]] > 0:
+		commands.append(_double_ai_command(true, 1, _living_slots(opponent_slots, opponent_party_hp)))
 	var player_targets := _living_slots(player_slots, party_hp)
 	if not player_targets.is_empty():
 		for slot: int in _living_slots(opponent_slots, opponent_party_hp):
@@ -1033,7 +1052,7 @@ func _execute_double_command(command: Dictionary) -> void:
 		message_label.text = "%s couldn't use %s." % [mon["name"], command.move["name"]]
 	elif player_side:
 		var move: Dictionary = command.move
-		if command.index == companion_party_index and bool(move.get("calls_random_move", false)):
+		if _is_companion_index(command.index) and bool(move.get("calls_random_move", false)):
 			move = _choose_random_called_move()
 		await _perform_player_attack(move, command.spent)
 	else:
@@ -1071,6 +1090,11 @@ func _finish_double_turn() -> void:
 		player_won = true
 		_end_battle("You win! The participants share %d EXP." % experience_earned)
 	else:
+		if companion_party_index >= 0 and player_slots[1] == -1:
+			for index in range(companion_party_index, party_hp.size()):
+				if party_hp[index] > 0:
+					_replace_double_slot(true, 1, index)
+					break
 		for slot in opponent_slots.size():
 			var reserves := _double_reserves(false)
 			if opponent_slots[slot] == -1 and not reserves.is_empty():
@@ -1081,11 +1105,11 @@ func _finish_double_turn() -> void:
 func _double_reserves(player_side: bool) -> Array[int]:
 	var slots := player_slots if player_side else opponent_slots
 	var hp := party_hp if player_side else opponent_party_hp
-	return _conscious_indices(hp).filter(func(index: int) -> bool: return not slots.has(index) and (not player_side or index != companion_party_index))
+	return _conscious_indices(hp).filter(func(index: int) -> bool: return not slots.has(index) and (not player_side or not _is_companion_index(index)))
 
 
 func _double_switch_options(player_side: bool) -> Array[int]:
-	if player_side and active_party_index == companion_party_index:
+	if player_side and _is_companion_index(active_party_index):
 		return []
 	return _double_reserves(player_side)
 
@@ -1138,14 +1162,17 @@ func _replace_double_slot(player_side: bool, slot: int, index: int) -> void:
 		participating_party_indices.append(index)
 	_bind_double_combatants(slot if player_side else -1, -1 if player_side else slot)
 	var incoming: Dictionary = members[index]
-	message_label.text += "\n%s sent out %s!" % ["You" if player_side else "The trainer", incoming["name"]]
+	var trainer := "You" if player_side else "The trainer"
+	if player_side and _is_companion_index(index):
+		trainer = str(incoming.get("companion_name", "Your companion"))
+	message_label.text += "\n%s sent out %s!" % [trainer, incoming["name"]]
 	_apply_weather_presence_condition(incoming, player_side)
 	_refresh_double_slot(player_side, slot)
 
 
 func _continue_double_replacements() -> void:
 	double_replacement_slot = player_slots.find(-1)
-	if is_wild_battle and double_replacement_slot == 1:
+	if companion_party_index >= 0 and double_replacement_slot == 1:
 		double_replacement_slot = -1
 	if double_replacement_slot >= 0 and not _double_reserves(true).is_empty():
 		forced_switch = true
@@ -1169,7 +1196,7 @@ func _refresh_double_slot(player_side: bool, slot: int) -> void:
 	var mon := battle_party[index] if player_side else opponent_party[index]
 	if player_side:
 		var badge := parts["panel"].get_node("CombatantHotkey") as Label
-		badge.text = "AI" if index == companion_party_index else str(slot + 1)
+		badge.text = "AI" if _is_companion_index(index) else str(slot + 1)
 	_set_fakemon_art(parts["square"], mon, "Player" if player_side else "Wild")
 	_update_double_hp()
 
@@ -1209,10 +1236,8 @@ func _on_attack_pressed() -> void:
 func _show_move_menu() -> void:
 	_clear_move_menu()
 	(move_menu.get_parent() as ScrollContainer).scroll_vertical = 0
-	current_move_ids.clear()
 	var has_usable_move := false
 	for move_id: String in player["moves"]:
-		current_move_ids.append(move_id)
 		var move: Dictionary = battle_data["moves"][move_id]
 		var choice := Button.new()
 		var class_label: String = String({"Physical": "Phys", "Special": "Spec", "Status": "Status"}.get(String(move["damage_class"]), String(move["damage_class"])))
@@ -1227,7 +1252,7 @@ func _show_move_menu() -> void:
 			choice.tooltip_text = _move_unavailable_reason(player, move_id)
 		if not is_double_battle:
 			_add_move_effectiveness_indicator(choice, move)
-		move_menu.add_child(choice)
+		_add_move_choice(choice)
 	_add_move_menu_cancel_button()
 	if is_double_battle and not has_usable_move:
 		var pass_button := Button.new()
@@ -1257,8 +1282,6 @@ func _on_move_selected(move_id: String) -> void:
 
 func _show_called_move_menu(caller_id: String) -> void:
 	_clear_move_menu()
-	if is_double_battle:
-		current_move_ids.clear()
 	var available: Array[String] = []
 	for learn_entry: Dictionary in player.get("learnset", []):
 		if int(learn_entry.get("level", 1)) > int(player["level"]):
@@ -1285,9 +1308,16 @@ func _show_called_move_menu(caller_id: String) -> void:
 		var choice := Button.new()
 		choice.text = "%s | %s | %s" % [candidate["name"], candidate["type"], candidate["damage_class"]]
 		choice.pressed.connect(_on_called_move_selected.bind(caller_id, candidate_id))
-		move_menu.add_child(choice)
+		_add_move_choice(choice)
 	_add_move_menu_cancel_button()
 	_focus_first_battle_choice(move_menu)
+
+
+func _add_move_choice(choice: Button) -> void:
+	if move_shortcuts.size() < MOVE_SHORTCUT_COUNT:
+		move_shortcuts.append(choice)
+		choice.text = "[%d] %s" % [move_shortcuts.size(), choice.text]
+	move_menu.add_child(choice)
 
 
 func _focus_first_battle_choice(menu: Control) -> void:
@@ -2726,7 +2756,8 @@ func _show_switch_choices() -> void:
 	title.text = "Choose a conscious Fakemon"
 	switch_list.add_child(title)
 	var reserves := _double_reserves(true) if is_double_battle else []
-	for index in battle_party.size():
+	var owned_count := companion_party_index if companion_party_index >= 0 else battle_party.size()
+	for index in owned_count:
 		var mon: Dictionary = battle_party[index]
 		var choice := Button.new()
 		var status := _condition_display(mon)
@@ -2877,6 +2908,10 @@ func _set_action_buttons_disabled(disabled: bool) -> void:
 	if is_double_battle:
 		switch_button.disabled = disabled or _double_reserves(true).is_empty() or ((paralyzed or switch_blocked) and not forced_switch)
 	run_button.disabled = disabled or not is_wild_battle or paralyzed
+	if is_double_battle and not is_wild_battle:
+		capture_button.disabled = true
+		if not forced_switch:
+			switch_button.disabled = true
 	if not disabled and not is_double_battle:
 		command_prompt.text = "Command %s" % player["name"]
 
@@ -3144,6 +3179,20 @@ func _update_combatant_card(parts: Dictionary, mon: Dictionary, hp: int) -> void
 	parts["bar"].max_value = mon["max_hp"]
 	parts["bar"].value = hp
 	parts["hp"].text = "%d / %d  ·  %s" % [hp, mon["max_hp"], _condition_display(mon)]
+	var exp_bar: ProgressBar = parts.exp
+	if exp_bar != null:
+		var level := int(mon["level"])
+		var threshold := PROGRESSION.level_threshold(level)
+		var progress := int(mon.get("experience", threshold)) - threshold
+		if battle_over:
+			var participants := participating_party_indices.filter(func(index: int): return not _is_companion_index(index))
+			participants.append_array(participating_party_indices.filter(_is_companion_index))
+			var participant := participants.find(_party_index_of(mon, true))
+			if participant >= 0:
+				progress += PROGRESSION.share(experience_earned, participants.size(), participant)
+		exp_bar.max_value = PROGRESSION.level_threshold(level + 1) - threshold
+		exp_bar.value = progress
+		parts.panel.tooltip_text = "EXP %d / %d to next level" % [int(exp_bar.value), int(exp_bar.max_value)]
 
 
 func _cap_battle_log() -> void:
@@ -3271,14 +3320,16 @@ func _input(event: InputEvent) -> void:
 		elif key == KEY_ESCAPE:
 			_cancel_action_selection()
 		return
-	if is_double_battle and (number == 1 or number == 2):
-		_command_double_ally(number - 1)
-		return
 	if move_menu.visible:
 		if key == KEY_ESCAPE:
 			_cancel_action_selection()
-		elif not is_double_battle and number >= 1 and number <= current_move_ids.size():
-			_on_move_selected(current_move_ids[number - 1])
+		elif number >= 1 and number <= MOVE_SHORTCUT_COUNT:
+			get_viewport().set_input_as_handled()
+			if number <= move_shortcuts.size() and not move_shortcuts[number - 1].disabled:
+				move_shortcuts[number - 1].pressed.emit()
+		return
+	if is_double_battle and (number == 1 or number == 2):
+		_command_double_ally(number - 1)
 		return
 	if is_double_battle and key == KEY_ESCAPE and not double_resolving and not double_commands.is_empty():
 		var previous: Dictionary = double_commands.pop_back()
@@ -3298,6 +3349,8 @@ func _input(event: InputEvent) -> void:
 func _number_from_key(key: Key) -> int:
 	if key >= KEY_1 and key <= KEY_7:
 		return int(key - KEY_1) + 1
+	if key >= KEY_KP_1 and key <= KEY_KP_7:
+		return int(key - KEY_KP_1) + 1
 	return 0
 
 
@@ -3320,6 +3373,7 @@ func _end_battle(result: String) -> void:
 	battle_over = true
 	if is_double_battle:
 		_update_double_card_focus()
+	_update_hp_ui()
 	action_button.disabled = true
 	capture_button.disabled = true
 	switch_button.disabled = true

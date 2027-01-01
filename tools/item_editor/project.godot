@@ -1,0 +1,16 @@
+; Standalone Project Paradise Item Editor.
+config_version=5
+
+[application]
+config/name="Project Paradise Item Editor"
+run/main_scene="res://item_editor.tscn"
+config/features=PackedStringArray("4.7")
+config/auto_accept_quit=false
+
+[display]
+window/size/viewport_width=1060
+window/size/viewport_height=760
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

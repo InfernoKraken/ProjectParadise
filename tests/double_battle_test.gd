@@ -193,6 +193,28 @@ func _check_trainer_entry(allies: Array[Dictionary]) -> bool:
 	game._begin_trainer_battle(trainer.team, "TestDoubleWithReserve", trainer)
 	assert(battle.player_slots == [0, 2] and battle._double_reserves(true) == [1])
 
+	var friend_team: Array[Dictionary] = game._friend_team(trainer_npc)
+	friend_team[0]["current_hp"] = 1
+	friend_team[1]["current_hp"] = 1
+	var fainted_reserve := _mon(3, "test_double_weather", 5, 0)
+	friend_team.insert(1, fainted_reserve)
+	var wild: Array[Dictionary] = [_mon(4, "test_double_strike", 100)]
+	assert(game._open_battle(wild, true))
+	assert(battle.player_slots == [0, 2])
+	var ally_target: Array[int] = [1]
+	for expected_slots in [[0, 4], [0, -1]]:
+		var strike: Dictionary = battle._double_ai_command(false, 0, ally_target)
+		battle.double_resolving = true
+		await battle._execute_double_command(strike)
+		battle._finish_double_turn()
+		assert(battle.player_slots == expected_slots, battle.message_label.text)
+		assert(battle._player_command_slots() == [0] and not battle.forced_switch)
+		assert(battle._double_reserves(true) == [1])
+		assert(battle.participating_party_indices == [0, 2, 4])
+		assert(battle.double_panels[1]["panel"].visible == (expected_slots[1] >= 0))
+		if expected_slots[1] >= 0:
+			assert("Camila sent out Dartlet!" in battle.double_log)
+
 	game.in_battle = false
 	var single_enemy: Array[Dictionary] = [allies[1]]
 	game._open_battle(single_enemy, false)

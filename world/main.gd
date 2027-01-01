@@ -1,5 +1,7 @@
 extends Node
 
+const PROGRESSION := preload("res://data/fakemon_progression.gd")
+
 # Entry boundary: named map-local Blocks only; no executable script resources.
 func run_map_block(filename: String, block: String) -> bool:
 	if script_runner.running: return false
@@ -198,7 +200,7 @@ const NpcSpriteLibrary := preload("res://world/npc_sprite_library.gd")
 const DayNightControllerScript := preload("res://world/day_night_controller.gd")
 const AUTO_SAVE_PATH := "user://project_paradise_autosave.json"
 const SAVE_SLOT_COUNT := 5
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 const SHOP_PURCHASE_INFLUENCE := 5
 const TATION_SYMBOL := "₮"
 const TATION_SPIN := preload("res://assets/overworld/anim/tation_spin.tres")
@@ -392,6 +394,8 @@ var phone_roster: ItemList
 var phone_empty: Label
 var phone_transition := false
 var trainer_companion := preload("res://world/trainer_companion.gd").new(self)
+var friend_teams: Dictionary = {}
+var active_friend_roster: Array[Dictionary] = []
 var tation_font: Font
 var item_inventory := ItemInventory.new()
 var item_pickups: Array[Dictionary] = []
@@ -478,6 +482,13 @@ var dialog_trainer_hearts: Array[TextureRect] = []
 var dialog_trainer_header: HBoxContainer
 var dialog_trainer_menu: GridContainer
 var dialog_trainer_battle: Button
+var dialog_trainer_talk: Button
+var dialog_friend_gift: Button
+var dialog_friend_team: Button
+var dialog_friend_dismiss: Button
+var dialog_team_panel: VBoxContainer
+var dialog_team_list: ItemList
+var dialog_team_lead: Button
 var dialog_gift_panel: VBoxContainer
 var dialog_gift_list: ItemList
 var dialog_gift_confirm: Button
@@ -578,7 +589,7 @@ func _start_map_test(filename:String)->void:
 	var origin:=_array_to_vector3(target.get("origin",[0,0,0]))
 	var title:=String(target.get("map_metadata",{}).get("display_name",filename.get_basename().replace("_"," ").capitalize()))
 	_set_route_location(location,origin+_array_to_vector3(local_entry),title,"Testing this map from the map editor.")
-	adventure_started=true;in_battle=false;_update_follower_appearance();follower.show();_set_overworld_visuals_visible(true);map_ui.visible=true;_set_active_visual_region(location);_refresh_party_menu()
+	adventure_started=true;in_battle=false;_update_follower_appearance();_set_overworld_visuals_visible(true);map_ui.visible=true;_set_active_visual_region(location);_refresh_party_menu()
 
 
 func _set_overworld_visuals_visible(is_visible: bool) -> void:
@@ -899,17 +910,31 @@ func _open_battle(enemy_team: Array[Dictionary], wild_battle: bool, trainer_win_
 		_update_follower_appearance()
 		_refresh_party_menu()
 	in_battle = true
+	active_friend_roster.clear()
 	active_battle_is_wild = wild_battle
 	active_trainer_win_flag = trainer_win_flag
 	active_trainer_reward = {}
 	_set_overworld_visuals_visible(false)
 	map_ui.visible = false
 	battle.set_battle_background(_map_type_for_location(_current_location()), active_battle_is_wild and swimming)
-	battle.begin_battle_with_enemy_party(party, active_party_index, enemy_team, wild_battle, doubles, companion_member)
+	var companion_battlers: Array[Dictionary] = []
+	if not companion_member.is_empty():
+		var home: Area3D = trainer_companion.home
+		active_friend_roster.append(companion_member)
+		for mon: Dictionary in _friend_team(home):
+			if not is_same(mon, companion_member):
+				active_friend_roster.append(mon)
+		for mon: Dictionary in active_friend_roster:
+			var battler := mon.duplicate()
+			battler["companion_name"] = _trainer_name(home)
+			companion_battlers.append(battler)
+	var lead: Dictionary = companion_battlers.pop_front() if not companion_battlers.is_empty() else {}
+	battle.begin_battle_with_enemy_party(party, active_party_index, enemy_team, wild_battle, doubles, lead, companion_battlers)
 	return true
 
 
 func _begin_unpartnered_adventure() -> void:
+	friend_teams.clear()
 	trainer_companion.dismiss()
 	script_runner.stop(); npc_script_movement.clear(); script_host.hidden_objects.clear(); script_host.reset_sprites(); game_flags.restore({})
 	shop_purchase_influence.clear()
@@ -929,6 +954,7 @@ func _begin_unpartnered_adventure() -> void:
 func _on_fakemon_selected(index: int) -> void:
 	game_flags.restore({}); script_runner.stop(); npc_script_movement.clear(); script_host.hidden_objects.clear(); script_host.reset_sprites()
 	var starter: Dictionary = battle.create_fakemon(battle.battle_data["fakemon"][index])
+	starter["is_starter"] = true
 	starter["experience"] = int(pow(float(starter["level"]), 3.0))
 	starter["current_hp"] = int(starter["max_hp"])
 	starter["condition"] = ""
@@ -939,7 +965,6 @@ func _on_fakemon_selected(index: int) -> void:
 	active_party_index = 0
 	adventure_started = true
 	_update_follower_appearance()
-	follower.show()
 	in_battle = false
 	_set_overworld_visuals_visible(true)
 	map_ui.visible = true
@@ -1276,28 +1301,39 @@ func _on_battle_finished(player_won: bool, escaped: bool, captured_mon: Dictiona
 		game_flags.set_flag(active_trainer_win_flag, true)
 	active_trainer_win_flag = ""
 	var sent_to_cloud := false
-	if experience_earned > 0 and not experience_recipients.is_empty():
-		var valid_recipients: Array[int] = []
-		for recipient in experience_recipients:
-			if recipient >= 0 and recipient < party.size() and not valid_recipients.has(recipient):
-				valid_recipients.append(recipient)
-		if not valid_recipients.is_empty():
-			var base_share := experience_earned / valid_recipients.size()
-			var remainder := experience_earned % valid_recipients.size()
-			for index in valid_recipients.size():
-				_award_experience(party[valid_recipients[index]], base_share + (1 if index < remainder else 0))
-	if player_won or escaped:
-		for index in mini(party.size(), final_party_hp.size()):
-			party[index]["current_hp"] = final_party_hp[index]
+	for index in mini(party.size(), final_party_hp.size()):
+		party[index]["current_hp"] = final_party_hp[index]
 	for index in mini(party.size(), final_party_conditions.size()):
 		party[index]["condition"] = final_party_conditions[index]["condition"]
 		party[index]["condition_turns"] = final_party_conditions[index]["condition_turns"]
+	var participants: Array[Dictionary] = []
+	for index: int in experience_recipients:
+		if index >= 0 and index < party.size():
+			participants.append(party[index])
+	var friend_start: int = battle.companion_party_index
+	if friend_start >= 0:
+		for offset in active_friend_roster.size():
+			var friend_index := friend_start + offset
+			var mon := active_friend_roster[offset]
+			var result: Dictionary = battle.battle_party[friend_index]
+			mon["current_hp"] = battle.party_hp[friend_index]
+			var condition := str(result.get("condition", ""))
+			mon["condition"] = "" if condition == "Flinch" else condition
+			mon["condition_turns"] = int(result.get("condition_turns", 0))
+		for index: int in battle.participating_party_indices:
+			if index >= friend_start and index - friend_start < active_friend_roster.size():
+				participants.append(active_friend_roster[index - friend_start])
+	active_friend_roster.clear()
+	if experience_earned > 0:
+		for index in participants.size():
+			_award_experience(participants[index], PROGRESSION.share(experience_earned, participants.size(), index))
 	if not captured_mon.is_empty():
 		captured_mon["condition"] = String(captured_mon.get("condition", ""))
 		captured_mon["condition_turns"] = int(captured_mon.get("condition_turns", 0))
 		sent_to_cloud = fakemon_storage.add_capture(captured_mon)
 		exhibits.record(captured_mon)
 	in_battle = false
+	_update_follower_appearance()
 	if not player_won and not escaped:
 		_restore_respawn_checkpoint()
 	_set_overworld_visuals_visible(true)
@@ -1337,13 +1373,16 @@ func _process_poison_steps(distance_traveled: float) -> void:
 				mon["current_hp"] = maxi(0, int(mon.get("current_hp", mon["max_hp"])) - poison_damage)
 				took_damage = true
 	if took_damage:
+		_update_follower_appearance()
 		hint_label.text = "A condition damaged affected party members while walking. Visit the medical ward to cure them."
 		_refresh_party_menu()
 
 
 func _award_experience(mon: Dictionary, amount: int) -> void:
-	mon["experience"] = int(mon.get("experience", int(pow(float(mon["level"]), 3.0)))) + amount
-	while int(mon["experience"]) >= int(pow(float(int(mon["level"]) + 1), 3.0)):
+	if amount <= 0:
+		return
+	mon["experience"] = int(mon.get("experience", PROGRESSION.level_threshold(int(mon["level"])))) + amount
+	while int(mon["experience"]) >= PROGRESSION.level_threshold(int(mon["level"]) + 1):
 		var old_level := int(mon["level"])
 		mon["level"] = int(mon["level"]) + 1
 		mon["max_hp"] = int(mon["max_hp"]) + 3
@@ -1377,7 +1416,7 @@ func _queue_evolution_if_eligible(mon: Dictionary) -> void:
 	if target.is_empty():
 		return
 	for request: Dictionary in pending_evolutions:
-		if request.get("mon") == mon:
+		if is_same(request.get("mon"), mon):
 			return
 	pending_evolutions.append({"mon": mon, "target": target})
 
@@ -1492,6 +1531,8 @@ func _apply_evolution(mon: Dictionary, target: Dictionary) -> void:
 	evolved["moves"] = mon.get("moves", []).duplicate(true)
 	evolved["condition"] = String(mon.get("condition", ""))
 	evolved["condition_turns"] = int(mon.get("condition_turns", 0))
+	if mon.get("is_starter", false):
+		evolved["is_starter"] = true
 	for stat_name: String in ["max_hp", "attack", "defense", "special_attack", "special_defense", "speed"]:
 		var increase := 3 if stat_name == "max_hp" else 2
 		evolved[stat_name] = int(evolved[stat_name]) + levels_gained * increase
@@ -2517,28 +2558,74 @@ func _build_trainer_team(team: Array, bonus: int = 0, evolve: bool = false) -> A
 	return enemies
 
 
-func _companion_battle_member() -> Dictionary:
-	var npc: Area3D = trainer_companion.home
+func _friend_team(npc: Area3D) -> Array[Dictionary]:
 	if not is_instance_valid(npc):
-		return {}
+		return []
+	var key := _npc_influence_key(npc)
+	if friend_teams.has(key):
+		return friend_teams[key]
 	var trainer: Variant = _trainer_for_npc(npc)
 	if not trainer is Dictionary:
-		return {}
-	var team: Variant = trainer.get("team", [])
-	if not team is Array or team.is_empty():
-		return {}
-	var lineup := _build_trainer_team([team[0]])
-	if lineup.is_empty():
-		return {}
-	lineup[0]["companion_name"] = _trainer_name(npc)
-	return lineup[0]
+		return []
+	var configured_team: Variant = trainer.get("team", [])
+	var team: Array[Dictionary] = []
+	if configured_team is Array:
+		team = _build_trainer_team(configured_team)
+	friend_teams[key] = team
+	return team
+
+
+func _restore_friend_teams(saved: Variant) -> void:
+	friend_teams.clear()
+	if not saved is Dictionary:
+		return
+	for key: String in saved:
+		if not saved[key] is Array:
+			continue
+		var team: Array[Dictionary] = []
+		for mon: Variant in saved[key]:
+			if mon is Dictionary and mon.has_all(["name", "level", "max_hp", "moves"]):
+				team.append(mon)
+				if team.size() == fakemon_storage.PARTY_CAPACITY:
+					break
+		friend_teams[key] = team
+
+
+func _mark_legacy_starter() -> void:
+	if not game_flags.has_flag("Starter"):
+		return
+	var roster := party + cloud
+	if roster.is_empty() or roster.any(func(mon: Dictionary): return mon.get("is_starter", false)):
+		return
+	var species_by_flag := {"StarterFire": "Scorchick", "StarterWater": "Sylvafin", "StarterGrass": "Keklid"}
+	for flag: String in species_by_flag:
+		if not game_flags.has_flag(flag):
+			continue
+		for mon: Dictionary in roster:
+			var species := mon
+			while not species.is_empty():
+				if species["name"] == species_by_flag[flag]:
+					mon["is_starter"] = true
+					return
+				species = _find_species(str(species.get("evolves_from", "")))
+		return
+	roster[0]["is_starter"] = true
+
+
+func _companion_battle_member() -> Dictionary:
+	var npc: Area3D = trainer_companion.home
+	for mon: Dictionary in _friend_team(npc):
+		if int(mon.get("current_hp", mon["max_hp"])) > 0:
+			return mon
+	return {}
 
 
 func _heal_party_at_ward() -> void:
-	for mon: Dictionary in party:
+	for mon: Dictionary in party + _friend_team(trainer_companion.home):
 		mon["current_hp"] = int(mon["max_hp"])
 		mon["condition"] = ""
 		mon["condition_turns"] = 0
+	_update_follower_appearance()
 	_refresh_party_menu()
 	hint_label.text = "Your party was restored to full health."
 	_auto_save()
@@ -4173,10 +4260,13 @@ func _build_trainer_dialogue_controls(content: VBoxContainer) -> void:
 	dialog_trainer_menu.columns = 2
 	dialog_trainer_menu.add_theme_constant_override("h_separation", 16)
 	content.add_child(dialog_trainer_menu)
-	_trainer_dialogue_button(dialog_trainer_menu, "Talk", _trainer_talk)
+	dialog_trainer_talk = _trainer_dialogue_button(dialog_trainer_menu, "Talk", _trainer_talk)
 	_trainer_dialogue_button(dialog_trainer_menu, "Goodbye", _close_trainer_dialogue)
 	dialog_trainer_battle = _trainer_dialogue_button(dialog_trainer_menu, "Battle", _trainer_battle)
 	_trainer_dialogue_button(dialog_trainer_menu, "Gift", _show_trainer_gifts)
+	dialog_friend_gift = _trainer_dialogue_button(dialog_trainer_menu, "Gift Fakemon", _show_fakemon_gifts)
+	dialog_friend_team = _trainer_dialogue_button(dialog_trainer_menu, "Team", _show_friend_team)
+	dialog_friend_dismiss = _trainer_dialogue_button(dialog_trainer_menu, "Send Home", _dismiss_travelling_friend)
 	dialog_trainer_menu.hide()
 
 	dialog_gift_panel = VBoxContainer.new()
@@ -4192,6 +4282,19 @@ func _build_trainer_dialogue_controls(content: VBoxContainer) -> void:
 	dialog_gift_confirm = _trainer_dialogue_button(buttons, "Give Gift", _give_selected_trainer_gift)
 	_trainer_dialogue_button(buttons, "Back", func(): _show_trainer_menu(dialog_trainer))
 	dialog_gift_panel.hide()
+
+	dialog_team_panel = VBoxContainer.new()
+	content.add_child(dialog_team_panel)
+	dialog_team_list = ItemList.new()
+	dialog_team_list.custom_minimum_size.y = 150
+	dialog_team_list.item_selected.connect(func(index: int): dialog_team_lead.disabled = index == 0)
+	dialog_team_panel.add_child(dialog_team_list)
+	var team_buttons := HBoxContainer.new()
+	team_buttons.add_theme_constant_override("separation", 16)
+	dialog_team_panel.add_child(team_buttons)
+	dialog_team_lead = _trainer_dialogue_button(team_buttons, "Set Lead", _set_friend_team_lead)
+	_trainer_dialogue_button(team_buttons, "Back", func(): _show_trainer_menu(dialog_trainer))
+	dialog_team_panel.hide()
 
 
 func _trainer_dialogue_button(parent: Container, label: String, action: Callable) -> Button:
@@ -4209,11 +4312,58 @@ func _show_trainer_menu(npc: Area3D) -> void:
 	var trainer: Dictionary = _trainer_for_npc(npc)
 	_start_dialogue(_trainer_name(npc), ["What would you like to do?"], Callable(), null, npc)
 	var team: Variant = trainer.get("team", [])
+	var travelling := npc == trainer_companion.home
+	dialog_trainer_talk.visible = not travelling
+	dialog_trainer_battle.visible = not travelling
+	dialog_friend_gift.visible = npc_is_friend(npc) or travelling
+	dialog_friend_team.visible = dialog_friend_gift.visible
+	dialog_friend_dismiss.visible = travelling
 	dialog_trainer_battle.disabled = not team is Array or team.is_empty()
 	dialog_trainer_battle.text = "Rematch" if _is_trainer_rematch(trainer, _npc_trainer_win_flag(npc)) else "Battle"
 	dialog_trainer_menu.show()
 	_update_dialogue()
-	(dialog_trainer_menu.get_child(0) as Button).grab_focus()
+	var first_button := dialog_friend_team if travelling else dialog_trainer_talk
+	first_button.grab_focus()
+
+
+func _show_friend_team() -> void:
+	var npc := dialog_trainer
+	if not is_instance_valid(npc) or (not npc_is_friend(npc) and npc != trainer_companion.home):
+		return
+	var team := _friend_team(npc)
+	if team.is_empty():
+		_trainer_reply(npc, "I haven't added any Fakemon to my team yet.")
+		return
+	_start_dialogue(_trainer_name(npc), ["Choose who leads in battle."], Callable(), null, npc)
+	dialog_team_list.clear()
+	for index in team.size():
+		var mon := team[index]
+		var level := int(mon["level"])
+		var hp := int(mon.get("current_hp", mon["max_hp"]))
+		var experience := int(mon.get("experience", PROGRESSION.level_threshold(level)))
+		var lead := " · Lead" if index == 0 else ""
+		dialog_team_list.add_item("%s%s    Lv. %d    HP %d / %d    EXP %d / %d" % [
+			mon["name"], lead, level, hp, mon["max_hp"], experience, PROGRESSION.level_threshold(level + 1)])
+	dialog_team_list.select(0)
+	dialog_team_lead.disabled = true
+	dialog_team_panel.show()
+	_update_dialogue()
+	dialog_team_list.grab_focus()
+
+
+func _set_friend_team_lead() -> void:
+	var npc := dialog_trainer
+	if not dialog_open or not dialog_team_panel.visible or not is_instance_valid(npc):
+		return
+	if not npc_is_friend(npc) and npc != trainer_companion.home:
+		return
+	var selection := dialog_team_list.get_selected_items()
+	var team := _friend_team(npc)
+	if selection.is_empty() or selection[0] <= 0 or selection[0] >= team.size():
+		return
+	team.push_front(team.pop_at(selection[0]))
+	_auto_save()
+	_show_friend_team()
 
 
 func _trainer_talk() -> void:
@@ -4283,8 +4433,19 @@ func _give_selected_trainer_gift() -> void:
 	if not dialog_open or not dialog_gift_panel.visible or selected.is_empty() or not is_instance_valid(dialog_trainer):
 		return
 	var npc := dialog_trainer
+	var selection: Variant = dialog_gift_list.get_item_metadata(selected[0])
+	if selection is int:
+		var index := int(selection)
+		if index >= 0 and index < party.size():
+			var mon := party[index]
+			_start_yes_no_dialogue("Give %s to %s?" % [mon["name"], _trainer_name(npc)], func(yes: bool):
+				if yes:
+					_gift_fakemon(npc, index, mon)
+				else:
+					_show_trainer_menu(npc))
+		return
 	var trainer: Dictionary = _trainer_for_npc(npc)
-	var item_id := str(dialog_gift_list.get_item_metadata(selected[0]))
+	var item_id := str(selection)
 	var recipient := _npc_influence_key(npc)
 	var result := trainer_relationships.give(item_inventory, item_id,
 		_effective_trainer_personality(trainer, recipient), recipient, WorldClock.day)
@@ -4293,6 +4454,45 @@ func _give_selected_trainer_gift() -> void:
 			_refresh_bag_items()
 		_auto_save()
 	_trainer_reply(npc, result.response)
+
+
+func _show_fakemon_gifts() -> void:
+	var npc := dialog_trainer
+	if not npc_is_friend(npc) and npc != trainer_companion.home:
+		return
+	var team := _friend_team(npc)
+	if team.size() >= fakemon_storage.PARTY_CAPACITY:
+		_trainer_reply(npc, "My team is full.")
+		return
+	if party.size() <= 1:
+		_trainer_reply(npc, "Keep at least one Fakemon in your party.")
+		return
+	_start_dialogue(_trainer_name(npc), ["Choose a Fakemon to gift. Team %d / %d." % [team.size(), fakemon_storage.PARTY_CAPACITY]], Callable(), null, npc)
+	dialog_gift_list.clear()
+	for party_index in party.size():
+		var mon := party[party_index]
+		var starter := bool(mon.get("is_starter", false))
+		var row := dialog_gift_list.add_item("%s  Lv. %d%s" % [mon["name"], mon["level"], " · Starter" if starter else ""])
+		dialog_gift_list.set_item_metadata(row, party_index)
+		dialog_gift_list.set_item_disabled(row, starter)
+	dialog_gift_confirm.disabled = true
+	dialog_gift_panel.show()
+	_update_dialogue()
+	dialog_gift_list.grab_focus()
+
+
+func _gift_fakemon(npc: Area3D, index: int, expected: Dictionary) -> bool:
+	if not is_instance_valid(npc) or (not npc_is_friend(npc) and npc != trainer_companion.home):
+		return false
+	var team := _friend_team(npc)
+	if party.size() <= 1 or index < 0 or index >= party.size() or not is_same(party[index], expected) or expected.get("is_starter", false) or team.size() >= fakemon_storage.PARTY_CAPACITY:
+		_trainer_reply(npc, "I can't accept that Fakemon.")
+		return false
+	var name := str(expected["name"])
+	team.append(party.pop_at(index))
+	_on_fakemon_transferred(index)
+	_trainer_reply(npc, "Thank you! I'll take good care of %s." % name)
+	return true
 
 
 func _start_burn_dialogue() -> void:
@@ -4304,6 +4504,7 @@ func _clear_dialogue_choice() -> void:
 	dialog_trainer = null
 	if dialog_trainer_menu != null: dialog_trainer_menu.hide()
 	if dialog_gift_panel != null: dialog_gift_panel.hide()
+	if dialog_team_panel != null: dialog_team_panel.hide()
 	if dialog_choice_row != null: dialog_choice_row.hide()
 	if dialog_button != null: dialog_button.show()
 
@@ -4378,7 +4579,7 @@ func _start_dialogue(speaker: String, pages: Array, after_dialogue := Callable()
 
 
 func _advance_dialogue() -> void:
-	if not dialog_open or dialog_trainer_menu.visible or dialog_gift_panel.visible or (dialog_choosing and dialog_page == active_dialogue.size() - 1): return
+	if not dialog_open or dialog_trainer_menu.visible or dialog_gift_panel.visible or dialog_team_panel.visible or (dialog_choosing and dialog_page == active_dialogue.size() - 1): return
 	dialog_page += 1
 	if dialog_page >= active_dialogue.size():
 		dialog_open = false
@@ -4399,14 +4600,15 @@ func _update_dialogue() -> void:
 	var show_shop := final_page and dialog_shop_grid.get_child_count() > 0
 	dialog_button.text = "Next" if final_page and is_instance_valid(dialog_trainer) and dialogue_complete_action.is_valid() else (
 		"Close" if final_page else "Next (%d/%d)" % [dialog_page + 1, active_dialogue.size()])
-	dialog_button.visible = not show_shop and not dialog_trainer_menu.visible and not dialog_gift_panel.visible and not (dialog_choosing and final_page)
+	var show_picker := dialog_gift_panel.visible or dialog_team_panel.visible
+	dialog_button.visible = not show_shop and not dialog_trainer_menu.visible and not show_picker and not (dialog_choosing and final_page)
 	dialog_choice_row.visible = dialog_choosing and final_page
 	dialog_shop_panel.visible = show_shop
 	dialog_shop_status.visible = show_shop
 	dialog_trainer_header.visible = not show_shop and is_instance_valid(dialog_trainer)
 	if dialog_trainer_header.visible:
 		_refresh_influence_hearts(dialog_trainer, dialog_trainer_hearts)
-	dialog_panel.offset_top = -300.0 if dialog_gift_panel.visible else (-288.0 if show_shop else -240.0)
+	dialog_panel.offset_top = -325.0 if dialog_team_panel.visible else (-300.0 if dialog_gift_panel.visible else (-288.0 if show_shop else -240.0))
 	dialog_speaker.add_theme_font_size_override("font_size", 20 if show_shop else 16)
 	if show_shop:
 		dialog_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -4762,18 +4964,19 @@ func _call_phone_friend() -> void:
 
 func _open_companion_dialogue() -> void:
 	_face_npc_toward_player(trainer_companion.actor)
-	_start_dialogue(_trainer_name(trainer_companion.home), ["Ready?"], Callable(), null, trainer_companion.home)
-	dialog_yes_button.text = "Yes"
-	dialog_no_button.text = "Goodbye"
-	dialog_choosing = true
-	dialogue_choice_action = func(ready: bool):
-		if not ready:
-			var name := _trainer_name(trainer_companion.home)
+	_show_trainer_menu(trainer_companion.home)
+
+
+func _dismiss_travelling_friend() -> void:
+	var npc := dialog_trainer
+	_start_yes_no_dialogue("Send %s home?" % _trainer_name(npc), func(yes: bool):
+		if yes:
+			var name := _trainer_name(npc)
 			trainer_companion.dismiss()
 			hint_label.text = "%s headed home." % name
 			_auto_save()
-	_update_dialogue()
-	dialog_yes_button.grab_focus()
+		else:
+			_show_trainer_menu(npc))
 
 
 func _on_fakemon_transferred(removed_index: int) -> void:
@@ -4877,8 +5080,8 @@ func _finish_swimming(exit_position: Vector3) -> void:
 	player.position = exit_position
 	player.velocity = Vector3.ZERO
 	_apply_player_appearance()
-	if adventure_started and not party.is_empty():
-		follower.show()
+	_update_follower_appearance()
+	if follower.visible:
 		_place_follower_behind_player()
 	hint_label.text = "Wading in shallow water." if WaterDepth.is_shallow(water_depth_at(exit_position)) else "Back on dry land."
 
@@ -5107,9 +5310,23 @@ func _move_party_mon(index: int, direction: int) -> void:
 
 
 func _update_follower_appearance() -> void:
-	if follower_sprite == null or party.is_empty():
+	if follower_sprite == null:
 		return
-	var leading_mon: Dictionary = party[active_party_index]
+	var leading_mon: Dictionary = {}
+	for offset in party.size():
+		var candidate := party[posmod(active_party_index + offset, party.size())]
+		if int(candidate.get("current_hp", candidate["max_hp"])) > 0:
+			leading_mon = candidate
+			break
+	var was_visible := follower.visible
+	follower.visible = not leading_mon.is_empty() and adventure_started and not swimming and not swim_transitioning
+	if not follower.visible:
+		if follower_sort_root != null:
+			follower_sort_root.hide()
+		return
+	if not was_visible:
+		follower.position = player.position + Vector3(0, 0, 1.25)
+		follower_target = follower.position
 	var species := _overworld_light_species(String(leading_mon.get("name", "")))
 	follower_ground_movement = species.get("movement_mode", "ground") == "ground"
 	var art_id := String(leading_mon.get("art_id", ""))
@@ -5211,7 +5428,7 @@ func _input(event: InputEvent) -> void:
 			return
 	if dialog_open and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
-			if dialog_shop_panel.visible or dialog_trainer_menu.visible or dialog_gift_panel.visible:
+			if dialog_shop_panel.visible or dialog_trainer_menu.visible or dialog_gift_panel.visible or dialog_team_panel.visible:
 				return
 			if dialog_choosing and dialog_page == active_dialogue.size() - 1:
 				_answer_dialogue_choice(dialog_yes_button.has_focus())
@@ -5599,6 +5816,7 @@ func _write_save(path: String, show_feedback: bool, success_message: String) -> 
 		"game_flags": game_flags.values,
 		"shop_purchase_influence": shop_purchase_influence,
 		"trainer_relationships": trainer_relationships.recipients,
+		"friend_teams": friend_teams,
 		"trainer_companion": trainer_companion.snapshot(),
 		"trainer_personality_seed": trainer_personality_seed,
 		"world_day": WorldClock.day,
@@ -5666,6 +5884,7 @@ func _restore_save(path: String) -> bool:
 	player_color = Color(String(data.get("player_color", "173f73")))
 	_apply_player_appearance()
 	game_flags.restore(data.get("game_flags", {}))
+	_restore_friend_teams(data.get("friend_teams", {}))
 	WorldClock.day = int(data.get("world_day", 0))
 	WorldClock.world_minutes = float(data.get("world_minutes", 480.0))
 	trainer_relationships.restore(data.get("trainer_relationships", data.get("trainer_gifts", {})))
@@ -5686,6 +5905,7 @@ func _restore_save(path: String) -> bool:
 	_sync_collected_item_visibility()
 	# Before v2 every adventure began with a selected starter.
 	if save_version < 2 and not party.is_empty(): game_flags.set_flag("Starter",true)
+	_mark_legacy_starter()
 	script_runner.stop(); npc_script_movement.clear(); script_host.hidden_objects.clear(); script_host.reset_sprites()
 	active_party_index = clampi(int(data.get("active_party_index", 0)), 0, maxi(0,party.size() - 1))
 	poison_step_distance = clampf(float(data.get("poison_step_distance", 0.0)), 0.0, 0.999)
@@ -5730,7 +5950,6 @@ func _restore_save(path: String) -> bool:
 	_set_overworld_visuals_visible(true)
 	map_ui.visible = true
 	_update_follower_appearance()
-	follower.visible = not party.is_empty()
 	_place_follower_behind_player()
 	trainer_companion.restore(data.get("trainer_companion", {}))
 	_refresh_party_menu()
