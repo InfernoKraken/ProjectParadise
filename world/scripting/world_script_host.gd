@@ -104,11 +104,7 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 						found = true
 			if not found: return {"error":"Object has no registered visual: " + str(args[0])}
 		"FadeOut", "FadeIn":
-			if fade == null:
-				fade = ColorRect.new(); fade.color = Color.BLACK; fade.mouse_filter = Control.MOUSE_FILTER_IGNORE; fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); fade.modulate.a = 0.0; fade.z_index = 100
-				game.map_ui.add_child(fade)
-			fade_tween = game.create_tween(); fade_tween.tween_property(fade, "modulate:a", 1.0 if command == "FadeOut" else 0.0, 0.25)
-			fade_tween.finished.connect(resume, CONNECT_ONE_SHOT)
+			fade_to(1.0 if command == "FadeOut" else 0.0).finished.connect(resume, CONNECT_ONE_SHOT)
 			return {"pending":true}
 		"ShowSpritePicture":
 			var path := "res://assets/overworld/" + str(args[0])
@@ -123,14 +119,32 @@ func execute(command: String, args: Array, resume: Callable) -> Dictionary:
 		_: return {"error":"No game adapter for command: " + command}
 	return {}
 
+func fade_to(opacity: float) -> Tween:
+	if fade == null:
+		fade = ColorRect.new()
+		fade.color = Color.BLACK
+		fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fade.modulate.a = 0.0
+		fade.z_index = 100
+		game.map_ui.add_child(fade)
+	fade_tween = game.create_tween()
+	fade_tween.tween_property(fade, "modulate:a", opacity, 0.25)
+	return fade_tween
+
+
+func clear_fade() -> void:
+	if fade_tween != null: fade_tween.kill(); fade_tween = null
+	if fade != null: fade.queue_free(); fade = null
+
+
 func cleanup() -> void:
 	game.script_input_locked = false
 	game.npc_script_movement.cancel_waits()
 	game.npc_script_movement.cancel_moves()
 	if owns_dialogue:
 		game.dialog_open = false; game.dialogue_complete_action = Callable(); game.dialog_panel.hide(); game._clear_dialogue_choice(); owns_dialogue = false
-	if fade_tween != null: fade_tween.kill(); fade_tween = null
-	if fade != null: fade.queue_free(); fade = null
+	clear_fade()
 	for picture: Node in pictures.values(): picture.queue_free()
 	pictures.clear()
 
@@ -139,7 +153,8 @@ func object_hidden(entry: Dictionary) -> bool:
 	return bool(hidden_objects.get(str(layer) + ":" + str(entry.get("instance_id", "")), false))
 
 func sprite_hidden(node: Node) -> bool:
-	return bool(hidden_sprites.get(str(node.get_meta("script_map", "")) + ":" + str(node.get_meta("script_npc_id", "")), node.get_meta("authored_hidden", false)))
+	return bool(node.get_meta("companion_away", false)) or bool(hidden_sprites.get(
+		str(node.get_meta("script_map", "")) + ":" + str(node.get_meta("script_npc_id", "")), node.get_meta("authored_hidden", false)))
 
 # Capture while authored NPCs are created, before region activation changes them.
 func remember_sprite_collision(node: Node) -> void:
@@ -153,8 +168,14 @@ func remember_sprite_collision(node: Node) -> void:
 # Runtime enablement never mutates the authored NPC or editor state.
 func set_sprite_hidden(node: Node, hidden: bool, refresh_visuals: bool = true) -> void:
 	hidden_sprites[str(node.get_meta("script_map")) + ":" + str(node.get_meta("script_npc_id"))] = hidden
+	refresh_sprite_collision(node)
+	if hidden: game.npc_script_movement.cancel_actor(node)
+	if refresh_visuals: game._update_sort_canvas()
+
+
+func refresh_sprite_collision(node: Node) -> void:
+	var hidden := sprite_hidden(node)
 	remember_sprite_collision(node)
-	node.set_meta("script_hidden", hidden)
 	var colliders: Array = [node]
 	colliders.append_array(node.find_children("*", "CollisionObject3D", true, false))
 	for collider: CollisionObject3D in colliders:
@@ -166,8 +187,6 @@ func set_sprite_hidden(node: Node, hidden: bool, refresh_visuals: bool = true) -
 		if collider is Area3D:
 			collider.set_deferred("monitoring", not hidden and active and original.monitoring)
 			collider.set_deferred("monitorable", not hidden and active and original.monitorable)
-	if hidden: game.npc_script_movement.cancel_actor(node)
-	if refresh_visuals: game._update_sort_canvas()
 
 func reset_sprites() -> void:
 	hidden_sprites.clear()

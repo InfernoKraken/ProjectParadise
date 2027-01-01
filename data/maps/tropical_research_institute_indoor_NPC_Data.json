@@ -5,6 +5,7 @@
 		"type": "human"
 	},
 	"2": {
+		"auto_step_aside": true,
 		"interaction_text": "",
 		"movement": {
 			"preset": "random",
@@ -17,6 +18,7 @@
 		"type": "human"
 	},
 	"3": {
+		"auto_step_aside": true,
 		"interaction_text": "The fossil to your right was uncovered when the canal was dug. It was later donated to the Institute by the state.\nWhat's interesting about it? Well, we don't know of any animal or Fakemon with a skeleton quite like this one.\nI'm an optimist, so I'd rather believe we've found something rare or ancient than admit we reconstructed it incorrectly.",
 		"movement": {
 			"preset": "look_around",

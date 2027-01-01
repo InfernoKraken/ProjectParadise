@@ -2,6 +2,7 @@ class_name BattleSpriteGeometry
 extends RefCounted
 
 const MAX_BATTLE_ART_DIMENSION := 200.0
+const MAX_DOUBLE_BATTLE_ART_DIMENSION := 166.0
 
 
 static func processed_size(source_size: Vector2, max_dimension: float = MAX_BATTLE_ART_DIMENSION) -> Vector2:

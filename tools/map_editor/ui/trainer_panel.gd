@@ -105,7 +105,7 @@ func _refresh_roster() -> void:
 		if not map.is_empty() and not rows.any(func(row): return row.file == map):
 			continue
 		var trainer: Variant = model.trainers()[id]
-		var flagged: bool = not trainer is Dictionary or not model.team_warnings(trainer).is_empty() or model.assignment_count(rows) > 1
+		var flagged: bool = not trainer is Dictionary or not model.trainer_warnings(trainer).is_empty() or model.assignment_count(rows) > 1
 		var index := roster.add_item(("%s  ⚠" % label if flagged else label) + "  ·  " + id)
 		roster.set_item_metadata(index, id)
 		if id == trainer_id:
@@ -125,6 +125,18 @@ func _render_details() -> void:
 		display_name.text = str(trainer.get("name", ""))
 		details.add_child(display_name)
 		_bind_text(display_name, "name")
+		_label(details, "Personality")
+		var personality_picker := OptionButton.new()
+		personality_picker.name = "TrainerPersonality"
+		personality_picker.tooltip_text = "Random assigns a color per NPC using the adventure's saved seed."
+		for personality: String in model.personality_rules.OPTIONS:
+			personality_picker.add_item(personality)
+		personality_picker.select(model.personality_rules.OPTIONS.find(trainer.get("personality", model.personality_rules.DEFAULT)))
+		personality_picker.item_selected.connect(func(index: int):
+			checkpoint_requested.emit()
+			trainer["personality"] = personality_picker.get_item_text(index)
+			_mark_changed())
+		details.add_child(personality_picker)
 		_label(details, "Pre-battle dialogue (one page per line)")
 		var dialogue := TextEdit.new()
 		dialogue.custom_minimum_size.y = 100
@@ -133,6 +145,31 @@ func _render_details() -> void:
 			dialogue.text = "\n".join(PackedStringArray(pages))
 		details.add_child(dialogue)
 		_bind_text(dialogue, "dialogue")
+		var doubles := CheckBox.new()
+		doubles.text = "Double battle"
+		doubles.tooltip_text = "The player can field one Fakemon alongside a trainer companion."
+		doubles.button_pressed = trainer.get("battle_format", "single") == "double"
+		doubles.toggled.connect(func(enabled: bool):
+			checkpoint_requested.emit()
+			trainer["battle_format"] = "double" if enabled else "single"
+			_mark_changed())
+		details.add_child(doubles)
+		var payout_row := HBoxContainer.new()
+		details.add_child(payout_row)
+		_label(payout_row, "Payout rate").size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var payout_rate := SpinBox.new()
+		payout_rate.name = "TrainerPayoutRate"
+		payout_rate.min_value = 0
+		payout_rate.max_value = 100
+		payout_rate.allow_greater = true
+		payout_rate.step = 0.01
+		payout_rate.value = model.payout_rules.rate(trainer)
+		payout_rate.tooltip_text = "Tation multiplier for this trainer's team. Wins and losses use the same payout."
+		payout_rate.value_changed.connect(func(value: float):
+			checkpoint_requested.emit()
+			trainer["payout_rate"] = value
+			_mark_changed())
+		payout_row.add_child(payout_rate)
 		_render_team(trainer)
 		_render_rematch(trainer)
 		_render_assignments()
@@ -398,7 +435,7 @@ func _refresh_warnings() -> void:
 	var messages := PackedStringArray()
 	var trainer: Variant = model.trainers().get(trainer_id)
 	if trainer is Dictionary:
-		messages.append_array(model.team_warnings(trainer))
+		messages.append_array(model.trainer_warnings(trainer))
 		if model.assignment_count(usage.references.get(trainer_id, [])) > 1:
 			messages.append("This trainer is assigned to more than one NPC.")
 	messages.append_array(usage.get("warnings", PackedStringArray()))

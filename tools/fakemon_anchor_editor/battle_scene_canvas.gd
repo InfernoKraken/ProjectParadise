@@ -2,24 +2,37 @@ class_name BattleSceneAnchorCanvas
 extends Control
 
 signal document_changed(before: Dictionary)
+signal anchor_picked(id: String)
 
 const Repository := preload("res://battle/battle_scene_anchor_repository.gd")
+const Geometry := preload("res://battle/battle_sprite_geometry.gd")
+const PREVIEW_ART := {
+	"ALLY_1": preload("res://assets/fakemon/battle/Scorchick_Player.png"),
+	"ALLY_2": preload("res://assets/fakemon/battle/Sylvafin_Player.png"),
+	"FOE_1": preload("res://assets/fakemon/battle/Dartlet_Wild.png"),
+	"FOE_2": preload("res://assets/fakemon/battle/Skeeter_Wild.png"),
+}
 
 var background: Texture2D
 var document: Dictionary = {}
 var selected_anchor := "BACKGROUND_CENTER"
+var combatant_layout := ""
 var dragging := false
 var resizing := false
+var drag_offset := Vector2.ZERO
+var combatant_drag_started := false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(700, 620)
+	custom_minimum_size = Vector2(320, 240)
 	mouse_default_cursor_shape = Control.CURSOR_CROSS
 
 
 func set_document(texture: Texture2D, value: Dictionary) -> void:
 	background = texture
 	document = value.duplicate(true)
+	dragging = false
+	resizing = false
 	queue_redraw()
 
 
@@ -29,6 +42,9 @@ func _draw() -> void:
 		return
 	var image_rect := _background_rect()
 	draw_texture_rect(background, image_rect, false)
+	if not combatant_layout.is_empty():
+		_draw_combatants(image_rect)
+		return
 	for anchor_name: String in Repository.POINT_ANCHORS:
 		var point := _point_to_screen(_point(anchor_name), image_rect)
 		var color := Color("56e0ff") if selected_anchor == anchor_name else Color("ffdf5d")
@@ -48,11 +64,56 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, point + Vector2(7, -5), "%s (auto)" % viewport_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.8, 0.85, 0.9, 0.8))
 
 
+func slot_label(slot: String) -> String:
+	if combatant_layout == Repository.SINGLES:
+		return "Ally" if slot.begins_with("ALLY") else "Foe"
+	return slot.replace("_", " ").capitalize()
+
+
+func _draw_combatants(image_rect: Rect2) -> void:
+	var slots: Array = Repository.COMBATANT_SLOTS[combatant_layout]
+	for slot: String in slots:
+		draw_texture_rect(PREVIEW_ART[slot], _combatant_sprite_rect(slot, image_rect), false)
+	for slot: String in slots:
+		var point := _combatant_marker(slot, image_rect)
+		var color := Color("#56e0ff") if slot == selected_anchor else Color("#ffdf5d")
+		draw_circle(point, 7, Color("#142020"))
+		draw_arc(point, 7, 0, TAU, 24, color, 2, true)
+		var label_position := point + Vector2(11, 6)
+		draw_string_outline(ThemeDB.fallback_font, label_position, slot_label(slot), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color("#142020"))
+		draw_string(ThemeDB.fallback_font, label_position, slot_label(slot), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, color)
+
+
+func _combatant_sprite_rect(slot: String, image_rect: Rect2) -> Rect2:
+	var texture: Texture2D = PREVIEW_ART[slot]
+	var limit := Geometry.MAX_DOUBLE_BATTLE_ART_DIMENSION if combatant_layout == Repository.DOUBLES else Geometry.MAX_BATTLE_ART_DIMENSION
+	var draw_size := Geometry.processed_size(texture.get_size(), limit) * (image_rect.size.y / 540.0)
+	var marker := _combatant_marker(slot, image_rect)
+	return Rect2(marker - Vector2(draw_size.x * 0.5, draw_size.y), draw_size)
+
+
+func _combatant_marker(slot: String, image_rect: Rect2) -> Vector2:
+	return _point_to_screen(Repository.combatant_point(document, combatant_layout, slot), image_rect)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if background == null:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed and _background_rect().has_point(event.position):
+		var image_rect := _background_rect()
+		if event.pressed and image_rect.has_point(event.position):
+			drag_offset = Vector2.ZERO
+			combatant_drag_started = false
+			if not combatant_layout.is_empty():
+				var slot := _pick_combatant(event.position, image_rect)
+				if slot.is_empty():
+					return
+				selected_anchor = slot
+				anchor_picked.emit(slot)
+				drag_offset = _combatant_marker(slot, image_rect) - event.position
+				dragging = true
+				queue_redraw()
+				return
 			document_changed.emit(document.duplicate(true))
 			dragging = true
 			if Repository.REGION_ANCHORS.has(selected_anchor):
@@ -63,7 +124,22 @@ func _gui_input(event: InputEvent) -> void:
 			dragging = false
 			resizing = false
 	elif event is InputEventMouseMotion and dragging:
-		_apply_pointer(event.position)
+		if not combatant_layout.is_empty() and not combatant_drag_started:
+			document_changed.emit(document.duplicate(true))
+			combatant_drag_started = true
+		_apply_pointer(event.position + drag_offset)
+
+
+func _pick_combatant(pointer: Vector2, image_rect: Rect2) -> String:
+	var slots: Array = Repository.COMBATANT_SLOTS[combatant_layout]
+	for slot: String in slots:
+		if pointer.distance_to(_combatant_marker(slot, image_rect)) <= 12.0:
+			return slot
+	for index in range(slots.size() - 1, -1, -1):
+		var slot: String = slots[index]
+		if _combatant_sprite_rect(slot, image_rect).has_point(pointer):
+			return slot
+	return ""
 
 
 func _apply_pointer(screen_position: Vector2) -> void:
@@ -71,7 +147,11 @@ func _apply_pointer(screen_position: Vector2) -> void:
 	var point := _screen_to_point(screen_position, image_rect)
 	var reference := _reference_size()
 	point = point.clamp(Vector2.ZERO, reference)
-	if Repository.POINT_ANCHORS.has(selected_anchor):
+	if not combatant_layout.is_empty():
+		var all_positions: Dictionary = document.get_or_add("combatant_positions", {})
+		var positions: Dictionary = all_positions.get_or_add(combatant_layout, {})
+		positions[selected_anchor] = [clampi(roundi(point.x), 0, ceili(reference.x) - 1), clampi(roundi(point.y), 0, ceili(reference.y) - 1)]
+	elif Repository.POINT_ANCHORS.has(selected_anchor):
 		document.anchors[selected_anchor] = [roundi(point.x), roundi(point.y)]
 	else:
 		var region := _region(selected_anchor)
@@ -85,15 +165,14 @@ func _apply_pointer(screen_position: Vector2) -> void:
 
 func _background_rect() -> Rect2:
 	var available := size - Vector2(32, 32)
-	var reference := _reference_size()
-	var scale_factor := minf(available.x / reference.x, available.y / reference.y)
-	var draw_size := reference * scale_factor
+	var texture_size := background.get_size()
+	var scale_factor := minf(available.x / texture_size.x, available.y / texture_size.y)
+	var draw_size := texture_size * scale_factor
 	return Rect2((size - draw_size) * 0.5, draw_size)
 
 
 func _reference_size() -> Vector2:
-	var values: Array = document.get("reference_size", [960, 540])
-	return Vector2(float(values[0]), float(values[1]))
+	return Repository.reference_size(document)
 
 
 func _point(name: String) -> Vector2:

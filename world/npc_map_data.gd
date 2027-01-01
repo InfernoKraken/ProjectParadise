@@ -75,6 +75,8 @@ func issues(map: Dictionary, visuals: RefCounted) -> Array[Dictionary]:
 			result.append(_issue(path, "Unavailable NPC type/sprite for ID %d." % id))
 		if definition.has("hidden") and not definition.hidden is bool: result.append(_issue(path, "NPC hidden must be a boolean."))
 		if definition.get("type") != "vehicle" and not definition.get("interaction_text") is String: result.append(_issue(path, "NPC interaction_text must be a string."))
+		if definition.has("auto_step_aside") and not definition.auto_step_aside is bool:
+			result.append(_issue(path, "NPC auto_step_aside must be a boolean."))
 		var traversal_error := Movement.traversal_error(definition)
 		if not traversal_error.is_empty(): result.append(_issue(path, traversal_error))
 		if definition.has("movement"):
@@ -83,6 +85,10 @@ func issues(map: Dictionary, visuals: RefCounted) -> Array[Dictionary]:
 		if definition.has("reputation_changes"):
 			var reputation_error := Reputation.validation_error(definition.reputation_changes)
 			if not reputation_error.is_empty(): result.append(_issue(path, reputation_error))
+		if definition.has("starting_influence"):
+			var points: Variant = definition.starting_influence
+			if not (points is int or points is float) or not is_finite(float(points)) or points != floorf(float(points)) or points < 0 or points > Reputation.MAX_SCORE:
+				result.append(_issue(path, "NPC starting_influence must be a whole number from 0 to 100."))
 	return result
 
 func resolve(map: Dictionary, visuals: RefCounted) -> Array[Dictionary]:

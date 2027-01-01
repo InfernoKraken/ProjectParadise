@@ -115,7 +115,8 @@ func _play_overlay(color: Color) -> void:
 	var overlay := ColorRect.new()
 	overlay.color = Color(color, 0.0)
 	overlay.position = Vector2.ZERO
-	overlay.size = get_viewport_rect().size
+	var battlefield := get_parent().get_parent() as Control
+	overlay.size = battlefield.size if battlefield != null else get_viewport_rect().size
 	add_child(overlay)
 	_active_tween = create_tween().set_speed_scale(playback_speed)
 	_active_tween.tween_property(overlay, "color:a", 0.28, 0.2)

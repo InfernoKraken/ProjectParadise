@@ -1,5 +1,5 @@
 class_name BattleAnimator
-extends Node
+extends Node2D
 
 signal move_impacted
 signal move_animation_marker(marker_name: String)

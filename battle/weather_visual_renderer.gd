@@ -30,6 +30,10 @@ var _fading_sprites: Array[Dictionary] = []
 var _scene_anchors := SCENE_ANCHORS.new()
 
 
+func set_scene_anchors(repository: BattleSceneAnchorRepository) -> void:
+	_scene_anchors = repository
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -52,8 +56,6 @@ func _ready() -> void:
 	add_child(fading_root)
 	badge = Label.new()
 	badge.name = "WeatherBadge"
-	badge.position = Vector2(690, 16)
-	badge.size = Vector2(240, 34)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	badge.add_theme_font_size_override("font_size", 17)
@@ -63,6 +65,11 @@ func _ready() -> void:
 	badge.add_theme_constant_override("shadow_offset_y", 2)
 	badge.hide()
 	add_child(badge)
+	badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	badge.offset_left = -256
+	badge.offset_right = -16
+	badge.offset_top = 16
+	badge.offset_bottom = 50
 
 
 func show_weather(weather_name: String, turns_remaining: int) -> void:

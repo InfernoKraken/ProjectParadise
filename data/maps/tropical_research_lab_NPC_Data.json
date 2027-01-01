@@ -19,6 +19,7 @@
 		"type": "human"
 	},
 	"11": {
+		"auto_step_aside": true,
 		"hidden": true,
 		"interaction_text": "",
 		"sprite": "Professor",

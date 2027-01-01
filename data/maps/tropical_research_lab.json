@@ -3006,8 +3006,8 @@
 			"name": "AngelfishPath",
 			"nodes": [
 				[
-					-7.0,
-					-2.0
+					-6.75,
+					-1.0
 				],
 				[
 					-3.5,
@@ -3044,8 +3044,12 @@
 					2.5
 				],
 				[
-					7.0,
-					0.0
+					8.0,
+					2.5
+				],
+				[
+					9.5,
+					2.5
 				],
 				[
 					10.0,
@@ -3134,10 +3138,6 @@
 				[
 					-6.75,
 					-1.0
-				],
-				[
-					-7.0,
-					-2.0
 				]
 			],
 			"type": "MOVE"
@@ -3157,7 +3157,7 @@
 			"type": "MOVE"
 		}
 	],
-	"script_source": "Block ParrotScript:\n    IfFlag Starter ParrotIdle\n    IfFlag PlayerIsPicking StarterFire\n    Call ParrotIdle\nEnd\n\nBlock ParrotIdle:\n    TextBox \"Squawk!\"\n    MoveSprite NPC2 ParrotMove\nEnd\n\nBlock StarterFire:\n    IfFlag Starter ParrotIdle\n    TextBoxYesNo \"Would you like to choose Scorchick as your starter?\"\n    IfYes ReceiveStarterFire\n    IfNo DeclineStarter\n    Return\nEnd\n\nBlock ReceiveStarterFire:\n    GiveFakemon Scorchick 5\n    SetFlag Starter\n    SetFlag StarterFire\n    HideSprite NPC2\n    TextBox \"Scorchick joined your party!\"\nEnd\n\nBlock AngelfishScript:\n    IfFlag Starter AngelfishIdle\n    IfFlag PlayerIsPicking StarterWater\n    Call AngelfishIdle\nEnd\n\nBlock AngelfishIdle:\n    TextBox \"Sylvafin watches you with curiosity.\"\nEnd\n\nBlock StarterWater:\n    IfFlag Starter AngelfishIdle\n    TextBoxYesNo \"Would you like to choose Sylvafin as your starter?\"\n    IfYes ReceiveStarterWater\n    IfNo DeclineStarter\n    Return\nEnd\n\nBlock ReceiveStarterWater:\n    GiveFakemon Sylvafin 5\n    SetFlag Starter\n    SetFlag StarterWater\n    HideSprite NPC1\n    TextBox \"Sylvafin joined your party!\"\nEnd\n\nBlock OrchidScript:\n    IfFlag Starter OrchidIdle\n    IfFlag PlayerIsPicking StarterGrass\n    Call OrchidIdle\nEnd\n\nBlock OrchidIdle:\n    TextBox \"Keklid watches you with curiosity.\"\nEnd\n\nBlock StarterGrass:\n    IfFlag Starter OrchidIdle\n    TextBoxYesNo \"Would you like to choose Keklid as your starter?\"\n    IfYes ReceiveStarterGrass\n    IfNo DeclineStarter\n    Return\nEnd\n\nBlock ReceiveStarterGrass:\n    GiveFakemon Keklid 5\n    SetFlag Starter\n    SetFlag StarterGrass\n    HideSprite NPC3\n    TextBox \"Keklid joined your party!\"\nEnd\n\nBlock DeclineStarter:\n    Return\nEnd\n\nBlock OutdoorProfessor:\n  TextBox \"This will be so much fun! I wonder how they will think of you.\"\n  MoveSprite NPC11 ProfessorToParrot\n  FollowSprite Player NPC11\n  WaitMovement Player\n  FaceSprite Player Parrot\n TextBox \"Scorchic is a fine choice. The perky little parrot loves to sun itself on it's rock. This one seems energized by your presence.\"\nWait 2\nMoveSprite NPC11 AngelfishPath\nWaitMovement Player\nTextBox \"Sylvafin are such graceful Fakemon, a truly remarkable sight to behold.\"\nMoveSprite 1 FishApproach\nWait 2\nTextBox \"Oh look! This one thinks you are worth its attention!\"\nMoveSprite NPC11 OrchidPath\nResumeMovement 1\nWaitMovement Player\nTextBox \"A wild wonder, perhaps nothing exceplifies abudence and mystery like Keklid. Strange isn't it? The flower seems to understand you. \"\nWait 2\nFaceSprite NPC11 Player\nTextBox \"Take your time. I recognize it can be hard to choose only one of these.\"\nStopFollowing Player\nEnd\nBlock MapEntry1True:\n    // Commands when the flag is true\n    ShowSprite NPC11\n    End\nBlock MapEntry1False:\n    // Commands when false or unset\n    HideSprite NPC11\n    End\n\nBlock StarterFireHidden:\n    HideSprite NPC2\nEnd\nBlock StarterFireVisible:\n    ShowSprite NPC2\nEnd\n\nBlock StarterWaterHidden:\n    HideSprite NPC1\nEnd\nBlock StarterWaterVisible:\n    ShowSprite NPC1\nEnd\n\nBlock StarterGrassHidden:\n    HideSprite NPC3\nEnd\nBlock StarterGrassVisible:\n    ShowSprite NPC3\nEnd\n",
+	"script_source": "Block ParrotScript:\n    IfFlag Starter ParrotIdle\n    IfFlag StarterTourComplete StarterFire\n    Call ParrotIdle\nEnd\n\nBlock ParrotIdle:\n    TextBox \"Squawk!\"\n    MoveSprite NPC2 ParrotMove\nEnd\n\nBlock StarterFire:\n    IfFlag Starter ParrotIdle\n    TextBoxYesNo \"Would you like to choose Scorchick as your starter?\"\n    IfYes ReceiveStarterFire\n    IfNo DeclineStarter\n    Return\nEnd\n\nBlock ReceiveStarterFire:\n    GiveFakemon Scorchick 5\n    SetFlag Starter\n    SetFlag StarterFire\n    SetFlag StarterReturnPending\n    HideSprite NPC2\n    TextBox \"Scorchick joined your party!\"\n    Call StarterCongratulations\nEnd\n\nBlock AngelfishScript:\n    IfFlag Starter AngelfishIdle\n    IfFlag StarterTourComplete StarterWater\n    Call AngelfishIdle\nEnd\n\nBlock AngelfishIdle:\n    TextBox \"Sylvafin watches you with curiosity.\"\nEnd\n\nBlock StarterWater:\n    IfFlag Starter AngelfishIdle\n    TextBoxYesNo \"Would you like to choose Sylvafin as your starter?\"\n    IfYes ReceiveStarterWater\n    IfNo DeclineStarter\n    Return\nEnd\n\nBlock ReceiveStarterWater:\n    GiveFakemon Sylvafin 5\n    SetFlag Starter\n    SetFlag StarterWater\n    SetFlag StarterReturnPending\n    HideSprite NPC1\n    TextBox \"Sylvafin joined your party!\"\n    Call StarterCongratulations\nEnd\n\nBlock OrchidScript:\n    IfFlag Starter OrchidIdle\n    IfFlag StarterTourComplete StarterGrass\n    Call OrchidIdle\nEnd\n\nBlock OrchidIdle:\n    TextBox \"Keklid watches you with curiosity.\"\nEnd\n\nBlock StarterGrass:\n    IfFlag Starter OrchidIdle\n    TextBoxYesNo \"Would you like to choose Keklid as your starter?\"\n    IfYes ReceiveStarterGrass\n    IfNo DeclineStarter\n    Return\nEnd\n\nBlock ReceiveStarterGrass:\n    GiveFakemon Keklid 5\n    SetFlag Starter\n    SetFlag StarterGrass\n    SetFlag StarterReturnPending\n    HideSprite NPC3\n    TextBox \"Keklid joined your party!\"\n    Call StarterCongratulations\nEnd\n\nBlock DeclineStarter:\n    Return\nEnd\n\nBlock OutdoorProfessor:\n  IfFlag StarterReturnPending StarterCongratulations\n  IfFlag StarterTourComplete StarterTourReminder\n  TextBox \"This will be so much fun! I wonder how they will think of you.\"\n  FollowSprite Player NPC11\n  WaitMovement Player\n  MoveSprite NPC11 ProfessorToParrot\n  WaitMovement Player\n  FaceSprite NPC11 Parrot\n  FaceSprite Player Parrot\n TextBox \"Scorchic is a fine choice. The perky little parrot loves to sun itself on it's rock. This one seems energized by your presence.\"\nWait 2\nMoveSprite NPC11 AngelfishPath\nWaitMovement Player\nFaceSprite Player NPC1\nTextBox \"Sylvafin are such graceful Fakemon, a truly remarkable sight to behold.\"\nWaitMovement Player\nMoveSprite NPC1 FishApproach\nWait 2\nTextBox \"Oh look! This one thinks you are worth its attention!\"\nMoveSprite NPC11 OrchidPath\nWaitMovement Player\nFaceSprite Player NPC3\nTextBox \"A wild wonder, perhaps nothing exceplifies abudence and mystery like Keklid. Strange isn't it? The flower seems to understand you. \"\nWait 2\nFaceSprite NPC11 Player\nTextBox \"Take your time. I recognize it can be hard to choose only one of these.\"\nStopFollowing Player\nResumeMovement NPC1\nSetFlag StarterTourComplete\nEnd\nBlock StarterTourReminder:\n    TextBox \"Take your time. Go talk to whichever Fakemon you'd like as your partner.\"\nEnd\n\nBlock StarterCongratulations:\n    Lock\n    FaceSprite NPC11 Player\n    IfFlag StarterFire CongratulateScorchick\n    IfFlag StarterWater CongratulateSylvafin\n    IfFlag StarterGrass CongratulateKeklid\n    HideSprite NPC11\n    ClearFlag StarterReturnPending\n    ClearFlag PlayerIsPicking\n    Warp tropical_research_institute_indoor 0 3.05\nEnd\n\nBlock CongratulateScorchick:\n    TextBox \"Professor: Congratulations! Scorchick has spirit to spare. I think you two will have quite the adventure. Let's head back inside.\"\n    Return\nEnd\n\nBlock CongratulateSylvafin:\n    TextBox \"Professor: Congratulations! Sylvafin doesn't approach just anyone. I'm glad it chose to trust you. Let's head back inside.\"\n    Return\nEnd\n\nBlock CongratulateKeklid:\n    TextBox \"Professor: Congratulations! Keklid is a curious little thing. I wonder what you'll discover together. Let's head back inside.\"\n    Return\nEnd\n\nBlock MapEntry1True:\n    IfFlag Starter MapEntry1False\n    ShowSprite NPC11\nEnd\n\nBlock MapEntry1False:\n    IfFlag StarterReturnPending ShowOutdoorProfessor\n    HideSprite NPC11\nEnd\n\nBlock ShowOutdoorProfessor:\n    ShowSprite NPC11\nEnd\n\nBlock StarterFireHidden:\n    HideSprite NPC2\nEnd\nBlock StarterFireVisible:\n    ShowSprite NPC2\nEnd\n\nBlock StarterWaterHidden:\n    HideSprite NPC1\nEnd\nBlock StarterWaterVisible:\n    ShowSprite NPC1\nEnd\n\nBlock StarterGrassHidden:\n    HideSprite NPC3\nEnd\nBlock StarterGrassVisible:\n    ShowSprite NPC3\nEnd\n",
 	"script_sprite_names": {
 		"Parrot": 2
 	},

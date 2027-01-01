@@ -33,6 +33,13 @@
 		"layout_type": "indoor",
 		"tags": []
 	},
+	"map_script_headers": [
+		{
+			"false_block": "ProfessorBeforeStarter",
+			"flag": "Starter",
+			"true_block": "ProfessorReturned"
+		}
+	],
 	"map_type": "Rainforest",
 	"npcs": [
 		{
@@ -496,7 +503,7 @@
 			"type": "MOVE"
 		}
 	],
-	"script_source": "Block ProfessorIndoor:\nLock\nTextBox \"Hello [player], we've been expecting you. As you may know, our insitute studies  Jalovea's many varied and complex ecosystems. This is no little task, and we still have so much to discover.\"\nFaceSprite Professor Player\nMoveSprite NPC3 ScientistToProfessor\nWaitMovement NPC3\nFaceSprite NPC3 Professor\nTextBox \"Professor, everything is ready for our new field consultant.\"\nFaceSprite Professor NPC3\nTextBox \"Splendid! Now for the fun part!\"\nFaceSprite Professor Player\nTextBox \"Our Institute has successfully raised three rare species of Fakemon. They're not easy to care for, but we've learned quite a lot from them!\"\nTextBox \"Each comes from a different part of our rainforest. We've prepared one of each for you to meet.\"\nTextBox \"Come along! Let's see which one takes a liking to you!\"\nMoveSprite Professor ProfessorLeave\nHideSprite Professor\nSetFlag PlayerIsPicking\nUnlock\nEnd",
+	"script_source": "Block ProfessorIndoor:\nIfFlag Starter ProfessorWelcomeBack\nLock\nTextBox \"Hello [player], we've been expecting you. As you may know, our insitute studies  Jalovea's many varied and complex ecosystems. This is no little task, and we still have so much to discover.\"\nFaceSprite Professor Player\nMoveSprite NPC3 ScientistToProfessor\nWaitMovement NPC3\nFaceSprite NPC3 Professor\nTextBox \"Professor, everything is ready for our new field consultant.\"\nFaceSprite Professor NPC3\nTextBox \"Splendid! Now for the fun part!\"\nFaceSprite Professor Player\nTextBox \"Our Institute has successfully raised three rare species of Fakemon. They're not easy to care for, but we've learned quite a lot from them!\"\nTextBox \"Each comes from a different part of our rainforest. We've prepared one of each for you to meet.\"\nTextBox \"Come along! Let's see which one takes a liking to you!\"\nMoveSprite Professor ProfessorLeave\nHideSprite Professor\nSetFlag PlayerIsPicking\nUnlock\nEnd\n\nBlock ProfessorWelcomeBack:\n    TextBox \"Jalvoea is a vast ecological treasure trove. From the reefs to the rainforest canopy, there's always something new to discover.\"\n    TextBox \"Your first step is Jalvoea City, the largest city in Jalvoea. Catch more Fakemon and get to know the locals. They have plenty to teach you about the island.\"\n    TextBox \"When you and your team feel ready, take on the first Challenger. I'm looking forward to hearing what you discover along the way!\"\nEnd\n\nBlock ProfessorReturned:\n    PlaceSprite Professor 8.2 -4.45\n    FaceSprite Professor South\n    ShowSprite Professor\nEnd\n\nBlock ProfessorBeforeStarter:\n    IfFlag PlayerIsPicking ProfessorAtGrounds\n    ShowSprite Professor\nEnd\n\nBlock ProfessorAtGrounds:\n    HideSprite Professor\nEnd\n",
 	"script_sprite_names": {
 		"Professor": 2
 	},

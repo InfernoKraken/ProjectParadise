@@ -5,12 +5,16 @@ var species: Array = []
 var species_by_name := {}
 var map_directory: String
 var rematch_rules: Script
+var payout_rules: Script
+var personality_rules: Script
 
 
 func _init(root: String, catalog: MapDocument) -> void:
 	document = catalog
 	map_directory = root.path_join("data/maps")
 	rematch_rules = load(root.path_join("world/trainer_rematch.gd"))
+	payout_rules = load(root.path_join("world/trainer_payout.gd"))
+	personality_rules = load(root.path_join("world/trainer_personality.gd"))
 	var base: Variant = _read(root.path_join("data/battle_data.json"))
 	var evolved: Variant = _read(root.path_join("data/evolved_fakemon.json"))
 	if base is Dictionary and base.get("fakemon") is Array:
@@ -57,6 +61,7 @@ func create_trainer(copy_from: String = "") -> String:
 	if has_trainer(copy_from):
 		trainer = trainers()[copy_from].duplicate(true)
 		trainer["name"] = str(trainer.get("name", copy_from)) + " Copy"
+	trainer["personality"] = trainer.get("personality", personality_rules.DEFAULT)
 	trainers()[id] = trainer
 	document.dirty = true
 	return id
@@ -68,12 +73,18 @@ func species_for(reference: Variant) -> Dictionary:
 	return {}
 
 
-func team_warnings(trainer: Dictionary) -> PackedStringArray:
+func trainer_warnings(trainer: Dictionary) -> PackedStringArray:
 	var warnings := PackedStringArray()
+	if trainer.get("personality", personality_rules.DEFAULT) not in personality_rules.OPTIONS:
+		warnings.append("Personality must be Random, Red, Green, Blue, or Yellow.")
+	if not payout_rules.valid_rate(trainer.get("payout_rate", payout_rules.DEFAULT_RATE)):
+		warnings.append("Payout rate must be a non-negative number.")
 	var team: Variant = trainer.get("team", [])
 	if not team is Array or team.is_empty():
 		warnings.append("The team is empty or malformed.")
 		return warnings
+	if trainer.get("battle_format", "single") == "double" and team.size() < 2:
+		warnings.append("Double battles require a team of at least two Fakemon.")
 	if team.size() > rematch_rules.MAX_TEAM_SIZE:
 		warnings.append("The team exceeds the limit of %d members." % rematch_rules.MAX_TEAM_SIZE)
 	for index in team.size():

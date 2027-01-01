@@ -20,12 +20,17 @@ const BATTLE_BACKGROUND_PATHS := {
 const BATTLE_ANIMATOR_SCENE := preload("res://battle/vfx/battle_animator.tscn")
 const FAKEMON_ANIMATOR_SCRIPT := preload("res://battle/vfx/fakemon_animator.gd")
 const BATTLE_SPRITE_GEOMETRY := preload("res://battle/battle_sprite_geometry.gd")
+const SCENE_ANCHORS := preload("res://battle/battle_scene_anchor_repository.gd")
 const BATTLE_EFFECT_INSTANCE := preload("res://battle/battle_effect_instance.gd")
 const WEATHER_VISUAL_RENDERER := preload("res://battle/weather_visual_renderer.gd")
-const OPPONENT_ART_POSITION := Vector2(610, 115)
-const PLAYER_ART_POSITION := Vector2(245, 260)
+const BATTLE_LAYOUT_SIZE := Vector2(960, 540)
+const BATTLEFIELD_RECT := Rect2(14, 14, 668, 376)
+const SIDEBAR_RECT := Rect2(694, 14, 252, 512)
+const SIDEBAR_COLOR := Color("#121c1a")
+const CARD_COLOR := Color("#223029")
+const CARD_BORDER := Color("#56624d")
+const CARD_HIGHLIGHT := Color("#eecb7a")
 const DEFAULT_BATTLE_ART_SIZE := Vector2(125, 125)
-const MAX_BATTLE_ART_DIMENSION := 200.0
 const MAX_POSITIVE_STAT_MODIFIER := 1.9
 const NEUTRAL_STAT_MODIFIER := 1.0
 const MAX_BATTLE_LOG_CHARACTERS := 300
@@ -68,6 +73,7 @@ var is_wild_battle := false
 var captured_mon: Dictionary = {}
 var experience_earned := 0
 var battle_party: Array[Dictionary] = []
+var companion_party_index := -1
 var party_hp: Array[int] = []
 var active_party_index := 0
 var participating_party_indices: Array[int] = []
@@ -78,15 +84,27 @@ var current_move_ids: Array[String] = []
 var weather := ""
 var weather_turns_remaining := 0
 var battle_effects: Array = []
+var is_double_battle := false
+var player_slots: Array[int] = []
+var opponent_slots: Array[int] = []
+var double_commands: Array[Dictionary] = []
+var double_input_slot := -1
+var double_replacement_slot := -1
+var double_resolving := false
+var double_log := ""
+var target_moves: Dictionary = {}
+var single_panels: Array[Dictionary] = []
+var double_panels: Array[Dictionary] = []
+var command_prompt: Label
+var target_back_button: Button
 
 var selection_screen: Control
 var battle_screen: Control
-var player_name_label: Label
-var opponent_name_label: Label
-var player_hp_label: Label
-var opponent_hp_label: Label
-var player_hp_bar: ProgressBar
-var opponent_hp_bar: ProgressBar
+var battle_layout: Control
+var battlefield: Control
+var battle_background: TextureRect
+var battle_scene_anchors := SCENE_ANCHORS.new()
+var battle_sidebar: Panel
 var player_square: TextureRect
 var opponent_square: TextureRect
 var message_panel: Panel
@@ -123,17 +141,28 @@ func _ready() -> void:
 		_show_selection()
 
 
-func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_index: int, enemy_members: Array[Dictionary], wild_battle: bool) -> void:
+func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_index: int, enemy_members: Array[Dictionary], wild_battle: bool, doubles: bool = false, companion_member: Dictionary = {}) -> void:
+	if party_members.is_empty():
+		return
 	if enemy_members.is_empty() or enemy_members.size() > 7:
 		push_error("Enemy parties must contain between 1 and 7 Fakemon.")
 		return
 	if wild_battle and enemy_members.size() != 1:
 		push_error("Wild battles currently support exactly one opposing Fakemon.")
 		return
+	var has_companion := doubles and not companion_member.is_empty() and int(companion_member.get("current_hp", companion_member.get("max_hp", 0))) > 0
+	var conscious_players := conscious_count(party_members)
+	if doubles and (conscious_players < (1 if has_companion else 2) or conscious_count(enemy_members) < (1 if wild_battle else 2) or (wild_battle and not has_companion)):
+		push_error("Double battles require two conscious allies and enough conscious opponents for the battle format.")
+		return
+	var lineup := party_members.duplicate()
+	companion_party_index = lineup.size() if has_companion else -1
+	if has_companion:
+		lineup.append(companion_member)
 	selecting_for_adventure = false
 	battle_party.clear()
 	party_hp.clear()
-	for mon: Dictionary in party_members:
+	for mon: Dictionary in lineup:
 		var battle_mon := mon.duplicate(true)
 		_ensure_gender(battle_mon)
 		_ensure_condition_fields(battle_mon)
@@ -155,10 +184,34 @@ func begin_battle_with_enemy_party(party_members: Array[Dictionary], starting_in
 	is_wild_battle = wild_battle
 	weather = ""
 	weather_turns_remaining = 0
+	is_double_battle = doubles
+	if doubles:
+		var leads := _conscious_indices(party_hp)
+		leads.erase(companion_party_index)
+		if not leads.has(active_party_index):
+			active_party_index = leads[0]
+		leads.erase(active_party_index)
+		player_slots = [active_party_index, companion_party_index if has_companion else leads[0]]
+		var enemies := _conscious_indices(opponent_party_hp)
+		opponent_slots = [enemies[0], -1 if wild_battle else enemies[1]]
+		participating_party_indices = player_slots.duplicate()
+		_build_double_panels()
+		_bind_double_combatants(0, 0)
+	else:
+		player_square = single_panels[0]["square"]
+		opponent_square = single_panels[1]["square"]
 	if selection_screen != null: selection_screen.hide()
 	battle_screen.show()
 	show()
 	_start_battle()
+
+
+func conscious_count(members: Array[Dictionary]) -> int:
+	var count := 0
+	for mon: Dictionary in members:
+		if int(mon.get("current_hp", mon["max_hp"])) > 0:
+			count += 1
+	return count
 
 
 func begin_adventure_selection() -> void:
@@ -398,106 +451,159 @@ func _build_battle_screen() -> void:
 	battle_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(battle_screen)
 
-	var background := TextureRect.new()
-	background.name = "BattleBackgroundArt"
-	background.texture = BATTLE_BACKGROUND
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	battle_screen.add_child(background)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color("#0d1514")
+	battle_screen.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	battle_layout = Control.new()
+	battle_layout.size = BATTLE_LAYOUT_SIZE
+	battle_screen.add_child(battle_layout)
+	battle_screen.resized.connect(_fit_battle_layout)
+	_fit_battle_layout()
+
+	battlefield = Control.new()
+	battlefield.name = "Battlefield"
+	battlefield.clip_contents = true
+	battle_layout.add_child(battlefield)
+	battle_background = TextureRect.new()
+	battle_background.name = "BattleBackgroundArt"
+	battle_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	battle_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	battle_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	battlefield.add_child(battle_background)
+	battle_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	battle_scene_anchors.select_background(DEFAULT_BATTLE_BACKGROUND_PATH)
+	_fit_battle_background(BATTLE_BACKGROUND)
+
 	weather_visuals = WEATHER_VISUAL_RENDERER.new()
 	weather_visuals.name = "WeatherVisualRenderer"
-	battle_screen.add_child(weather_visuals)
+	weather_visuals.set_scene_anchors(battle_scene_anchors)
+	battlefield.add_child(weather_visuals)
 	battle_animator = BATTLE_ANIMATOR_SCENE.instantiate() as BattleAnimator
-	battle_screen.add_child(battle_animator)
-	var opponent_parts := _create_combatant_panel(Vector2(55, 80), OPPONENT_ART_POSITION)
-	opponent_name_label = opponent_parts["name"]
-	opponent_hp_bar = opponent_parts["bar"]
-	opponent_hp_label = opponent_parts["hp"]
+	battlefield.add_child(battle_animator)
+
+	battle_sidebar = Panel.new()
+	battle_sidebar.name = "BattleSidebar"
+	battle_sidebar.position = SIDEBAR_RECT.position
+	battle_sidebar.size = SIDEBAR_RECT.size
+	battle_sidebar.add_theme_stylebox_override("panel", _battle_panel_style(SIDEBAR_COLOR, Color("#364237")))
+	battle_layout.add_child(battle_sidebar)
+
+	var opponent_parts := _create_combatant_panel(66, "FOE_1")
 	opponent_square = opponent_parts["square"]
 
-	var player_parts := _create_combatant_panel(Vector2(510, 250), PLAYER_ART_POSITION)
-	player_name_label = player_parts["name"]
-	player_hp_bar = player_parts["bar"]
-	player_hp_label = player_parts["hp"]
+	var player_parts := _create_combatant_panel(177, "ALLY_1")
 	player_square = player_parts["square"]
+	single_panels = [player_parts, opponent_parts]
 
 	message_panel = Panel.new()
-	message_panel.position = Vector2(33, 365)
-	message_panel.size = Vector2(600, 175)
-	battle_screen.add_child(message_panel)
+	message_panel.position = Vector2(14, 402)
+	message_panel.size = Vector2(668, 124)
+	message_panel.add_theme_stylebox_override("panel", _battle_panel_style(SIDEBAR_COLOR, Color("#364237")))
+	battle_layout.add_child(message_panel)
 
 	message_label = Label.new()
-	message_label.position = Vector2(20, 14)
-	message_label.size = Vector2(560, 147)
+	message_label.position = Vector2(16, 10)
+	message_label.size = Vector2(636, 104)
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	message_label.clip_text = true
-	message_label.add_theme_font_size_override("font_size", 19)
+	message_label.add_theme_font_size_override("font_size", 17)
 	message_panel.add_child(message_label)
 
+	var move_scroll := ScrollContainer.new()
+	move_scroll.position = Vector2(12, 7)
+	move_scroll.size = Vector2(644, 110)
+	move_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	move_scroll.follow_focus = true
+	move_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	message_panel.add_child(move_scroll)
 	move_menu = GridContainer.new()
 	move_menu.columns = 2
-	move_menu.position = Vector2(16, 10)
-	move_menu.size = Vector2(568, 155)
+	move_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	move_menu.add_theme_constant_override("h_separation", 8)
-	move_menu.add_theme_constant_override("v_separation", 5)
+	move_menu.add_theme_constant_override("v_separation", 3)
 	move_menu.hide()
-	message_panel.add_child(move_menu)
+	move_scroll.add_child(move_menu)
 
 	action_panel = Panel.new()
-	action_panel.position = Vector2(648, 365)
-	action_panel.size = Vector2(279, 175)
-	battle_screen.add_child(action_panel)
+	action_panel.position = Vector2(10, 340)
+	action_panel.size = Vector2(232, 162)
+	action_panel.add_theme_stylebox_override("panel", _battle_panel_style(CARD_COLOR, CARD_BORDER))
+	battle_sidebar.add_child(action_panel)
 
-	action_button = Button.new()
-	action_button.text = "[1/A] Attack"
-	action_button.position = Vector2(12, 12)
-	action_button.size = Vector2(122, 42)
-	action_button.add_theme_font_size_override("font_size", 18)
-	action_button.pressed.connect(_on_attack_pressed)
-	action_panel.add_child(action_button)
+	command_prompt = Label.new()
+	command_prompt.position = Vector2(12, 9)
+	command_prompt.size = Vector2(208, 48)
+	command_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	command_prompt.add_theme_font_size_override("font_size", 15)
+	action_panel.add_child(command_prompt)
 
-	capture_button = Button.new()
-	capture_button.text = "[2/C] Capture"
-	capture_button.position = Vector2(145, 12)
-	capture_button.size = Vector2(122, 42)
-	capture_button.pressed.connect(_on_capture_pressed)
-	action_panel.add_child(capture_button)
-
-	switch_button = Button.new()
-	switch_button.text = "[3/S] Switch"
-	switch_button.position = Vector2(12, 66)
-	switch_button.size = Vector2(122, 42)
-	switch_button.pressed.connect(_on_switch_pressed)
-	action_panel.add_child(switch_button)
-
-	run_button = Button.new()
-	run_button.text = "[4/R] Run"
-	run_button.position = Vector2(145, 66)
-	run_button.size = Vector2(122, 42)
-	run_button.pressed.connect(_on_run_pressed)
-	action_panel.add_child(run_button)
+	action_button = _add_sidebar_action("Attack", Vector2(12, 59), _on_attack_pressed, "A")
+	switch_button = _add_sidebar_action("Switch", Vector2(120, 59), _on_switch_pressed, "S")
+	capture_button = _add_sidebar_action("Capture", Vector2(12, 106), _on_capture_pressed, "C")
+	run_button = _add_sidebar_action("Run", Vector2(120, 106), _on_run_pressed, "R")
+	target_back_button = _add_sidebar_action("Back", Vector2(12, 59), _cancel_action_selection, "Esc")
+	target_back_button.size.x = 208
+	target_back_button.hide()
 
 	switch_panel = PanelContainer.new()
-	switch_panel.position = Vector2(610, 125)
-	switch_panel.size = Vector2(325, 245)
+	switch_panel.position = Vector2(10, 10)
+	switch_panel.size = Vector2(232, 318)
+	switch_panel.z_index = 1
+	var switch_style := _battle_panel_style(SIDEBAR_COLOR, CARD_BORDER)
+	switch_style.set_content_margin_all(10)
+	switch_panel.add_theme_stylebox_override("panel", switch_style)
 	switch_list = VBoxContainer.new()
 	switch_panel.add_child(switch_list)
 	switch_panel.hide()
-	battle_screen.add_child(switch_panel)
+	battle_sidebar.add_child(switch_panel)
 
-	restart_button = Button.new()
-	restart_button.text = "[5/Enter] Return to Map"
-	restart_button.position = Vector2(12, 35)
-	restart_button.size = Vector2(255, 50)
-	restart_button.pressed.connect(_on_return_pressed)
-	restart_button.disabled = true
+	restart_button = _add_sidebar_action("Return to Map", Vector2(12, 59), _on_return_pressed, "Enter")
+	restart_button.size.x = 208
 	restart_button.hide()
 	restart_button.disabled = true
-	switch_panel.hide()
-	action_panel.add_child(restart_button)
+
+
+func _battle_panel_style(fill: Color, border: Color, border_width := 1) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(8)
+	return style
+
+
+func _add_sidebar_action(title: String, origin: Vector2, pressed: Callable, shortcut_hint: String) -> Button:
+	var button := Button.new()
+	button.text = title
+	button.position = origin
+	button.size = Vector2(100, 39)
+	button.tooltip_text = shortcut_hint
+	button.pressed.connect(pressed)
+	action_panel.add_child(button)
+	return button
+
+
+func _fit_battle_layout() -> void:
+	var fit := minf(battle_screen.size.x / BATTLE_LAYOUT_SIZE.x, battle_screen.size.y / BATTLE_LAYOUT_SIZE.y)
+	if fit <= 0.0:
+		return
+	battle_layout.scale = Vector2.ONE * fit
+	battle_layout.position = (battle_screen.size - BATTLE_LAYOUT_SIZE * fit) * 0.5
+
+
+func _fit_battle_background(texture: Texture2D) -> void:
+	battle_background.texture = texture
+	var source_size := texture.get_size()
+	battlefield.size = source_size * (BATTLE_LAYOUT_SIZE.y / source_size.y)
+	var fit := minf(BATTLEFIELD_RECT.size.x / battlefield.size.x, BATTLEFIELD_RECT.size.y / battlefield.size.y)
+	battlefield.scale = Vector2.ONE * fit
+	battlefield.position = BATTLEFIELD_RECT.position + (BATTLEFIELD_RECT.size - battlefield.size * fit) * 0.5
+	for parts: Dictionary in single_panels + double_panels:
+		var art: TextureRect = parts["square"]
+		_place_battle_art(art)
 
 
 func set_battle_background(map_type: String, is_water_encounter: bool = false) -> String:
@@ -508,48 +614,96 @@ func set_battle_background(map_type: String, is_water_encounter: bool = false) -
 		resolved_path = DEFAULT_BATTLE_BACKGROUND_PATH
 		texture = BATTLE_BACKGROUND
 		push_warning("Battle background '%s' is unavailable; using '%s'." % [requested_path, DEFAULT_BATTLE_BACKGROUND_PATH])
-	var background := battle_screen.get_node_or_null("BattleBackgroundArt") as TextureRect
-	if background != null:
-		background.texture = texture
+	if battle_background != null:
+		battle_scene_anchors = SCENE_ANCHORS.new()
+		battle_scene_anchors.select_background(resolved_path)
+		weather_visuals.set_scene_anchors(battle_scene_anchors)
+		_fit_battle_background(texture)
 	return resolved_path
 
 
-func _create_combatant_panel(panel_position: Vector2, square_position: Vector2) -> Dictionary:
-	var panel := Panel.new()
-	panel.position = panel_position
-	panel.size = Vector2(390, 115)
-	battle_screen.add_child(panel)
+func _create_combatant_panel(sidebar_y: float, field_slot: String, hotkey := 0) -> Dictionary:
+	var panel := Button.new()
+	panel.name = "Combatant%d" % hotkey if hotkey > 0 else "SingleCombatant"
+	panel.position = Vector2(10, sidebar_y)
+	panel.size = Vector2(232, 72 if hotkey > 0 else 94)
+	panel.focus_mode = Control.FOCUS_NONE
+	panel.disabled = true
+	var idle := _battle_panel_style(CARD_COLOR, CARD_BORDER)
+	panel.add_theme_stylebox_override("disabled", idle)
+	panel.add_theme_stylebox_override("normal", _battle_panel_style(Color("#2d3c31"), CARD_HIGHLIGHT))
+	panel.add_theme_stylebox_override("hover", _battle_panel_style(Color("#405143"), CARD_HIGHLIGHT, 2))
+	panel.add_theme_stylebox_override("pressed", _battle_panel_style(Color("#38463a"), CARD_HIGHLIGHT, 2))
+	battle_sidebar.add_child(panel)
+
+	if hotkey > 0:
+		var badge := Label.new()
+		badge.name = "CombatantHotkey"
+		badge.text = str(hotkey)
+		badge.position = Vector2(10, 9)
+		badge.size = Vector2(23, 23)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		badge.add_theme_font_size_override("font_size", 13)
+		var badge_color := Color("#416454") if hotkey <= 2 else Color("#805447")
+		badge.add_theme_stylebox_override("normal", _battle_panel_style(badge_color, badge_color, 0))
+		panel.add_child(badge)
+		if hotkey <= 2:
+			panel.pressed.connect(_command_double_ally.bind(hotkey - 1))
+		else:
+			panel.pressed.connect(_choose_double_target.bind(hotkey - 3))
 
 	var name_label := Label.new()
-	name_label.position = Vector2(18, 12)
-	name_label.size = Vector2(350, 28)
+	name_label.position = Vector2(41 if hotkey > 0 else 10, 7)
+	name_label.size = Vector2(170 - name_label.position.x, 25)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.add_theme_font_size_override("font_size", 18)
 	panel.add_child(name_label)
 
-	var hp_caption := Label.new()
-	hp_caption.text = "HP"
-	hp_caption.position = Vector2(18, 48)
-	hp_caption.size = Vector2(32, 25)
-	panel.add_child(hp_caption)
+	var level_label := Label.new()
+	level_label.position = Vector2(170, 9)
+	level_label.size = Vector2(50, 22)
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	level_label.add_theme_font_size_override("font_size", 13)
+	panel.add_child(level_label)
 
 	var hp_bar := ProgressBar.new()
-	hp_bar.position = Vector2(52, 48)
-	hp_bar.size = Vector2(315, 24)
+	hp_bar.position = Vector2(10, 37)
 	hp_bar.show_percentage = false
+	hp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hp_track := _battle_panel_style(Color("#3b483d"), Color.TRANSPARENT, 0)
+	var hp_fill := _battle_panel_style(Color("#7eac54"), Color.TRANSPARENT, 0)
+	hp_track.set_corner_radius_all(4)
+	hp_fill.set_corner_radius_all(4)
+	hp_bar.add_theme_stylebox_override("background", hp_track)
+	hp_bar.add_theme_stylebox_override("fill", hp_fill)
 	panel.add_child(hp_bar)
+	hp_bar.size = Vector2(212, 9)
 
 	var hp_label := Label.new()
-	hp_label.position = Vector2(52, 78)
-	hp_label.size = Vector2(315, 25)
+	hp_label.position = Vector2(10, 47)
+	hp_label.size = Vector2(212, 20)
 	hp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hp_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	hp_label.add_theme_font_size_override("font_size", 13)
 	panel.add_child(hp_label)
 
-	var square := _create_fakemon_art({}, "Wild", DEFAULT_BATTLE_ART_SIZE)
-	square.position = square_position
-	square.set_meta("battle_art_anchor", square_position + Vector2(DEFAULT_BATTLE_ART_SIZE.x * 0.5, DEFAULT_BATTLE_ART_SIZE.y))
-	battle_screen.add_child(square)
+	var details: Label
+	if hotkey == 0:
+		details = Label.new()
+		details.position = Vector2(10, 67)
+		details.size = Vector2(212, 20)
+		details.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		details.add_theme_font_size_override("font_size", 12)
+		panel.add_child(details)
 
-	return {"name": name_label, "bar": hp_bar, "hp": hp_label, "square": square}
+	var square := _create_fakemon_art({}, "Wild", DEFAULT_BATTLE_ART_SIZE)
+	square.set_meta("combatant_slot", field_slot)
+	square.set_meta("combatant_layout", SCENE_ANCHORS.DOUBLES if hotkey > 0 else SCENE_ANCHORS.SINGLES)
+	battlefield.add_child(square)
+	_place_battle_art(square)
+
+	return {"panel": panel, "name": name_label, "level": level_label, "bar": hp_bar, "hp": hp_label, "details": details, "square": square}
 
 
 func _on_fakemon_selected(index: int) -> void:
@@ -560,6 +714,7 @@ func _on_fakemon_selected(index: int) -> void:
 		return
 	player = create_fakemon(battle_data["fakemon"][index])
 	battle_party = [player]
+	companion_party_index = -1
 	party_hp = [int(player["max_hp"])]
 	active_party_index = 0
 	participating_party_indices = [0]
@@ -584,6 +739,7 @@ func _show_selection() -> void:
 
 func _start_battle() -> void:
 	battle_effects.clear()
+	opponent_was_replaced_this_action = false
 	weather_visuals.clear_weather(true)
 	player_hp = party_hp[active_party_index]
 	opponent_hp = opponent_party_hp[active_opponent_index] if not opponent_party_hp.is_empty() else int(opponent["max_hp"])
@@ -594,11 +750,23 @@ func _start_battle() -> void:
 	forced_switch = false
 	escaped = false
 	run_attempts = 0
-	player_name_label.text = "%s   Lv. %d   [%s]   %s" % [player["name"], player["level"], _type_display(player), player["gender"]]
+	for parts: Dictionary in single_panels:
+		parts["panel"].visible = not is_double_battle
+		parts["square"].visible = not is_double_battle
+	for parts: Dictionary in double_panels:
+		parts["panel"].visible = is_double_battle
+		parts["square"].visible = is_double_battle
+	target_back_button.hide()
+	target_moves.clear()
+	command_prompt.show()
+	switch_button.text = "Switch"
+	switch_panel.hide()
+	if is_double_battle:
+		_start_double_battle()
+		return
+	_update_active_player_ui()
 	_update_active_opponent_ui()
-	_set_fakemon_art(player_square, player, "Player")
-	_set_fakemon_art(opponent_square, opponent, "Wild")
-	action_button.text = "[1/A] Attack"
+	action_button.size.x = 100
 	action_button.show()
 	capture_button.show()
 	switch_button.show()
@@ -611,45 +779,464 @@ func _start_battle() -> void:
 	restart_button.hide()
 	move_menu.hide()
 	message_label.show()
-	message_label.text = "A wild %s appeared! Choose an action." % opponent["name"]
+	message_label.text = "A wild %s appeared!" % opponent["name"] if is_wild_battle else "The trainer sent out %s!" % opponent["name"]
 	_update_hp_ui()
 
 
+func _build_double_panels() -> void:
+	if not double_panels.is_empty():
+		return
+	# Two player positions followed by two opponent positions.
+	double_panels = [
+		_create_combatant_panel(172, "ALLY_1", 1),
+		_create_combatant_panel(253, "ALLY_2", 2),
+		_create_combatant_panel(10, "FOE_1", 3),
+		_create_combatant_panel(91, "FOE_2", 4),
+	]
+
+
+func _bind_double_combatants(player_slot: int, opponent_slot: int) -> void:
+	# The shared move resolver works on one attacker and one defender at a time.
+	if player_slot >= 0:
+		active_party_index = player_slots[player_slot]
+		player_hp = party_hp[active_party_index]
+		player = battle_party[active_party_index]
+		player_square = double_panels[player_slot]["square"]
+	if opponent_slot >= 0:
+		active_opponent_index = opponent_slots[opponent_slot]
+		opponent_hp = opponent_party_hp[active_opponent_index]
+		opponent = opponent_party[active_opponent_index]
+		opponent_square = double_panels[opponent_slot + 2]["square"]
+
+
+func _start_double_battle() -> void:
+	double_commands.clear()
+	double_replacement_slot = -1
+	double_resolving = false
+	if is_wild_battle:
+		double_log = "A wild %s appeared!" % opponent["name"]
+	else:
+		double_log = "The trainer sent out %s and %s!" % [opponent_party[opponent_slots[0]]["name"], opponent_party[opponent_slots[1]]["name"]]
+	if companion_party_index >= 0:
+		var companion: Dictionary = battle_party[companion_party_index]
+		double_log += "\n%s sent out %s!" % [companion.get("companion_name", "Your companion"), companion["name"]]
+	for panel_index in double_panels.size():
+		_refresh_double_slot(panel_index < 2, panel_index % 2)
+	restart_button.hide()
+	action_button.show()
+	capture_button.visible = is_wild_battle
+	run_button.visible = is_wild_battle
+	_begin_double_commands()
+
+
+func _conscious_indices(hp: Array[int]) -> Array[int]:
+	var indices: Array[int] = []
+	for index in hp.size():
+		if hp[index] > 0:
+			indices.append(index)
+	return indices
+
+
+func _living_slots(slots: Array[int], hp: Array[int]) -> Array[int]:
+	var living: Array[int] = []
+	for slot in slots.size():
+		if slots[slot] >= 0 and hp[slots[slot]] > 0:
+			living.append(slot)
+	return living
+
+
+func _begin_double_commands() -> void:
+	double_commands.clear()
+	double_resolving = false
+	var command_slots := _player_command_slots()
+	if command_slots.is_empty():
+		double_input_slot = -1
+		_set_action_buttons_disabled(true)
+		_resolve_double_turn.call_deferred()
+		return
+	double_input_slot = command_slots[0]
+	_show_double_command_prompt()
+
+
+func _player_command_slots() -> Array[int]:
+	return _living_slots(player_slots, party_hp).filter(func(slot: int): return player_slots[slot] != companion_party_index)
+
+
+func _show_double_command_prompt() -> void:
+	_bind_double_combatants(double_input_slot, _living_slots(opponent_slots, opponent_party_hp)[0])
+	switch_panel.hide()
+	move_menu.hide()
+	target_moves.clear()
+	target_back_button.hide()
+	message_label.show()
+	message_label.text = double_log
+	command_prompt.text = "Command %s" % player["name"]
+	if not double_commands.is_empty():
+		command_prompt.text += "\n[Esc] Previous Fakemon"
+	action_button.show()
+	action_button.size.x = 100 if is_wild_battle else 208
+	switch_button.visible = is_wild_battle
+	_set_action_buttons_disabled(false)
+	_update_double_card_focus()
+
+
+func _clear_move_menu() -> void:
+	for child: Node in move_menu.get_children():
+		move_menu.remove_child(child)
+		child.queue_free()
+
+
+func _move_targets_foe(move: Dictionary) -> bool:
+	if String(move.get("damage_class", "")) != "Status":
+		return true
+	for key: String in ["condition", "target_stat_changes", "target_egg_group_condition", "weather_target_condition", "disable_last_move_turns", "torment_target", "force_random_opponent_switch", "counter_last_physical_damage", "copies_opponent_last_move"]:
+		if move.has(key):
+			return true
+	return move.get("scheduled_effect", {}).get("owner", "") == "target_battler"
+
+
+func _select_double_target(move: Dictionary, spent_move_id: String) -> void:
+	var targets := _living_slots(opponent_slots, opponent_party_hp)
+	if not _move_targets_foe(move) or targets.size() == 1:
+		_queue_double_move(move, spent_move_id, targets[0])
+		return
+	target_moves.clear()
+	for slot: int in targets:
+		target_moves[slot] = {"move": move, "spent": spent_move_id}
+	move_menu.hide()
+	message_label.show()
+	action_button.hide()
+	target_back_button.show()
+	command_prompt.text = "%s · %s\nChoose a target." % [player["name"], move["name"]]
+	_update_double_card_focus()
+
+
+func _choose_double_target(slot: int) -> void:
+	if target_moves.has(slot):
+		var command: Dictionary = target_moves[slot]
+		_queue_double_move(command.move, command.spent, slot)
+
+
+func _command_double_ally(slot: int) -> void:
+	if battle_over or double_resolving or forced_switch or not target_moves.is_empty():
+		return
+	if not _player_command_slots().has(slot):
+		return
+	double_input_slot = slot
+	_show_double_command_prompt()
+	_on_attack_pressed()
+
+
+func _update_double_card_focus() -> void:
+	var choosing_action := not double_resolving and not battle_over and not forced_switch and target_moves.is_empty()
+	var available_allies := _player_command_slots()
+	for card_index in double_panels.size():
+		var card: Button = double_panels[card_index]["panel"]
+		var can_target := card_index >= 2 and target_moves.has(card_index - 2)
+		var can_command := choosing_action and available_allies.has(card_index)
+		var current_actor := card_index == double_input_slot and not double_resolving and not battle_over
+		card.disabled = not (can_target or can_command)
+		card.focus_mode = Control.FOCUS_ALL if not card.disabled else Control.FOCUS_NONE
+		var border := CARD_HIGHLIGHT if current_actor else CARD_BORDER
+		card.add_theme_stylebox_override("disabled", _battle_panel_style(CARD_COLOR, border, 2 if current_actor else 1))
+		if card_index < 2:
+			card.add_theme_stylebox_override("normal", _battle_panel_style(CARD_COLOR, border, 2 if current_actor else 1))
+
+
+func _queue_double_move(move: Dictionary, spent_move_id: String, target: int) -> void:
+	var command_slots := _player_command_slots()
+	if double_resolving or forced_switch or battle_over or not command_slots.has(double_input_slot):
+		return
+	var slot := double_input_slot
+	double_commands = double_commands.filter(func(command: Dictionary) -> bool: return command.slot != slot)
+	double_commands.append(_double_command(true, slot, target, move, spent_move_id))
+	for next_slot: int in command_slots:
+		if not double_commands.any(func(command: Dictionary) -> bool: return command.slot == next_slot):
+			double_input_slot = next_slot
+			_show_double_command_prompt()
+			return
+	_resolve_double_turn()
+
+
+func _double_command(player_side: bool, slot: int, target: int, move: Dictionary, spent: String) -> Dictionary:
+	var index := player_slots[slot] if player_side else opponent_slots[slot]
+	var mon: Dictionary = battle_party[index] if player_side else opponent_party[index]
+	return {
+		"player_side": player_side, "slot": slot, "index": index, "target": target,
+		"move": move, "spent": spent, "speed": _effective_stat(mon, "speed"),
+		"priority": int(move.get("priority", 0)) + int(mon.get("next_move_priority", 0)), "tie": randf(),
+	}
+
+
+func _resolve_double_turn(action_log := "") -> void:
+	if battle_over or double_resolving:
+		return
+	double_resolving = true
+	target_moves.clear()
+	target_back_button.hide()
+	_update_double_card_focus()
+	move_menu.hide()
+	message_label.show()
+	message_label.text = action_log
+	action_button.show()
+	_set_action_buttons_disabled(true)
+	command_prompt.text = "Resolving turn…"
+	_process_scheduled_effects("start_of_turn")
+	var commands := double_commands.duplicate()
+	var companion_slot := player_slots.find(companion_party_index) if companion_party_index >= 0 else -1
+	if _living_slots(player_slots, party_hp).has(companion_slot):
+		commands.append(_double_ai_command(true, companion_slot, _living_slots(opponent_slots, opponent_party_hp)))
+	var player_targets := _living_slots(player_slots, party_hp)
+	if not player_targets.is_empty():
+		for slot: int in _living_slots(opponent_slots, opponent_party_hp):
+			commands.append(_double_ai_command(false, slot, player_targets))
+	commands.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.priority != b.priority:
+			return a.priority > b.priority
+		if a.speed != b.speed:
+			return a.speed > b.speed
+		return a.tie > b.tie
+	)
+	double_log = message_label.text
+	for command: Dictionary in commands:
+		await _execute_double_command(command)
+	message_label.text = double_log
+	_finish_double_turn()
+
+
+func _double_ai_command(player_side: bool, slot: int, targets: Array[int]) -> Dictionary:
+	var mon := battle_party[player_slots[slot]] if player_side else opponent_party[opponent_slots[slot]]
+	var target := -1 if targets.is_empty() else int(targets.pick_random())
+	var move_id := _choose_ai_move_id(mon, false)
+	var move: Dictionary = battle_data["moves"].get(move_id, {})
+	return _double_command(player_side, slot, target, move, move_id)
+
+
+func _execute_double_command(command: Dictionary) -> void:
+	var player_side: bool = command.player_side
+	var slots := player_slots if player_side else opponent_slots
+	var living := _living_slots(slots, party_hp if player_side else opponent_party_hp)
+	if not living.has(command.slot) or slots[command.slot] != command.index:
+		return
+	var targets := _living_slots(opponent_slots, opponent_party_hp) if player_side else _living_slots(player_slots, party_hp)
+	if targets.is_empty():
+		return
+	var target := int(command.target) if targets.has(command.target) else int(targets.pick_random())
+	_bind_double_combatants(command.slot if player_side else target, target if player_side else command.slot)
+	message_label.text = ""
+	var mon := player if player_side else opponent
+	if command.move.is_empty():
+		if _can_use_move(mon):
+			message_label.text = "%s had no move to use." % mon["name"]
+		_record_successful_move(mon, command.spent)
+	elif not _is_move_selectable(mon, command.spent):
+		message_label.text = "%s couldn't use %s." % [mon["name"], command.move["name"]]
+	elif player_side:
+		var move: Dictionary = command.move
+		if command.index == companion_party_index and bool(move.get("calls_random_move", false)):
+			move = _choose_random_called_move()
+		await _perform_player_attack(move, command.spent)
+	else:
+		await _perform_enemy_attack(false, command.spent)
+	if not message_label.text.strip_edges().is_empty():
+		double_log += ("\n" if not double_log.is_empty() else "") + message_label.text.strip_edges()
+		message_label.text = double_log
+		_cap_battle_log()
+		double_log = message_label.text
+		await get_tree().create_timer(BATTLE_SPEED.seconds(0.6)).timeout
+
+
+func _finish_double_turn() -> void:
+	_discard_fainted_effects()
+	_apply_end_turn_effects()
+	for player_side: bool in [true, false]:
+		var slots := player_slots if player_side else opponent_slots
+		var hp := party_hp if player_side else opponent_party_hp
+		var members := battle_party if player_side else opponent_party
+		for slot in slots.size():
+			var index := slots[slot]
+			if index < 0 or hp[index] > 0:
+				continue
+			var mon: Dictionary = members[index]
+			_remove_effects_owned_by(mon)
+			_clear_double_infatuation(player_side, index)
+			message_label.text += "\n%s fainted." % mon["name"]
+			if not player_side:
+				experience_earned += _experience_for(mon)
+			slots[slot] = -1
+			_refresh_double_slot(player_side, slot)
+	if _conscious_indices(party_hp).is_empty():
+		_end_battle("Every party member has fainted. You lose!")
+	elif _conscious_indices(opponent_party_hp).is_empty():
+		player_won = true
+		_end_battle("You win! The participants share %d EXP." % experience_earned)
+	else:
+		for slot in opponent_slots.size():
+			var reserves := _double_reserves(false)
+			if opponent_slots[slot] == -1 and not reserves.is_empty():
+				_replace_double_slot(false, slot, reserves[0])
+		_continue_double_replacements()
+
+
+func _double_reserves(player_side: bool) -> Array[int]:
+	var slots := player_slots if player_side else opponent_slots
+	var hp := party_hp if player_side else opponent_party_hp
+	return _conscious_indices(hp).filter(func(index: int) -> bool: return not slots.has(index) and (not player_side or index != companion_party_index))
+
+
+func _double_switch_options(player_side: bool) -> Array[int]:
+	if player_side and active_party_index == companion_party_index:
+		return []
+	return _double_reserves(player_side)
+
+
+func _switch_double_battler(player_side: bool, pass_modifiers: bool) -> void:
+	var reserves := _double_switch_options(player_side)
+	if reserves.is_empty():
+		return
+	var slots := player_slots if player_side else opponent_slots
+	var slot := slots.find(active_party_index if player_side else active_opponent_index)
+	var outgoing := player if player_side else opponent
+	var modifiers: Dictionary = outgoing["stat_modifiers"].duplicate()
+	_replace_double_slot(player_side, slot, int(reserves.pick_random()))
+	if pass_modifiers:
+		var incoming := player if player_side else opponent
+		incoming["stat_modifiers"] = modifiers
+		message_label.text += " It inherited %s's stat changes." % outgoing["name"]
+
+
+func _clear_double_infatuation(source_is_player: bool, source_index: int) -> void:
+	var side := "player" if source_is_player else "opponent"
+	var members := opponent_party if source_is_player else battle_party
+	for mon: Dictionary in members:
+		if mon["infatuation_source_side"] == side and mon["infatuation_source_index"] == source_index:
+			_clear_infatuation(mon)
+
+
+func _discard_fainted_effects() -> void:
+	for effect: Variant in battle_effects.duplicate():
+		if not effect.owner_battler.is_empty() and _double_art_of(effect.owner_battler) == null:
+			battle_effects.erase(effect)
+
+
+func _replace_double_slot(player_side: bool, slot: int, index: int) -> void:
+	var slots := player_slots if player_side else opponent_slots
+	var members := battle_party if player_side else opponent_party
+	if slots[slot] >= 0:
+		var outgoing: Dictionary = members[slots[slot]]
+		_remove_effects_owned_by(outgoing)
+		_clear_double_infatuation(player_side, slots[slot])
+		_clear_confusion(outgoing)
+		outgoing["light_exposed"] = false
+		outgoing["dark_exposed"] = false
+		outgoing["seeded_by_side"] = ""
+		for stat: String in COMBAT_STATS:
+			outgoing["stat_modifiers"][stat] = NEUTRAL_STAT_MODIFIER
+		_reset_switch_scoped_effects(outgoing)
+	slots[slot] = index
+	if player_side and not participating_party_indices.has(index):
+		participating_party_indices.append(index)
+	_bind_double_combatants(slot if player_side else -1, -1 if player_side else slot)
+	var incoming: Dictionary = members[index]
+	message_label.text += "\n%s sent out %s!" % ["You" if player_side else "The trainer", incoming["name"]]
+	_apply_weather_presence_condition(incoming, player_side)
+	_refresh_double_slot(player_side, slot)
+
+
+func _continue_double_replacements() -> void:
+	double_replacement_slot = player_slots.find(-1)
+	if is_wild_battle and double_replacement_slot == 1:
+		double_replacement_slot = -1
+	if double_replacement_slot >= 0 and not _double_reserves(true).is_empty():
+		forced_switch = true
+		command_prompt.text = "Choose a replacement."
+		_show_switch_choices()
+		return
+	forced_switch = false
+	switch_panel.hide()
+	_cap_battle_log()
+	double_log = message_label.text
+	_begin_double_commands()
+
+
+func _refresh_double_slot(player_side: bool, slot: int) -> void:
+	var parts := double_panels[slot + (0 if player_side else 2)]
+	var index := player_slots[slot] if player_side else opponent_slots[slot]
+	parts["panel"].visible = index >= 0
+	parts["square"].visible = index >= 0
+	if index < 0:
+		return
+	var mon := battle_party[index] if player_side else opponent_party[index]
+	if player_side:
+		var badge := parts["panel"].get_node("CombatantHotkey") as Label
+		badge.text = "AI" if index == companion_party_index else str(slot + 1)
+	_set_fakemon_art(parts["square"], mon, "Player" if player_side else "Wild")
+	_update_double_hp()
+
+
+func _update_double_hp() -> void:
+	for player_side: bool in [true, false]:
+		var slots := player_slots if player_side else opponent_slots
+		var hp := party_hp if player_side else opponent_party_hp
+		var members := battle_party if player_side else opponent_party
+		for slot in slots.size():
+			var index := slots[slot]
+			if index < 0:
+				continue
+			var mon: Dictionary = members[index]
+			var parts := double_panels[slot + (0 if player_side else 2)]
+			_update_combatant_card(parts, mon, hp[index])
+			parts["square"].visible = hp[index] > 0
+
+
 func _on_attack_pressed() -> void:
-	if battle_over:
+	if battle_over or (is_double_battle and not _player_command_slots().has(double_input_slot)):
 		return
 	if String(player.get("condition", "")) == "Confusion":
 		var random_move_id := _choose_confused_move_id(player)
 		if random_move_id.is_empty():
 			message_label.text = "%s is confused, but has no usable move! " % player["name"]
+			if is_double_battle:
+				_queue_double_move({}, "", -1)
 			return
 		message_label.text = "%s is confused and chose a move at random! " % player["name"]
 		_resolve_player_move(random_move_id)
 		return
+	command_prompt.text = "Choose a move for %s." % player["name"]
 	_show_move_menu()
 
 
 func _show_move_menu() -> void:
-	for child in move_menu.get_children():
-		child.queue_free()
+	_clear_move_menu()
+	(move_menu.get_parent() as ScrollContainer).scroll_vertical = 0
 	current_move_ids.clear()
+	var has_usable_move := false
 	for move_id: String in player["moves"]:
 		current_move_ids.append(move_id)
 		var move: Dictionary = battle_data["moves"][move_id]
 		var choice := Button.new()
 		var class_label: String = String({"Physical": "Phys", "Special": "Spec", "Status": "Status"}.get(String(move["damage_class"]), String(move["damage_class"])))
-		choice.text = "[%d] %s | %s | %s%s" % [current_move_ids.size(), move["name"], move["type"], class_label, "" if int(move["power"]) == 0 else " | P%d" % move["power"]]
-		choice.custom_minimum_size = Vector2(275, 28)
+		choice.text = "%s  ·  %s  ·  %s%s" % [move["name"], move["type"], class_label, "" if int(move["power"]) == 0 else "  ·  P%d" % move["power"]]
+		choice.custom_minimum_size = Vector2(304, 25)
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		choice.add_theme_font_size_override("font_size", 13)
 		choice.pressed.connect(_on_move_selected.bind(move_id))
 		choice.disabled = not _is_move_selectable(player, move_id)
+		has_usable_move = has_usable_move or not choice.disabled
 		if choice.disabled:
 			choice.tooltip_text = _move_unavailable_reason(player, move_id)
-		_add_move_effectiveness_indicator(choice, move)
+		if not is_double_battle:
+			_add_move_effectiveness_indicator(choice, move)
 		move_menu.add_child(choice)
 	_add_move_menu_cancel_button()
+	if is_double_battle and not has_usable_move:
+		var pass_button := Button.new()
+		pass_button.text = "Pass turn"
+		pass_button.pressed.connect(_queue_double_move.bind({}, "", -1))
+		move_menu.add_child(pass_button)
 	message_label.hide()
 	move_menu.show()
+	_focus_first_battle_choice(move_menu)
 	_set_action_buttons_disabled(true)
 
 
@@ -669,8 +1256,9 @@ func _on_move_selected(move_id: String) -> void:
 
 
 func _show_called_move_menu(caller_id: String) -> void:
-	for child in move_menu.get_children():
-		child.queue_free()
+	_clear_move_menu()
+	if is_double_battle:
+		current_move_ids.clear()
 	var available: Array[String] = []
 	for learn_entry: Dictionary in player.get("learnset", []):
 		if int(learn_entry.get("level", 1)) > int(player["level"]):
@@ -682,6 +1270,9 @@ func _show_called_move_menu(caller_id: String) -> void:
 			continue
 		available.append(candidate_id)
 	if available.is_empty():
+		if is_double_battle:
+			_queue_double_move({}, caller_id, -1)
+			return
 		move_menu.hide()
 		message_label.show()
 		message_label.text = "%s used %s, but it could not recall an eligible move! " % [player["name"], battle_data["moves"][caller_id]["name"]]
@@ -696,12 +1287,21 @@ func _show_called_move_menu(caller_id: String) -> void:
 		choice.pressed.connect(_on_called_move_selected.bind(caller_id, candidate_id))
 		move_menu.add_child(choice)
 	_add_move_menu_cancel_button()
+	_focus_first_battle_choice(move_menu)
+
+
+func _focus_first_battle_choice(menu: Control) -> void:
+	for child: Node in menu.get_children():
+		if child is Button and not child.disabled:
+			child.grab_focus()
+			return
 
 
 func _add_move_menu_cancel_button() -> void:
 	var cancel := Button.new()
 	cancel.text = "[Esc] Back"
-	cancel.custom_minimum_size = Vector2(275, 28)
+	cancel.custom_minimum_size = Vector2(304, 25)
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cancel.pressed.connect(_cancel_action_selection)
 	move_menu.add_child(cancel)
 
@@ -709,10 +1309,14 @@ func _add_move_menu_cancel_button() -> void:
 func _cancel_action_selection() -> void:
 	if battle_over or forced_switch:
 		return
+	if is_double_battle:
+		_show_double_command_prompt()
+		return
 	move_menu.hide()
 	switch_panel.hide()
 	message_label.show()
 	message_label.text = "Choose an action."
+	command_prompt.text = "Command %s" % player["name"]
 	_set_action_buttons_disabled(false)
 
 
@@ -725,6 +1329,9 @@ func _resolve_player_move(move_id: String, spent_move_id: String = "") -> void:
 
 
 func _resolve_player_move_definition(selected_move: Dictionary, spent_move_id: String) -> void:
+	if is_double_battle:
+		_select_double_target(selected_move, spent_move_id)
+		return
 	_process_scheduled_effects("start_of_turn")
 	move_menu.hide()
 	message_label.show()
@@ -765,11 +1372,10 @@ func _perform_player_attack(move: Dictionary, move_id: String = "") -> bool:
 		message_label.text = "%s used %s, but it failed because no other conscious party member could switch in! " % [player["name"], move["name"]]
 		_apply_burn_after_move(true)
 		_update_hp_ui()
-		return _finish_turn_conditions() if player_hp == 0 else false
+		return _finish_turn_conditions() if not is_double_battle and player_hp == 0 else false
 	if String(move["damage_class"]) == "Status":
 		message_label.text += " %s used %s! " % [player["name"], move["name"]]
-		await _animate_move_to_impact(move, player_square, opponent_square)
-		_record_received_move(opponent, player, move, 0)
+		await _animate_status_move(move, true)
 		if bool(move.get("force_random_opponent_switch", false)):
 			if _apply_whirlwind(true):
 				return true
@@ -779,7 +1385,9 @@ func _perform_player_attack(move: Dictionary, move_id: String = "") -> bool:
 		_create_scheduled_effect_from_move(move, player, opponent, true)
 		_apply_burn_after_move(true)
 		_update_hp_ui()
-		return _finish_turn_conditions() if player_hp == 0 else false
+		if is_double_battle and bool(move.get("random_party_switch", false)) and player_hp > 0:
+			_random_switch_player(bool(move.get("passes_stat_modifiers", false)))
+		return _finish_turn_conditions() if not is_double_battle and player_hp == 0 else false
 	var result: Dictionary
 	if bool(opponent.get("protected", false)):
 		await _animate_move_to_impact(move, player_square, opponent_square, "hit_1")
@@ -803,6 +1411,8 @@ func _perform_player_attack(move: Dictionary, move_id: String = "") -> bool:
 	_update_hp_ui()
 	if bool(move.get("random_party_switch", false)) and player_hp > 0:
 		_random_switch_player(bool(move.get("passes_stat_modifiers", false)))
+	if is_double_battle:
+		return false
 	if opponent_hp == 0:
 		return _finish_turn_conditions()
 	if player_hp == 0:
@@ -810,11 +1420,17 @@ func _perform_player_attack(move: Dictionary, move_id: String = "") -> bool:
 	return false
 
 
-func _choose_enemy_move_id() -> String:
-	var opponent_move_ids: Array = opponent["moves"]
-	var available_move_ids := opponent_move_ids.filter(func(id: String) -> bool: return _is_move_selectable(opponent, id) and _move_condition_is_met(opponent, battle_data["moves"][id]))
+func _choose_enemy_move_id(allow_unavailable := true) -> String:
+	return _choose_ai_move_id(opponent, allow_unavailable)
+
+
+func _choose_ai_move_id(mon: Dictionary, allow_unavailable: bool) -> String:
+	var move_ids: Array = mon["moves"]
+	var available_move_ids := move_ids.filter(func(id: String) -> bool: return _is_move_selectable(mon, id))
 	if available_move_ids.is_empty():
-		available_move_ids = opponent_move_ids
+		if not allow_unavailable:
+			return ""
+		available_move_ids = move_ids
 	return String(available_move_ids.pick_random())
 
 
@@ -862,7 +1478,7 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 			return false
 		message_label.text = "%s used Mimic and copied %s! " % [opponent["name"], copied_move["name"]]
 		move = copied_move
-	if bool(move.get("random_party_switch", false)):
+	if bool(move.get("random_party_switch", false)) and (not is_double_battle or _double_reserves(false).is_empty()):
 		message_label.text = "%s used %s, but it failed because no other conscious party member could switch in! " % [opponent["name"], move["name"]]
 		_apply_burn_after_move(false)
 		_update_hp_ui()
@@ -873,8 +1489,7 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 		return false
 	if String(move["damage_class"]) == "Status":
 		message_label.text += " %s used %s! " % [opponent["name"], move["name"]]
-		await _animate_move_to_impact(move, opponent_square, player_square)
-		_record_received_move(player, opponent, move, 0)
+		await _animate_status_move(move, false)
 		if bool(move.get("force_random_opponent_switch", false)):
 			if _apply_whirlwind(false):
 				return true
@@ -885,6 +1500,8 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 		_create_scheduled_effect_from_move(move, opponent, player, false)
 		_apply_burn_after_move(false)
 		_update_hp_ui()
+		if is_double_battle and bool(move.get("random_party_switch", false)) and opponent_hp > 0:
+			_switch_double_battler(false, bool(move.get("passes_stat_modifiers", false)))
 		if end_turn:
 			if _finish_turn_conditions():
 				return true
@@ -907,10 +1524,14 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 	_apply_after_damage_effects(opponent, player, move, false, int(result["damage"]))
 	_create_scheduled_effect_from_move(move, opponent, player, false)
 	if bool(move.get("cleanse_user_party", false)):
-		_cleanse_party([opponent])
+		_cleanse_party(opponent_party if is_double_battle else [opponent])
 	_apply_condemned_backlash(opponent, false, move)
 	_apply_burn_after_move(false)
 	_update_hp_ui()
+	if is_double_battle:
+		if bool(move.get("random_party_switch", false)) and opponent_hp > 0:
+			_switch_double_battler(false, bool(move.get("passes_stat_modifiers", false)))
+		return false
 	if player_hp == 0:
 		return _finish_turn_conditions()
 	if opponent_hp == 0:
@@ -920,6 +1541,16 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 			return true
 		_set_action_buttons_disabled(false)
 	return false
+
+
+func _animate_status_move(move: Dictionary, player_side: bool) -> void:
+	var caster := player_square if player_side else opponent_square
+	var target := opponent_square if player_side else player_square
+	if is_double_battle and not _move_targets_foe(move):
+		await _animate_move_to_impact(move, caster, caster)
+		return
+	await _animate_move_to_impact(move, caster, target)
+	_record_received_move(opponent if player_side else player, player if player_side else opponent, move, 0)
 
 
 func _ensure_condition_fields(mon: Dictionary) -> void:
@@ -1276,16 +1907,18 @@ func _set_weather(weather_name: String) -> void:
 	var weather_data: Dictionary = battle_data.get("weather", {}).get(weather_name, {})
 	weather_turns_remaining = int(weather_data.get("duration", 3))
 	if weather_name == "Fey Gardens":
-		player["fey_infatuation_bonus_used"] = false
-		opponent["fey_infatuation_bonus_used"] = false
+		for mon: Dictionary in _field_members(true) + _field_members(false):
+			mon["fey_infatuation_bonus_used"] = false
 	message_label.text += " The weather became %s! " % weather_name
 	if bool(weather_data.get("reset_stats_and_conditions_on_activation", false)):
 		_reset_all_stat_changes()
-		_remove_all_removable_conditions(player)
-		_remove_all_removable_conditions(opponent)
+		for mon: Dictionary in _field_members(true) + _field_members(false):
+			_remove_all_removable_conditions(mon)
 		message_label.text += " The winds swept away every condition. "
-	_apply_weather_presence_condition(player, true)
-	_apply_weather_presence_condition(opponent, false)
+	for player_side: bool in [true, false]:
+		for mon: Dictionary in _field_members(player_side):
+			if not is_double_battle or _mon_hp(mon, player_side) > 0:
+				_apply_weather_presence_condition(mon, player_side)
 	weather_visuals.show_weather(weather, weather_turns_remaining)
 
 
@@ -1338,6 +1971,13 @@ func _apply_nest(mon: Dictionary, player_side: bool) -> void:
 
 
 func _heal_mon(mon: Dictionary, amount: int, player_side: bool) -> void:
+	if is_double_battle:
+		var old_hp := _mon_hp(mon, player_side)
+		if old_hp > 0:
+			var next_hp := mini(int(mon["max_hp"]), old_hp + amount)
+			_write_double_hp(mon, next_hp, player_side)
+			message_label.text += " %s restored %d HP. " % [mon["name"], next_hp - old_hp]
+		return
 	if player_side:
 		var old_hp := player_hp
 		player_hp = mini(int(mon["max_hp"]), player_hp + amount)
@@ -1357,7 +1997,7 @@ func _apply_cannot_faint(mon: Dictionary, turns: int) -> void:
 
 
 func _reset_all_stat_changes() -> void:
-	for mon: Dictionary in [player, opponent]:
+	for mon: Dictionary in _field_members(true) + _field_members(false):
 		for stat: String in COMBAT_STATS:
 			mon["stat_modifiers"][stat] = NEUTRAL_STAT_MODIFIER
 	message_label.text += " All stat changes were reset. "
@@ -1459,6 +2099,12 @@ func _apply_whirlwind(user_is_player: bool = true) -> bool:
 		escaped = true
 		_end_battle("The wild battle ended in a whirlwind! ")
 		return true
+	if is_double_battle:
+		if _double_switch_options(not user_is_player).is_empty():
+			message_label.text += " But it failed because there was no conscious reserve. "
+		else:
+			_switch_double_battler(not user_is_player, false)
+		return false
 	if user_is_player:
 		var available := _available_opponent_switch_indices()
 		if available.is_empty():
@@ -1553,7 +2199,7 @@ func _try_inflict_condition(target: Dictionary, move: Dictionary, source: Dictio
 		target["infatuation_stacks"] = mini(maximum, int(target.get("infatuation_stacks", 0)) + added_stacks)
 		target["infatuation_source_gender"] = String(source.get("gender", "Genderless"))
 		target["infatuation_source_side"] = "player" if source_is_player else "opponent"
-		target["infatuation_source_index"] = active_party_index if source_is_player else -1
+		target["infatuation_source_index"] = _party_index_of(source, source_is_player) if is_double_battle else (active_party_index if source_is_player else -1)
 		message_label.text += " %s gained Infatuation stack %d! " % [target["name"], target["infatuation_stacks"]]
 		return
 	if not String(target.get("condition", "")).is_empty():
@@ -1627,10 +2273,12 @@ func _apply_burn_after_move(player_side: bool) -> void:
 
 
 func _apply_hp_damage(mon: Dictionary, amount: int, player_side: bool) -> int:
-	var current_hp := player_hp if player_side else opponent_hp
+	var current_hp := _mon_hp(mon, player_side)
 	var minimum_hp := 1 if int(mon.get("cannot_faint_turns", 0)) > 0 and current_hp > 0 else 0
 	var next_hp := maxi(minimum_hp, current_hp - maxi(0, amount))
-	if player_side:
+	if is_double_battle:
+		_write_double_hp(mon, next_hp, player_side)
+	elif player_side:
 		player_hp = next_hp
 		party_hp[active_party_index] = player_hp
 	else:
@@ -1638,6 +2286,48 @@ func _apply_hp_damage(mon: Dictionary, amount: int, player_side: bool) -> int:
 		if active_opponent_index < opponent_party_hp.size():
 			opponent_party_hp[active_opponent_index] = opponent_hp
 	return current_hp - next_hp
+
+
+func _party_index_of(mon: Dictionary, player_side: bool) -> int:
+	var members := battle_party if player_side else opponent_party
+	for index in members.size():
+		if is_same(mon, members[index]):
+			return index
+	return -1
+
+
+func _field_members(player_side: bool) -> Array[Dictionary]:
+	if not is_double_battle:
+		return [player if player_side else opponent]
+	var members := battle_party if player_side else opponent_party
+	var slots := player_slots if player_side else opponent_slots
+	var field_members: Array[Dictionary] = []
+	for index: int in slots:
+		if index >= 0:
+			field_members.append(members[index])
+	return field_members
+
+
+func _mon_hp(mon: Dictionary, player_side: bool) -> int:
+	if not is_double_battle:
+		return player_hp if player_side else opponent_hp
+	var index := _party_index_of(mon, player_side)
+	var hp := party_hp if player_side else opponent_party_hp
+	return hp[index] if index >= 0 else 0
+
+
+func _write_double_hp(mon: Dictionary, next_hp: int, player_side: bool) -> void:
+	var index := _party_index_of(mon, player_side)
+	if index < 0:
+		return
+	if player_side:
+		party_hp[index] = next_hp
+		if index == active_party_index:
+			player_hp = next_hp
+	else:
+		opponent_party_hp[index] = next_hp
+		if index == active_opponent_index:
+			opponent_hp = next_hp
 
 
 func _apply_recoil(mon: Dictionary, player_side: bool, fraction: float) -> void:
@@ -1746,34 +2436,13 @@ func _apply_random_secondary_condition(target: Dictionary, source: Dictionary, m
 func _burn_non_active_user_party() -> void:
 	var burn_move := {"condition": "Burned", "condition_chance": 1.0}
 	for index in battle_party.size():
-		if index == active_party_index or party_hp[index] <= 0:
+		if index == active_party_index or party_hp[index] <= 0 or (is_double_battle and player_slots.has(index)):
 			continue
 		_try_inflict_condition(battle_party[index], burn_move, player, true)
 
 
 func _finish_turn_conditions() -> bool:
-	_process_scheduled_effects("end_of_turn")
-	_apply_progressive_weather_healing()
-	_apply_rootmind_healing()
-	_apply_seeded_drain()
-	var player_condition_data: Dictionary = battle_data["conditions"].get(String(player.get("condition", "")), {})
-	if player_condition_data.has("end_turn_hp_fraction") and player_hp > 0:
-		var poison_fraction := float(player_condition_data["end_turn_hp_fraction"])
-		var player_damage := maxi(1, int(floor(float(player["max_hp"]) * poison_fraction)))
-		_apply_hp_damage(player, player_damage, true)
-		message_label.text += " %s lost %d HP from %s. " % [player["name"], player_damage, String(player.get("condition", "")).to_lower()]
-	var opponent_condition_data: Dictionary = battle_data["conditions"].get(String(opponent.get("condition", "")), {})
-	if opponent_condition_data.has("end_turn_hp_fraction") and opponent_hp > 0:
-		var poison_fraction := float(opponent_condition_data["end_turn_hp_fraction"])
-		var opponent_damage := maxi(1, int(floor(float(opponent["max_hp"]) * poison_fraction)))
-		_apply_hp_damage(opponent, opponent_damage, false)
-		message_label.text += " %s lost %d HP from %s. " % [opponent["name"], opponent_damage, String(opponent.get("condition", "")).to_lower()]
-	player["protected"] = false
-	opponent["protected"] = false
-	_tick_temporary_state(player)
-	_tick_temporary_state(opponent)
-	_advance_weather()
-	_update_hp_ui()
+	_apply_end_turn_effects()
 	if opponent_hp == 0:
 		_remove_effects_owned_by(opponent)
 		var fainted_name := String(opponent["name"])
@@ -1792,10 +2461,35 @@ func _finish_turn_conditions() -> bool:
 	return false
 
 
+func _apply_end_turn_effects() -> void:
+	_process_scheduled_effects("end_of_turn")
+	_apply_progressive_weather_healing()
+	_apply_rootmind_healing()
+	if not is_double_battle:
+		_apply_seeded_drain()
+	for player_side: bool in [true, false]:
+		for mon: Dictionary in _field_members(player_side):
+			var condition := String(mon.get("condition", ""))
+			var condition_data: Dictionary = battle_data["conditions"].get(condition, {})
+			if condition_data.has("end_turn_hp_fraction") and _mon_hp(mon, player_side) > 0:
+				var damage := maxi(1, int(floor(float(mon["max_hp"]) * float(condition_data["end_turn_hp_fraction"]))))
+				_apply_hp_damage(mon, damage, player_side)
+				message_label.text += " %s lost %d HP from %s. " % [mon["name"], damage, condition.to_lower()]
+	for mon: Dictionary in _field_members(true) + _field_members(false):
+		mon["protected"] = false
+		if is_double_battle:
+			mon["flinched"] = false
+		_tick_temporary_state(mon)
+	_advance_weather()
+	_update_hp_ui()
+
+
 func _create_scheduled_effect_from_move(move: Dictionary, source: Dictionary, target: Dictionary, source_is_player: bool) -> Variant:
 	var recipe_value: Variant = move.get("scheduled_effect")
 	if not recipe_value is Dictionary:
 		return null
+	if is_double_battle and not _move_targets_foe(move):
+		target = source
 	var recipe := recipe_value as Dictionary
 	var owner_kind := String(recipe.get("owner", ""))
 	var owner_key := "battle"
@@ -1824,6 +2518,8 @@ func _battler_effect_key(mon: Dictionary, player_side: bool) -> String:
 
 func _process_scheduled_effects(phase: String) -> void:
 	for effect: Variant in battle_effects.duplicate():
+		if is_double_battle and (not battle_effects.has(effect) or (not effect.owner_battler.is_empty() and _double_art_of(effect.owner_battler) == null)):
+			continue
 		if effect.trigger != StringName(phase):
 			continue
 		if effect.remaining_delay > 0:
@@ -1853,6 +2549,13 @@ func _play_scheduled_effect_animation(effect: Variant) -> void:
 	var recipient_is_player: bool = is_same(animation_recipient, player)
 	var caster := player_square if is_same(effect.source_battler, player) else opponent_square
 	var target_art := player_square if recipient_is_player else opponent_square
+	if is_double_battle:
+		target_art = _double_art_of(animation_recipient)
+		if target_art == null:
+			return
+		caster = _double_art_of(effect.source_battler)
+		if caster == null:
+			caster = target_art
 	var context := battle_animator._create_context(caster, target_art)
 	battle_animator.play_definition(String(effect.animation_id), context)
 
@@ -1873,15 +2576,34 @@ func _execute_scheduled_payload(effect: Variant) -> void:
 	if recipient.is_empty():
 		return
 	var recipient_is_player: bool = is_same(recipient, player)
+	if is_double_battle:
+		if _double_art_of(recipient) == null:
+			return
+		recipient_is_player = _party_index_of(recipient, true) >= 0
+	var source_is_player := not recipient_is_player
+	if is_double_battle:
+		source_is_player = _party_index_of(effect.source_battler, true) >= 0
 	match String(effect.payload.get("kind", "")):
 		"heal": _heal_mon(recipient, _scheduled_hp_amount(recipient, effect.payload), recipient_is_player)
 		"damage": _apply_hp_damage(recipient, _scheduled_hp_amount(recipient, effect.payload), recipient_is_player)
-		"condition": _try_inflict_condition(recipient, {"condition": String(effect.payload.get("condition", "")), "condition_chance": float(effect.payload.get("chance", 1.0))}, effect.source_battler, not recipient_is_player)
+		"condition": _try_inflict_condition(recipient, {"condition": String(effect.payload.get("condition", "")), "condition_chance": float(effect.payload.get("chance", 1.0))}, effect.source_battler, source_is_player)
 		"stat_change":
 			var changes: Array = effect.payload.get("changes", [])
 			if changes.is_empty() and effect.payload.has("stat"):
 				changes = [{"stat": effect.payload["stat"], "amount": effect.payload.get("amount", 0.0)}]
 			_apply_stat_changes(recipient, changes)
+
+
+func _double_art_of(mon: Dictionary) -> TextureRect:
+	for player_side: bool in [true, false]:
+		var index := _party_index_of(mon, player_side)
+		if index < 0 or _mon_hp(mon, player_side) <= 0:
+			continue
+		var slots := player_slots if player_side else opponent_slots
+		var slot := slots.find(index)
+		if slot >= 0:
+			return double_panels[slot + (0 if player_side else 2)]["square"]
+	return null
 
 
 func _scheduled_hp_amount(mon: Dictionary, payload_data: Dictionary) -> int:
@@ -1919,10 +2641,7 @@ func _apply_rootmind_healing() -> void:
 	if weather != "Rootmind":
 		return
 	var fraction := float(battle_data["weather"]["Rootmind"].get("plant_end_turn_heal_fraction", 0.0625))
-	if player_hp > 0 and _fakemon_types(player).has("Plant"):
-		_heal_fixed_max_hp(player, fraction, true)
-	if opponent_hp > 0 and _fakemon_types(opponent).has("Plant"):
-		_heal_fixed_max_hp(opponent, fraction, false)
+	_heal_field_type("Plant", fraction)
 
 
 func _apply_progressive_weather_healing() -> void:
@@ -1935,10 +2654,14 @@ func _apply_progressive_weather_healing() -> void:
 		return
 	var elapsed_turn := int(weather_data.get("duration", 3)) - weather_turns_remaining
 	var fraction := float(fractions[clampi(elapsed_turn, 0, fractions.size() - 1)])
-	if player_hp > 0 and _fakemon_types(player).has(healing_type):
-		_heal_fixed_max_hp(player, fraction, true)
-	if opponent_hp > 0 and _fakemon_types(opponent).has(healing_type):
-		_heal_fixed_max_hp(opponent, fraction, false)
+	_heal_field_type(healing_type, fraction)
+
+
+func _heal_field_type(healing_type: String, fraction: float) -> void:
+	for player_side: bool in [true, false]:
+		for mon: Dictionary in _field_members(player_side):
+			if _mon_hp(mon, player_side) > 0 and _fakemon_types(mon).has(healing_type):
+				_heal_fixed_max_hp(mon, fraction, player_side)
 
 
 func _advance_weather() -> void:
@@ -1978,7 +2701,8 @@ func _handle_player_faint() -> bool:
 	capture_button.disabled = true
 	run_button.disabled = true
 	switch_button.disabled = false
-	switch_button.text = "[3/S] Switch!"
+	switch_button.text = "Switch!"
+	command_prompt.text = "Choose a replacement."
 	message_label.text += "\n%s fainted. Switch to a conscious party member. " % player["name"]
 	return true
 
@@ -1990,20 +2714,27 @@ func _on_switch_pressed() -> void:
 		message_label.text = "%s cannot switch voluntarily! " % player["name"]
 		return
 	_show_switch_choices()
+	if is_double_battle and is_wild_battle:
+		_set_action_buttons_disabled(true)
 
 
 func _show_switch_choices() -> void:
-	for child in switch_list.get_children():
+	for child: Node in switch_list.get_children():
+		switch_list.remove_child(child)
 		child.queue_free()
 	var title := Label.new()
 	title.text = "Choose a conscious Fakemon"
 	switch_list.add_child(title)
+	var reserves := _double_reserves(true) if is_double_battle else []
 	for index in battle_party.size():
 		var mon: Dictionary = battle_party[index]
 		var choice := Button.new()
 		var status := _condition_display(mon)
-		choice.text = "[%d] %s  Lv.%d  HP %d/%d  %s" % [index + 1, mon["name"], mon["level"], party_hp[index], mon["max_hp"], status]
-		choice.disabled = index == active_party_index or party_hp[index] <= 0
+		choice.text = "%s  ·  %d/%d HP" % [mon["name"], party_hp[index], mon["max_hp"]]
+		choice.tooltip_text = "Lv. %d · %s" % [mon["level"], status]
+		choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		choice.add_theme_font_size_override("font_size", 14)
+		choice.disabled = not reserves.has(index) if is_double_battle else index == active_party_index or party_hp[index] <= 0
 		choice.pressed.connect(_select_battle_party_mon.bind(index))
 		switch_list.add_child(choice)
 	if not forced_switch:
@@ -2012,11 +2743,22 @@ func _show_switch_choices() -> void:
 		cancel.pressed.connect(_cancel_action_selection)
 		switch_list.add_child(cancel)
 	switch_panel.show()
+	_focus_first_battle_choice(switch_list)
 	action_button.disabled = true
 	capture_button.disabled = true
 
 
 func _select_battle_party_mon(next_index: int) -> void:
+	if is_double_battle:
+		if forced_switch and double_replacement_slot >= 0 and _double_reserves(true).has(next_index):
+			_replace_double_slot(true, double_replacement_slot, next_index)
+			_continue_double_replacements()
+		elif is_wild_battle and switch_panel.visible and _double_reserves(true).has(next_index):
+			message_label.text = ""
+			_replace_double_slot(true, double_input_slot, next_index)
+			switch_panel.hide()
+			_resolve_double_turn(message_label.text.strip_edges())
+		return
 	if next_index < 0 or next_index >= battle_party.size() or party_hp[next_index] <= 0 or next_index == active_party_index:
 		return
 	var was_forced := forced_switch
@@ -2032,7 +2774,7 @@ func _select_battle_party_mon(next_index: int) -> void:
 	player = battle_party[active_party_index]
 	player_hp = party_hp[active_party_index]
 	forced_switch = false
-	switch_button.text = "[3/S] Switch"
+	switch_button.text = "Switch"
 	switch_panel.hide()
 	_update_active_player_ui()
 	message_label.text = "Go, %s! " % player["name"]
@@ -2085,6 +2827,8 @@ func _switch_opponent(next_index: int, forced_by_move: bool) -> void:
 
 
 func _available_random_switch_indices() -> Array[int]:
+	if is_double_battle:
+		return _double_switch_options(true)
 	var available: Array[int] = []
 	for index in battle_party.size():
 		if index != active_party_index and party_hp[index] > 0:
@@ -2093,6 +2837,9 @@ func _available_random_switch_indices() -> Array[int]:
 
 
 func _random_switch_player(pass_stat_modifiers: bool) -> void:
+	if is_double_battle:
+		_switch_double_battler(true, pass_stat_modifiers)
+		return
 	var available := _available_random_switch_indices()
 	if available.is_empty():
 		return
@@ -2127,11 +2874,15 @@ func _set_action_buttons_disabled(disabled: bool) -> void:
 	action_button.disabled = disabled
 	capture_button.disabled = disabled
 	switch_button.disabled = disabled or _next_available_party_index() == -1 or ((paralyzed or switch_blocked) and not forced_switch)
+	if is_double_battle:
+		switch_button.disabled = disabled or _double_reserves(true).is_empty() or ((paralyzed or switch_blocked) and not forced_switch)
 	run_button.disabled = disabled or not is_wild_battle or paralyzed
+	if not disabled and not is_double_battle:
+		command_prompt.text = "Command %s" % player["name"]
 
 
 func _on_capture_pressed() -> void:
-	if battle_over:
+	if battle_over or (is_double_battle and (not is_wild_battle or capture_button.disabled)):
 		return
 	_set_action_buttons_disabled(true)
 	if not is_wild_battle:
@@ -2149,12 +2900,15 @@ func _on_capture_pressed() -> void:
 		_end_battle("Captured %s!" % opponent["name"])
 		return
 	message_label.text = "%s broke free! Your action was used. " % opponent["name"]
+	if is_double_battle:
+		_resolve_double_turn(message_label.text)
+		return
 	await get_tree().create_timer(BATTLE_SPEED.seconds(0.8)).timeout
 	_enemy_turn()
 
 
 func _on_run_pressed() -> void:
-	if battle_over or not is_wild_battle or String(player.get("condition", "")) == "Paralyzed":
+	if battle_over or not is_wild_battle or (is_double_battle and run_button.disabled) or String(player.get("condition", "")) == "Paralyzed":
 		return
 	_set_action_buttons_disabled(true)
 	run_attempts += 1
@@ -2164,12 +2918,19 @@ func _on_run_pressed() -> void:
 		_end_battle("Got away safely!")
 		return
 	message_label.text = "Couldn't escape! The wild Fakemon gets its turn. "
+	if is_double_battle:
+		_resolve_double_turn(message_label.text)
+		return
 	await get_tree().create_timer(BATTLE_SPEED.seconds(0.8)).timeout
 	_enemy_turn()
 
 
 func _calculate_experience_reward() -> int:
-	return maxi(1, int(float(opponent["base_exp"]) * float(opponent["level"]) / 7.0))
+	return _experience_for(opponent)
+
+
+func _experience_for(mon: Dictionary) -> int:
+	return maxi(1, int(float(mon["base_exp"]) * float(mon["level"]) / 7.0))
 
 
 func _calculate_damage(attacker: Dictionary, defender: Dictionary, move: Dictionary) -> Dictionary:
@@ -2365,16 +3126,24 @@ func _attack_message(attacker: Dictionary, move: Dictionary, result: Dictionary)
 
 func _update_hp_ui() -> void:
 	_cap_battle_log()
-	player_hp_bar.max_value = player["max_hp"]
-	player_hp_bar.value = player_hp
+	if is_double_battle:
+		_update_double_hp()
+		return
+	_update_combatant_card(single_panels[0], player, player_hp)
+	_update_combatant_card(single_panels[1], opponent, opponent_hp)
 	var current_exp := int(player.get("experience", int(pow(float(player["level"]), 3.0))))
 	var next_exp := int(pow(float(int(player["level"]) + 1), 3.0))
-	var player_status := _condition_display(player)
-	player_hp_label.text = "%d / %d    EXP %d / %d    %s" % [player_hp, player["max_hp"], current_exp, next_exp, player_status]
-	opponent_hp_bar.max_value = opponent["max_hp"]
-	opponent_hp_bar.value = opponent_hp
-	var opponent_status := _condition_display(opponent)
-	opponent_hp_label.text = "%d / %d    %s" % [opponent_hp, opponent["max_hp"], opponent_status]
+	single_panels[0]["details"].text = "%s  ·  %s  ·  EXP %d/%d" % [_type_display(player), player["gender"], current_exp, next_exp]
+	var party_text := "" if is_wild_battle or opponent_party.size() <= 1 else "  ·  %d/%d" % [active_opponent_index + 1, opponent_party.size()]
+	single_panels[1]["details"].text = "%s  ·  %s%s" % [_type_display(opponent), opponent["gender"], party_text]
+
+
+func _update_combatant_card(parts: Dictionary, mon: Dictionary, hp: int) -> void:
+	parts["name"].text = mon["name"]
+	parts["level"].text = "Lv. %d" % mon["level"]
+	parts["bar"].max_value = mon["max_hp"]
+	parts["bar"].value = hp
+	parts["hp"].text = "%d / %d  ·  %s" % [hp, mon["max_hp"], _condition_display(mon)]
 
 
 func _cap_battle_log() -> void:
@@ -2407,19 +3176,14 @@ func _condition_display(mon: Dictionary) -> String:
 
 
 func _update_active_player_ui() -> void:
-	var condition_text := "" if String(player.get("condition", "")).is_empty() else "   {%s}" % player["condition"]
-	player_name_label.text = "%s   Lv. %d   [%s]   %s%s" % [player["name"], player["level"], _type_display(player), player["gender"], condition_text]
 	_set_fakemon_art(player_square, player, "Player")
-	action_button.text = "[1/A] Attack"
+	command_prompt.text = "Command %s" % player["name"]
 	_update_hp_ui()
 
 
 func _update_active_opponent_ui() -> void:
-	var party_text := "" if is_wild_battle or opponent_party.size() <= 1 else "   (%d/%d)" % [active_opponent_index + 1, opponent_party.size()]
-	opponent_name_label.text = "%s   Lv. %d   [%s]   %s%s" % [opponent["name"], opponent["level"], _type_display(opponent), opponent["gender"], party_text]
 	_set_fakemon_art(opponent_square, opponent, "Wild")
-	if opponent_hp_bar != null:
-		_update_hp_ui()
+	_update_hp_ui()
 
 
 func _create_fakemon_art(mon: Dictionary, role: String, art_size: Vector2) -> TextureRect:
@@ -2451,7 +3215,7 @@ func _set_fakemon_art(art: TextureRect, mon: Dictionary, role: String) -> void:
 	var path := "res://assets/fakemon/battle/%s_%s.png" % [art_id, role]
 	var has_art := not art_id.is_empty() and ResourceLoader.exists(path)
 	art.texture = load(path) if has_art else _color_texture(Color(mon.get("color", "777777")))
-	if art.has_meta("battle_art_anchor"):
+	if art.has_meta("combatant_slot"):
 		_resize_battle_art(art, has_art)
 	var placeholder := art.get_node_or_null("Placeholder") as Label
 	if placeholder != null:
@@ -2460,12 +3224,21 @@ func _set_fakemon_art(art: TextureRect, mon: Dictionary, role: String) -> void:
 
 func _resize_battle_art(art: TextureRect, has_art: bool) -> void:
 	var target_size := DEFAULT_BATTLE_ART_SIZE
+	var anchor_scale := 1.0
 	if has_art and art.texture != null:
 		var source_size := art.texture.get_size()
-		target_size = BATTLE_SPRITE_GEOMETRY.processed_size(source_size, MAX_BATTLE_ART_DIMENSION)
-	var anchor: Vector2 = art.get_meta("battle_art_anchor")
+		var max_dimension := BATTLE_SPRITE_GEOMETRY.MAX_DOUBLE_BATTLE_ART_DIMENSION if art.get_meta("combatant_layout") == SCENE_ANCHORS.DOUBLES else BATTLE_SPRITE_GEOMETRY.MAX_BATTLE_ART_DIMENSION
+		target_size = BATTLE_SPRITE_GEOMETRY.processed_size(source_size, max_dimension)
+		var reference_size := BATTLE_SPRITE_GEOMETRY.processed_size(source_size)
+		anchor_scale = target_size.x / reference_size.x
+	art.set_meta("battle_anchor_scale", anchor_scale)
 	art.size = target_size
-	art.position = anchor - Vector2(target_size.x * 0.5, target_size.y)
+	_place_battle_art(art)
+
+
+func _place_battle_art(art: TextureRect) -> void:
+	var anchor := battle_scene_anchors.combatant_anchor(art.get_meta("combatant_layout"), art.get_meta("combatant_slot"), battlefield.size)
+	art.position = anchor - Vector2(art.size.x * 0.5, art.size.y)
 
 
 func _color_texture(color: Color) -> ImageTexture:
@@ -2486,19 +3259,33 @@ func _input(event: InputEvent) -> void:
 			_on_return_pressed()
 		return
 	var number := _number_from_key(key)
-	if move_menu.visible:
-		if number >= 1 and number <= current_move_ids.size():
-			_on_move_selected(current_move_ids[number - 1])
-		elif key == KEY_ESCAPE:
-			_cancel_action_selection()
-		return
 	if switch_panel.visible:
 		if number >= 1 and number <= battle_party.size():
 			_select_battle_party_mon(number - 1)
 		elif key == KEY_ESCAPE and not forced_switch:
 			_cancel_action_selection()
 		return
-	if (number == 1 or key == KEY_A) and not action_button.disabled:
+	if not target_moves.is_empty():
+		if number == 3 or number == 4:
+			_choose_double_target(number - 3)
+		elif key == KEY_ESCAPE:
+			_cancel_action_selection()
+		return
+	if is_double_battle and (number == 1 or number == 2):
+		_command_double_ally(number - 1)
+		return
+	if move_menu.visible:
+		if key == KEY_ESCAPE:
+			_cancel_action_selection()
+		elif not is_double_battle and number >= 1 and number <= current_move_ids.size():
+			_on_move_selected(current_move_ids[number - 1])
+		return
+	if is_double_battle and key == KEY_ESCAPE and not double_resolving and not double_commands.is_empty():
+		var previous: Dictionary = double_commands.pop_back()
+		double_input_slot = previous.slot
+		_show_double_command_prompt()
+		return
+	if (key == KEY_A or (not is_double_battle and number == 1)) and not action_button.disabled:
 		_on_attack_pressed()
 	elif (number == 2 or key == KEY_C) and not capture_button.disabled:
 		_on_capture_pressed()
@@ -2506,8 +3293,6 @@ func _input(event: InputEvent) -> void:
 		_on_switch_pressed()
 	elif (number == 4 or key == KEY_R) and not run_button.disabled:
 		_on_run_pressed()
-	elif battle_over and restart_button.visible and (number == 5 or key == KEY_ENTER) and not restart_button.disabled:
-		_on_return_pressed()
 
 
 func _number_from_key(key: Key) -> int:
@@ -2519,6 +3304,13 @@ func _number_from_key(key: Key) -> int:
 func _end_battle(result: String) -> void:
 	weather_visuals.clear_weather(true)
 	_clear_battle_effects()
+	command_prompt.hide()
+	target_back_button.hide()
+	target_moves.clear()
+	if is_double_battle:
+		var remaining := _living_slots(player_slots, party_hp)
+		if not remaining.is_empty():
+			_bind_double_combatants(remaining[0], -1)
 	for mon: Dictionary in battle_party:
 		_clear_confusion(mon)
 	for mon: Dictionary in opponent_party:
@@ -2526,6 +3318,8 @@ func _end_battle(result: String) -> void:
 	if not captured_mon.is_empty():
 		_clear_confusion(captured_mon)
 	battle_over = true
+	if is_double_battle:
+		_update_double_card_focus()
 	action_button.disabled = true
 	capture_button.disabled = true
 	switch_button.disabled = true
@@ -2547,7 +3341,11 @@ func _on_return_pressed() -> void:
 		return
 	hide()
 	var final_conditions: Array[Dictionary] = []
-	for mon: Dictionary in battle_party:
+	var owned_count := companion_party_index if companion_party_index >= 0 else battle_party.size()
+	for index in owned_count:
+		var mon := battle_party[index]
 		var condition := String(mon.get("condition", ""))
 		final_conditions.append({"condition": "" if condition == "Flinch" else condition, "condition_turns": int(mon.get("condition_turns", 0))})
-	battle_finished.emit(player_won, escaped, captured_mon, experience_earned, participating_party_indices, active_party_index, party_hp, final_conditions)
+	var owned_participants := participating_party_indices.filter(func(index: int): return index < owned_count)
+	var final_player_index := active_party_index if active_party_index < owned_count else 0
+	battle_finished.emit(player_won, escaped, captured_mon, experience_earned, owned_participants, final_player_index, party_hp.slice(0, owned_count), final_conditions)

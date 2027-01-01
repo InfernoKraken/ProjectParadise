@@ -2,6 +2,38 @@
   "default_scene": "rainforest_default",
   "format_version": 1.0,
   "scenes": {
+    "cave": {
+      "anchors": {
+        "ALLY_FIELD": [330, 363],
+        "BACKGROUND_CENTER": [439, 238],
+        "ENEMY_FIELD": [678, 210],
+        "FIELD_CENTER": [483, 288]
+      },
+      "background": "res://assets/battle/battle_background_cave.png",
+      "reference_size": [960, 540],
+      "regions": {
+        "RANDOM_GROUND": {"height": 368, "width": 960, "x": 0, "y": 172},
+        "RANDOM_SCREEN": {"height": 473, "width": 960, "x": 0, "y": 67}
+      }
+    },
+    "city": {
+      "anchors": {
+        "ALLY_FIELD": [330, 363],
+        "BACKGROUND_CENTER": [439, 238],
+        "ENEMY_FIELD": [678, 210],
+        "FIELD_CENTER": [483, 288]
+      },
+      "background": "res://assets/battle/battle_background_city.png",
+      "combatant_positions": {
+        "singles": {"ALLY_1": [320, 353], "FOE_1": [660, 243]},
+        "doubles": {"ALLY_1": [420, 378], "ALLY_2": [275, 350], "FOE_1": [616, 238], "FOE_2": [725, 235]}
+      },
+      "reference_size": [960, 540],
+      "regions": {
+        "RANDOM_GROUND": {"height": 368, "width": 960, "x": 0, "y": 172},
+        "RANDOM_SCREEN": {"height": 473, "width": 960, "x": 0, "y": 67}
+      }
+    },
     "rainforest_default": {
       "anchors": {
         "ALLY_FIELD": [
@@ -39,6 +71,20 @@
           "x": 0,
           "y": 67
         }
+      }
+    },
+    "swimming": {
+      "anchors": {
+        "ALLY_FIELD": [330, 363],
+        "BACKGROUND_CENTER": [439, 238],
+        "ENEMY_FIELD": [678, 210],
+        "FIELD_CENTER": [483, 288]
+      },
+      "background": "res://assets/battle/battle_background_swimming.png",
+      "reference_size": [960, 540],
+      "regions": {
+        "RANDOM_GROUND": {"height": 368, "width": 960, "x": 0, "y": 172},
+        "RANDOM_SCREEN": {"height": 473, "width": 960, "x": 0, "y": 67}
       }
     }
   }

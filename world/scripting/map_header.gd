@@ -36,7 +36,7 @@ static func _inspect_one(map: Dictionary, references: Dictionary = {}) -> Dictio
 	if header.has("hours"):
 		var hours: Variant = header.hours
 		if header.has("flag") or not hours is Array or hours.size() != 2 or not hours.all(_is_clock_hour) or hours[0] >= hours[1]:
-			issue(out, "Expected hours [start, end] in ascending order from 0 to 24, without a flag.")
+			issue(out, "Expected hours [start, end] in ascending order from 0 to 24, at whole-minute boundaries and without a flag.")
 	elif not header.get("flag") is String or not Registry.identifier(str(header.get("flag", ""))):
 		issue(out, "Flag must be a nonempty identifier.")
 	for field in ["true_block", "false_block"]:
@@ -66,7 +66,7 @@ static func _inspect_one(map: Dictionary, references: Dictionary = {}) -> Dictio
 	return out
 
 static func _is_clock_hour(value: Variant) -> bool:
-	return (value is int or value is float) and value >= 0 and value <= 24 and value == floorf(value)
+	return (value is int or value is float) and value >= 0 and value <= 24 and is_equal_approx(float(value) * 60.0, roundf(float(value) * 60.0))
 
 static func issue(out: Dictionary, message: String) -> void:
 	out.valid = false

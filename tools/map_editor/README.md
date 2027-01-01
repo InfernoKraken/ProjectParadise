@@ -146,6 +146,19 @@ map or assignment. Teams use the existing Fakemon catalog, including evolved
 species. **Save Catalog** saves definitions independently. Use the Map Editor's
 **Save** to persist NPC assignments.
 
+The **Personality** field determines which gifts grant bonus influence. Trainer
+definitions default to Random, which assigns each NPC a color on map entry using
+the adventure's saved seed. The item catalog stores two hidden
+`gift_tags` per collectible, using the same Red, Green, Blue, and Yellow values.
+Each trainer can receive two gifts and start two battles per in-game day. Yellow
+trainers give 5 influence for a matching gift and 10 for a battle win. Red, Green,
+and Blue trainers give 10 for a matching gift and 5 for a win. A mismatched gift
+gives 2 influence.
+
+**Payout rate** defaults to 10. The team's highest level and total levels set the
+Tation amount. A win adds that amount and a loss deducts up to the player's
+available Tations. An unpaid shortfall costs 2 influence with the trainer.
+
 Use the map and NPC pickers in **Trainers** or the **Trainer** field on an NPC's
 inspector. The panel previews the NPC and its assigned OnInteract block, and
 opens the existing Script editor where it can edit that block. An assigned
@@ -154,6 +167,13 @@ Shared-layout NPC assignments apply wherever that NPC definition is placed.
 
 Clear or replace NPC assignments and save the affected maps before deleting a
 trainer from the catalog.
+
+Enable **Double battle** on a trainer with at least two team members to send
+out two Fakemon at once. A trainer companion fields the first Fakemon in their
+authored team alongside one of the player's conscious Fakemon. The companion
+chooses their own moves and targets. Otherwise the player fields two of their own.
+This setting also applies to the trainer's rematches. In `data/trainers.json`,
+the setting is `"battle_format": "double"`.
 
 Enable **Rematch enabled** on a trainer to offer its rematch team after the
 player first wins against that NPC. The level bonus starts from the authored

@@ -6,6 +6,7 @@ const LocalPath = preload("script_local_path.gd")
 const RouteHistory = preload("script_route_history.gd")
 var route_history := RouteHistory.new()
 const FOLLOW_DISTANCE := 1.25
+const COMPANION_FOLLOW_DISTANCE := 1.95
 const CORRIDOR_DISTANCE := 3.0
 const BLOCKED_TIMEOUT := 2.0
 var game: Node
@@ -127,7 +128,19 @@ func clear() -> void:
 	if game.player != null: game.player.velocity = Vector3.ZERO
 
 func controls(npc: Node) -> bool:
+	if npc == game.player and player_can_yield(): return false
 	return modes.has(npc.get_instance_id())
+
+
+func follow_companion(npc: Area3D, map_file: String) -> void:
+	var mode := _route_mode(npc, map_file, "FOLLOW", [], true, game.player, Callable(), Callable())
+	mode["companion"] = true
+	modes[npc.get_instance_id()] = mode
+
+
+func stop_companion(npc: Area3D) -> void:
+	modes.erase(npc.get_instance_id())
+	route_history.erase(npc)
 
 func update(delta: float) -> void:
 	_update_waiters()
@@ -141,14 +154,17 @@ func update(delta: float) -> void:
 			if mode.type == "MOVE": mode.failed.call("MoveSprite actor left the active map.")
 			continue
 		if mode.type == "HOLD" or game.script_host.sprite_hidden(mode.npc): continue
+		if mode.get("companion", false) and (game.swimming or game.phone_transition): continue
 		if not game.adventure_started or game.in_battle or game.swim_transitioning or game.dialog_open: continue
 		# Script locks stop manual input; guided following must keep progressing.
 		var npc: Node3D = mode.npc
+		if npc == game.player and player_can_yield(): continue
 		if mode.type == "MOVE" and npc != game.player:
 			var player_follow:Dictionary = modes.get(game.player.get_instance_id(),{})
 			if player_follow.get("type","") == "FOLLOW" and player_follow.get("target") == npc and flat(npc.position).distance_to(flat(game.player.position)) > FOLLOW_DISTANCE*2.0 and not game._platform_at_position(npc.position,npc,FOLLOW_DISTANCE).is_empty():
 				_pose(npc,str(npc.get_meta("facing","down"))); continue
 		var destination: Vector3
+		var follow_distance := COMPANION_FOLLOW_DISTANCE if mode.get("companion", false) else FOLLOW_DISTANCE
 		if mode.type == "MOVE":
 			if mode.get("waiting_player",false):
 				if game.player.position.distance_to(mode.wait_player_position) < 0.02: continue
@@ -176,14 +192,14 @@ func update(delta: float) -> void:
 				route_history.record(mode.target,mode.map)
 				destination = _route_destination(mode)
 				if mode.route_available:
-					if mode.route_remaining <= FOLLOW_DISTANCE:
+					if mode.route_remaining <= follow_distance:
 						_pose(npc,str(npc.get_meta("facing","down"))); continue
 				else:
-					if flat(npc.position).distance_to(flat(mode.target.position)) <= FOLLOW_DISTANCE:
+					if flat(npc.position).distance_to(flat(mode.target.position)) <= follow_distance:
 						_pose(npc,str(npc.get_meta("facing","down"))); continue
-					destination = mode.target.position-(mode.target.position-npc.position).normalized()*FOLLOW_DISTANCE
+					destination = mode.target.position-(mode.target.position-npc.position).normalized()*follow_distance
 			else:
-				if flat(npc.position).distance_to(flat(mode.target.position)) <= FOLLOW_DISTANCE:
+				if flat(npc.position).distance_to(flat(mode.target.position)) <= follow_distance:
 					_pose(npc,str(npc.get_meta("facing","down"))); continue
 				destination = follow_destination(npc.position,mode.target.position,mode.nodes)
 		# Use the existing traversal surface's low ramp before turning off its side.
@@ -220,16 +236,20 @@ func update(delta: float) -> void:
 		var motion := destination - npc.position; motion.y = 0
 		if motion.length() <= 0.01: _pose(npc, str(npc.get_meta("facing", "down"))); continue
 		var speed: float = game.MOVE_SPEED if npc == game.player else Movement.SPEED * game._npc_wading_speed_scale(npc, npc.position)
+		if mode.get("companion", false):
+			speed = maxf(speed, game.MOVE_SPEED * 1.1)
 		motion = motion.limit_length(speed * minf(delta, 0.1))
 		if mode.type == "FOLLOW" and mode.direct and mode.route_available:
-			motion = motion.limit_length(maxf(0.0,float(mode.route_remaining)-FOLLOW_DISTANCE))
+			motion = motion.limit_length(maxf(0.0,float(mode.route_remaining)-follow_distance))
 		# Followers must never advance into the player's personal space, even at bends.
-		if mode.type == "FOLLOW" and not (mode.direct and mode.route_available) and flat(npc.position + motion).distance_to(flat(mode.target.position)) < FOLLOW_DISTANCE:
-			motion = motion.limit_length(maxf(0.0, flat(npc.position).distance_to(flat(mode.target.position)) - FOLLOW_DISTANCE))
-		if mode.type == "FOLLOW" and npc != game.player and flat(npc.position + motion).distance_to(flat(game.player.position)) < FOLLOW_DISTANCE:
+		if mode.type == "FOLLOW" and not (mode.direct and mode.route_available) and flat(npc.position + motion).distance_to(flat(mode.target.position)) < follow_distance:
+			motion = motion.limit_length(maxf(0.0, flat(npc.position).distance_to(flat(mode.target.position)) - follow_distance))
+		if mode.type == "FOLLOW" and npc != game.player and flat(npc.position + motion).distance_to(flat(game.player.position)) < follow_distance:
 			_pose(npc, str(npc.get_meta("facing", "down"))); continue
 		if motion.length() <= 0.001: _pose(npc, str(npc.get_meta("facing", "down"))); continue
 		if detours_allowed and mode.detour.is_empty() and mode.replan <= 0 and _travel_fraction(npc,npc.position,motion) < 0.999:
+			if mode.type == "MOVE" and _try_player_sidestep(mode):
+				continue
 			mode.detour_goal = destination
 			if mode.attempts >= clampi(int(avoidance.max_retries),1,10):
 				if mode.type == "MOVE": _fail_move(key,mode,"Local detour retry limit reached. " + str(mode.search_reason))
@@ -311,11 +331,13 @@ func _route_destination(mode: Dictionary) -> Vector3:
 	return mode.route_join if mode.joining_route else next
 
 func _fail_move(key: int, mode: Dictionary, reason: String) -> void:
+	if _try_player_sidestep(mode):
+		return
 	if _player_obstruction(mode):
 		mode.waiting_player = true; mode.wait_player_position = game.player.position; mode.detour.clear()
 		_pose(mode.npc,str(mode.npc.get_meta("facing","down")))
-		# Guided input must be returned so the player can resolve the obstruction.
-		release_player()
+		# Give the player room to step aside without losing the guide they were following.
+		game.player.velocity = Vector3.ZERO
 		if game.hint_label != null and not showing_yield_hint:
 			yield_hint = game.hint_label.text; showing_yield_hint = true
 			game.hint_label.text = "Please step aside so the NPC can finish walking."
@@ -323,6 +345,41 @@ func _fail_move(key: int, mode: Dictionary, reason: String) -> void:
 	modes[key] = {"type":"HOLD","map":mode.map,"npc":mode.npc}
 	_pose(mode.npc,str(mode.npc.get_meta("facing","down")))
 	mode.failed.call("%s Required node %d was not reached." % [reason,mode.index+1])
+
+
+func _try_player_sidestep(mode: Dictionary) -> bool:
+	if not mode.npc.get_meta("auto_step_aside", false) or game.swimming or game.active_traversal_layer > 0:
+		return false
+	if not _player_obstruction(mode):
+		return false
+	var player: CharacterBody3D = game.player
+	var origin: Vector3 = mode.npc.position
+	var goal: Vector3 = mode.nodes[mode.index]
+	var direction := (goal - origin).slide(Vector3.UP).normalized()
+	var side := direction.cross(Vector3.UP)
+	var start := player.position
+	var map: Dictionary = game.map_data._map_files[mode.map]
+	# Indoor floors can extend beyond the terrain grid. The sweep still checks walls and props.
+	var require_terrain: bool = not game._is_authored_indoor_map(map)
+	for distance: float in [0.7, 1.0, 1.3]:
+		for sign_value: float in [-1.0, 1.0]:
+			var destination := start + side * distance * sign_value
+			var path_point := Geometry2D.get_closest_point_to_segment(flat(destination), flat(origin), flat(goal))
+			if flat(destination).distance_to(path_point) < 0.7:
+				continue
+			if not _clear_local_segment(mode, player, start, destination, require_terrain):
+				continue
+			game._start_door_cooldown()
+			player.move_and_collide(destination - start)
+			player.velocity = Vector3.ZERO
+			game._center_player_camera()
+			mode.detour.clear()
+			mode.attempts = 0
+			mode.avoid_elapsed = 0.0
+			mode.blocked = 0.0
+			mode.replan = 0.0
+			return true
+	return false
 
 func player_can_yield() -> bool:
 	for mode: Dictionary in modes.values():
@@ -343,13 +400,13 @@ func _restore_yield_hint() -> void:
 	if showing_yield_hint and game.hint_label != null: game.hint_label.text = yield_hint
 	showing_yield_hint = false
 
-func _clear_local_segment(mode: Dictionary, npc: Node3D, start: Vector3, end: Vector3) -> bool:
+func _clear_local_segment(mode: Dictionary, npc: Node3D, start: Vector3, end: Vector3, require_terrain := true) -> bool:
 	var samples := maxi(1,ceili(start.distance_to(end)/0.2))
 	for index in samples+1:
-		if not _local_walkable(mode.map,npc,start.lerp(end,float(index)/samples)): return false
+		if not _local_walkable(mode.map,npc,start.lerp(end,float(index)/samples),require_terrain): return false
 	return _travel_fraction(npc,start,end-start) >= 0.999
 
-func _local_walkable(map_file: String, npc: Node3D, point: Vector3) -> bool:
+func _local_walkable(map_file: String, npc: Node3D, point: Vector3, require_terrain := true) -> bool:
 	# A foot touching the entrance is supported even where the ground grid ends.
 	# Segment sweeps still enforce rails and actors.
 	var support_size:Vector3 = game.TERRAIN_FOOTPRINT_SIZE if npc == game.player else game.NPC_FOOT_COLLISION_SIZE
@@ -364,7 +421,7 @@ func _local_walkable(map_file: String, npc: Node3D, point: Vector3) -> bool:
 		for dz in [-footprint.y,footprint.y]:
 			var local := point-origin+Vector3(dx,0,dz)
 			if size is Array and size.size() >= 2 and (absf(local.x)>float(size[0])*0.5 or absf(local.z)>float(size[1])*0.5): return false
-			if grid is Dictionary:
+			if require_terrain and grid is Dictionary:
 				var terrain := str(grid.get(Vector2i(roundi(local.x),roundi(local.z)),""))
 				if terrain.is_empty(): return false
 				var movement: String = "swimming" if npc == game.player and game.swimming else str(npc.get_meta("movement_mode","ground"))
@@ -434,8 +491,10 @@ func _pose(npc: Node3D, facing: String) -> void:
 	if npc != game.player: game._set_npc_pose(npc, facing)
 	else: game.player.velocity = Vector3.ZERO
 
-func release_player() -> void:
-	if game.player != null: modes.erase(game.player.get_instance_id()); game.player.velocity = Vector3.ZERO
+func release_player() -> bool:
+	if game.player == null: return false
+	game.player.velocity = Vector3.ZERO
+	return modes.erase(game.player.get_instance_id())
 
 func cancel_waits() -> void:
 	waiters.clear()
@@ -460,6 +519,7 @@ func wait_movement(map_file: String, npc: Node3D, complete: Callable, failed: Ca
 			"up_down": start.z += state.extent.y
 			"clockwise", "counterclockwise": start += Vector3(-state.extent.x,0,-state.extent.y)
 	waiters[key] = {"npc":npc,"map":map_file,"start":start,"previous":npc.position,"armed":flat(npc.position).distance_to(flat(start)) <= 0.03,"left":false,"loop":loop,"complete":complete,"failed":failed,"scripted":not mode.is_empty(), "random":mode.is_empty() and state != null and state.preset == "random", "waypoint":state.waypoint if state != null else 0, "seen":{}}
+	waiters[key]["following"] = mode.get("type", "") == "FOLLOW"
 	return {"pending":true}
 
 func _update_waiters() -> void:
@@ -471,6 +531,8 @@ func _update_waiters() -> void:
 		if waiter.npc != game.player and game.script_host.sprite_hidden(waiter.npc):
 			waiters.erase(key); waiter.failed.call("WaitMovement actor was hidden."); continue
 		var mode: Dictionary = modes.get(key, {})
+		if waiter.following and mode.get("type", "") != "FOLLOW":
+			waiters.erase(key); waiter.failed.call("WaitMovement following was cancelled."); continue
 		var finished: bool = waiter.scripted and mode.get("type", "HOLD") == "HOLD"
 		var current: Vector3 = waiter.npc.position
 		if mode.get("type", "") == "FOLLOW" and not waiter.loop:
@@ -479,6 +541,8 @@ func _update_waiters() -> void:
 			if mode.direct: _route_destination(mode)
 			var target_mode: Dictionary = modes.get(mode.target.get_instance_id(), {})
 			finished = target_mode.get("type", "") != "MOVE" and flat(current).distance_to(flat(mode.target.position)) <= FOLLOW_DISTANCE + 0.03 and (not mode.get("route_available",false) or float(mode.route_remaining) <= FOLLOW_DISTANCE+0.03)
+			if waiter.npc == game.player:
+				finished = finished and game.player.velocity.is_zero_approx()
 		var near := Geometry2D.get_closest_point_to_segment(flat(waiter.start), flat(waiter.previous), flat(current)).distance_to(flat(waiter.start)) <= 0.03
 		var all_nodes := true
 		if mode.get("type", "") == "FOLLOW":

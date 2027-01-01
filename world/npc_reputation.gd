@@ -3,6 +3,7 @@ extends RefCounted
 const DEFAULT_SCORE := 0
 const MIN_SCORE := 0
 const MAX_SCORE := 100
+const FRIEND_INFLUENCE_THRESHOLD := 60
 const POINTS_PER_HALF_HEART := 10
 const Registry := preload("scripting/command_registry.gd")
 
@@ -29,3 +30,7 @@ static func score(changes: Dictionary, flags: RefCounted, earned_points := 0) ->
 
 static func half_hearts(points: int) -> int:
 	return floori(float(clampi(points, MIN_SCORE, MAX_SCORE)) / POINTS_PER_HALF_HEART)
+
+
+static func is_friend(points: int) -> bool:
+	return points > FRIEND_INFLUENCE_THRESHOLD

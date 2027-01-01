@@ -25,5 +25,6 @@ func resolve(position: Dictionary) -> Vector2:
 	var art_id := user_art_id if which == "user" else target_art_id
 	var side := user_side if which == "user" else target_side
 	var local := anchor_repository.get_battle_anchor(art_id, side, String(position.get("anchor", "origin")))
+	local *= float(node.get_meta("battle_anchor_scale", 1.0))
 	var offset: Array = position.get("offset", [0, 0])
 	return node.position + local + Vector2(float(offset[0]), float(offset[1]))

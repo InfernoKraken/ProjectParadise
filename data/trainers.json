@@ -7,6 +7,7 @@
 				"Just you and me to start. Ready, Dartlet?"
 			],
 			"name": "Camila",
+			"personality": "Random",
 			"rematch_auto_evolve": true,
 			"rematch_enabled": true,
 			"rematch_level_bonus": 2.0,
@@ -22,6 +23,7 @@
 				"I brought three partners today. Let's see how we do."
 			],
 			"name": "Isabela",
+			"personality": "Random",
 			"team": [
 				{
 					"fakemon": "Dartlet",
@@ -42,6 +44,7 @@
 				"Ready when you are, Lochirp!"
 			],
 			"name": "Julia",
+			"personality": "Random",
 			"rematch_auto_evolve": true,
 			"rematch_enabled": true,
 			"rematch_level_bonus": 1.0,
@@ -57,6 +60,7 @@
 				"I'll lead with Tuggle. Let's see who finds an opening first."
 			],
 			"name": "Rafael",
+			"personality": "Random",
 			"team": [
 				{
 					"fakemon": "Tuggle",
@@ -73,6 +77,7 @@
 				"Let's take our time. I'll send out Balopod first."
 			],
 			"name": "Sofia",
+			"personality": "Random",
 			"team": [
 				{
 					"fakemon": "Balopod",
@@ -84,11 +89,34 @@
 				}
 			]
 		},
+		"jalovea_marisol": {
+			"dialogue": ["Let's see how my Lochirp does."],
+			"name": "Marisol",
+			"personality": "Random",
+			"team": [{"fakemon": "Lochirp", "level": 5}]
+		},
+		"jalovea_nico": {
+			"dialogue": ["Ready for a quick practice round?"],
+			"name": "Nico",
+			"personality": "Random",
+			"team": [{"fakemon": "Dartlet", "level": 5}]
+		},
+		"jalovea_tomas": {
+			"battle_format": "double",
+			"dialogue": ["One Fakemon each makes a team. Let's see how you work together!"],
+			"name": "Tomas",
+			"personality": "Random",
+			"team": [
+				{"fakemon": "Skeeter", "level": 4},
+				{"fakemon": "Dartlet", "level": 5}
+			]
+		},
 		"trainer_001": {
 			"dialogue": [
 				"I see you have begun your own team. How about a challenge?"
 			],
 			"name": "Carlos",
+			"personality": "Random",
 			"rematch_auto_evolve": true,
 			"rematch_enabled": true,
 			"rematch_level_bonus": 1.0,

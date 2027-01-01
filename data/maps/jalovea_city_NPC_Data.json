@@ -343,6 +343,30 @@
 		"trainer_id": "trainer_001",
 		"type": "human"
 	},
+	"42": {
+		"hidden": false,
+		"interaction_text": "I'm taking a walk around town. Call me if you want company.",
+		"sprite": "Young Man",
+		"starting_influence": 75,
+		"trainer_id": "jalovea_nico",
+		"type": "human"
+	},
+	"43": {
+		"hidden": false,
+		"interaction_text": "Lochirp and I are happy to tag along. You have our number!",
+		"sprite": "Young Woman",
+		"starting_influence": 75,
+		"trainer_id": "jalovea_marisol",
+		"type": "human"
+	},
+	"44": {
+		"hidden": false,
+		"interaction_text": "I run two-on-two practice matches. Bring a friend if you've only got one Fakemon.",
+		"sprite": "Elderly Man",
+		"starting_influence": 80,
+		"trainer_id": "jalovea_tomas",
+		"type": "human"
+	},
 	"5": {
 		"hidden": false,
 		"interaction_text": "I've aquired enough leave to spend the day with my family. Days like this make it all the worth it.",

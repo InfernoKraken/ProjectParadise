@@ -31,10 +31,15 @@ encoding rather than a small fixed palette.
 
 ## Battle Scene Anchors
 
-The second tab edits the scene definitions in `data/battle_scenes.json`. The
-included `rainforest_default` scene previews
-`assets/battle/battle_background.png`. `BACKGROUND_CENTER`, `FIELD_CENTER`,
-`ALLY_FIELD`, and `ENEMY_FIELD` are authored points. `RANDOM_SCREEN` and
+The second tab edits the scene definitions in `data/battle_scenes.json`. Select
+a background, then choose **Singles positions** or **Doubles positions** to
+drag the preview Fakemon by their sprites or foot markers. The saved marker is
+the bottom center of the in-game sprite. Each background and format has its own
+positions. A slot without an authored position uses the standard battle layout.
+Click **Save Scene Anchors** to apply the edits to new battles.
+
+In **Visual effects**, `BACKGROUND_CENTER`, `FIELD_CENTER`, `ALLY_FIELD`, and
+`ENEMY_FIELD` are authored points. `RANDOM_SCREEN` and
 `RANDOM_GROUND` are authored rectangles: drag inside to move one or drag its
 lower-right square handle to resize it.
 

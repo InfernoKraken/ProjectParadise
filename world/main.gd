@@ -18,6 +18,11 @@ func _run_map_headers(location: String) -> void:
 	clock_map_headers.clear()
 	for filename: String in map_data.get("_map_files", {}):
 		if _location_for_map_file(filename) != location: continue
+		for npc: Area3D in runtime_npcs.get(filename, {}).values():
+			if not is_instance_valid(npc): continue
+			var trainer: Variant = _trainer_for_npc(npc)
+			if trainer is Dictionary:
+				_effective_trainer_personality(trainer, _npc_influence_key(npc))
 		var data: Dictionary = map_data._map_files[filename]
 		if not data.has("map_script_header") and not data.has("map_script_headers"): continue
 		var references := preload("res://world/scripting/script_paths.gd").actor_references(data)
@@ -34,7 +39,8 @@ func _run_map_headers(location: String) -> void:
 
 
 func _update_clock_map_headers() -> void:
-	if clock_map_headers.is_empty() or script_runner.running or dialog_open:
+	if clock_map_headers.is_empty() or script_runner.running or dialog_open or phone_transition or (
+		phone_dialog != null and phone_dialog.visible):
 		return
 	for schedule: Dictionary in clock_map_headers:
 		var block := MapHeader.clock_block(schedule.header, WorldClock.world_minutes)
@@ -43,53 +49,78 @@ func _update_clock_map_headers() -> void:
 
 func _try_script_npc(npc: Node) -> bool:
 	if script_host.sprite_hidden(npc): return false
+	var block := _npc_interaction_block(npc)
+	if block.is_empty(): return false
+	run_map_block(str(npc.get_meta("script_map", "")), block)
+	return true
+
+
+func _npc_interaction_block(npc: Node) -> String:
 	var filename := str(npc.get_meta("script_map", ""))
 	var key := "npc:" + str(npc.get_meta("script_npc_id", ""))
 	var data: Dictionary = map_data.get("_map_files", {}).get(filename, {})
 	var table: Variant = data.get("script_interactions", {})
-	if not table is Dictionary or not table.has(key): return false
-	run_map_block(filename, str(table[key]))
-	return true
+	return str(table.get(key, "")) if table is Dictionary else ""
 
 func _interact_placed_npc(npc: Area3D) -> void:
 	if npc.get_meta("npc_definition", {}).get("type") == "vehicle": return
 	if script_runner.running or script_host.sprite_hidden(npc): return
+	if npc == trainer_companion.actor:
+		_open_companion_dialogue()
+		return
 	_face_npc_toward_player(npc)
-	if _try_script_npc(npc): return
-	var trainer_id := str(npc.get_meta("trainer_id", ""))
-	var trainer: Variant = trainer_catalog.get(trainer_id)
-	var offer := Callable()
-	if trainer is Dictionary:
-		var team: Variant = trainer.get("team", [])
-		if team is Array and not team.is_empty():
-			var win_flag := _trainer_win_flag(str(npc.get_meta("script_map", "")), ["npc", npc.get_meta("script_npc_id", "")], trainer_id)
-			offer = _offer_npc_trainer_battle.bind(trainer, team, win_flag)
+	if _trainer_for_npc(npc) is Dictionary:
+		if _npc_interaction_block(npc).is_empty():
+			_talk_to_npc(npc, _show_trainer_menu.bind(npc), npc)
+		else:
+			_show_trainer_menu(npc)
+	elif not _try_script_npc(npc):
+		_talk_to_npc(npc)
+
+
+func _talk_to_npc(npc: Area3D, after := Callable(), trainer: Area3D = null) -> void:
 	var dialogue_data: Dictionary = npc_dialogues.get(npc.get_instance_id(), {})
 	if not dialogue_data.is_empty():
 		var pages: Array = dialogue_data["pages"]
 		var shop_items: Array = npc.get_meta("shop_items", [])
 		if not shop_items.is_empty():
 			pages = ["%s\nWhat would you like to buy?" % pages[0]]
-		var after_dialogue: Callable = offer if offer.is_valid() else dialogue_data.get("after_dialogue", Callable())
-		_start_dialogue(String(dialogue_data["speaker"]), pages, after_dialogue, npc)
-	elif offer.is_valid():
-		offer.call()
+		var after_dialogue: Callable = after if after.is_valid() else dialogue_data.get("after_dialogue", Callable())
+		var speaker := _trainer_name(trainer) if trainer != null else str(dialogue_data["speaker"])
+		_start_dialogue(speaker, pages, after_dialogue, npc, trainer)
+	elif after.is_valid():
+		after.call()
 
 
-func _offer_npc_trainer_battle(trainer: Dictionary, team: Array, win_flag: String) -> void:
-	var verb := "Rematch" if _is_trainer_rematch(trainer, win_flag) else "Battle"
-	_start_yes_no_dialogue("%s %s?" % [verb, str(trainer.get("name", "this trainer"))], func(accepted: bool):
-		if not accepted: return
-		var dialogue: Variant = trainer.get("dialogue", [])
-		var begin := _begin_trainer_battle.bind(team, win_flag, trainer)
-		if dialogue is Array and not dialogue.is_empty():
-			_start_dialogue(str(trainer.get("name", "Trainer")).to_upper(), dialogue, begin)
-		else:
-			begin.call())
+func _trainer_for_npc(npc: Area3D) -> Variant:
+	return trainer_catalog.get(str(npc.get_meta("trainer_id", "")))
+
+
+func _trainer_name(npc: Area3D) -> String:
+	return str(_trainer_for_npc(npc).get("name", "Trainer"))
+
+
+func _effective_trainer_personality(trainer: Dictionary, npc_key: String) -> String:
+	var authored := str(trainer.get("personality", TrainerPersonality.DEFAULT))
+	if authored != TrainerPersonality.DEFAULT and authored in TrainerPersonality.OPTIONS:
+		return authored
+	if not trainer_personalities.has(npc_key):
+		trainer_personalities[npc_key] = TrainerPersonality.resolve(authored, npc_key, trainer_personality_seed)
+	return trainer_personalities[npc_key]
+
+
+func _npc_trainer_win_flag(npc: Area3D) -> String:
+	return _trainer_win_flag(str(npc.get_meta("script_map", "")),
+		["npc", npc.get_meta("script_npc_id", "")], str(npc.get_meta("trainer_id", "")))
 
 func npc_reputation(npc: Node) -> int:
-	var earned := int(shop_purchase_influence.get(_npc_influence_key(npc), 0))
+	var key := _npc_influence_key(npc)
+	var earned := int(npc.get_meta("starting_influence", 0)) + int(shop_purchase_influence.get(key, 0)) + trainer_relationships.influence_for(key)
 	return NpcReputation.score(npc.get_meta("reputation_changes", {}), game_flags, earned)
+
+
+func npc_is_friend(npc: Area3D) -> bool:
+	return is_instance_valid(npc) and _trainer_for_npc(npc) is Dictionary and NpcReputation.is_friend(npc_reputation(npc))
 
 
 func _npc_influence_key(npc: Node) -> String:
@@ -118,6 +149,8 @@ const FENCE_COLLISION_LAYER := 16
 const MapDataLoader := preload("res://world/map_data_loader.gd")
 const TrainerRematch := preload("res://world/trainer_rematch.gd")
 const NpcReputation := preload("res://world/npc_reputation.gd")
+const TrainerPayout := preload("res://world/trainer_payout.gd")
+const TrainerPersonality := preload("res://world/trainer_personality.gd")
 const MapHeader := preload("res://world/scripting/map_header.gd")
 var clock_map_headers: Array[Dictionary] = []
 const ItemInventory := preload("res://world/item_inventory.gd")
@@ -323,6 +356,7 @@ var respawn_title := "RAINFOREST CLEARING - PLACEHOLDER MAP"
 var in_battle := false
 var active_battle_is_wild := false
 var active_trainer_win_flag := ""
+var active_trainer_reward: Dictionary = {}
 var game_flags = preload('res://world/scripting/game_flags.gd').new()
 var script_runner = preload('res://world/scripting/script_runner.gd').new()
 var script_host = preload('res://world/scripting/world_script_host.gd').new(self)
@@ -353,6 +387,11 @@ var outfit_buttons_body_type := ""
 var bag_panel: PanelContainer
 var bag_items_list: VBoxContainer
 var bag_balance: Label
+var phone_dialog: AcceptDialog
+var phone_roster: ItemList
+var phone_empty: Label
+var phone_transition := false
+var trainer_companion := preload("res://world/trainer_companion.gd").new(self)
 var tation_font: Font
 var item_inventory := ItemInventory.new()
 var item_pickups: Array[Dictionary] = []
@@ -431,6 +470,17 @@ var dialog_shop_balance: Label
 var dialog_shop_close: Button
 var dialog_shopkeeper: Area3D
 var shop_purchase_influence: Dictionary = {}
+var trainer_relationships := preload("res://world/trainer_relationships.gd").new()
+var trainer_personality_seed := randi()
+var trainer_personalities: Dictionary = {}
+var dialog_trainer: Area3D
+var dialog_trainer_hearts: Array[TextureRect] = []
+var dialog_trainer_header: HBoxContainer
+var dialog_trainer_menu: GridContainer
+var dialog_trainer_battle: Button
+var dialog_gift_panel: VBoxContainer
+var dialog_gift_list: ItemList
+var dialog_gift_confirm: Button
 var dialog_shop_hearts: Array[TextureRect] = []
 var shop_heart_textures: Array[AtlasTexture] = []
 var dialog_yes_button: Button
@@ -547,6 +597,8 @@ func _physics_process(delta: float) -> void:
 	_update_clock_map_headers()
 	patrols.update(delta)
 	npc_script_movement.update(delta)
+	if phone_transition or (phone_dialog != null and phone_dialog.visible):
+		return
 	if script_input_locked and not npc_script_movement.waiters.is_empty(): _update_placed_npcs(delta)
 	if (script_input_locked and not npc_script_movement.player_can_yield()) or not adventure_started or in_battle or dialog_open or exhibit_transition or (exhibit_menu != null and exhibit_menu.visible) or swim_transitioning or player == null or (party_panel != null and party_panel.visible) or (settings_panel != null and settings_panel.visible) or (bag_panel != null and bag_panel.visible) or (cloud_dialog != null and cloud_dialog.visible) or (dex_panel != null and dex_panel.visible) or (move_learning_panel != null and move_learning_panel.visible) or (evolution_screen != null and evolution_screen.visible):
 		return
@@ -579,6 +631,7 @@ func _physics_process(delta: float) -> void:
 		_update_follower_gait(follower.position - previous, delta)
 	_update_family_children(delta)
 	_update_placed_npcs(delta)
+	trainer_companion.refresh_follow()
 	if inside_medical_ward:
 		_clamp_player_to_region(medical_origin+MapBounds.offset(map_data.medical_ward),map_data.medical_ward.interior_size,0.5)
 	elif inside_house:
@@ -686,7 +739,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		collision_diagnostics = not collision_diagnostics;last_collision_diagnostic = ""
 		hint_label.text = "Collision diagnostics %s. Walk into a blocker to show its name and position." % ("on" if collision_diagnostics else "off")
 		get_viewport().set_input_as_handled();return
-	if script_runner.running or in_battle or dialog_open or exhibit_transition or not event is InputEventMouseButton:
+	if script_runner.running or in_battle or dialog_open or exhibit_transition or phone_transition or (phone_dialog != null and phone_dialog.visible) or not event is InputEventMouseButton:
 		return
 	if event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
 		return
@@ -703,13 +756,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
+	var npc := hit.get("collider") as Area3D
+	if npc == null:
 		return
-	if hit["collider"] == house_npc:
+	if npc == house_npc:
 		_face_npc_toward_player(house_npc)
 		_start_burn_dialogue()
-	elif npc_dialogues.has(hit["collider"].get_instance_id()) or hit["collider"].has_meta("trainer_id"):
-		_interact_placed_npc(hit["collider"] as Area3D)
+	elif npc_dialogues.has(npc.get_instance_id()) or npc.has_meta("trainer_id") or not _npc_interaction_block(npc).is_empty():
+		_interact_placed_npc(npc)
 
 
 func build_rainforest() -> void:
@@ -815,10 +869,23 @@ func build_rainforest() -> void:
 	_build_dialog_ui()
 
 
-func _open_battle(enemy_team: Array[Dictionary], wild_battle: bool, trainer_win_flag: String = "") -> void:
+func _open_battle(enemy_team: Array[Dictionary], wild_battle: bool, trainer_win_flag: String = "", doubles: bool = false) -> bool:
 	if party.is_empty():
 		hint_label.text = "Choose your starter at the Institute before battling."
-		return
+		return false
+	var companion_member: Dictionary = {}
+	if wild_battle:
+		companion_member = _companion_battle_member()
+		doubles = not companion_member.is_empty()
+	if doubles:
+		if not wild_battle and battle.conscious_count(enemy_team) < 2:
+			hint_label.text = "This trainer needs two conscious Fakemon for a double battle."
+			return false
+		if not wild_battle:
+			companion_member = _companion_battle_member()
+		if battle.conscious_count(party) + int(not companion_member.is_empty()) < 2:
+			hint_label.text = "You need two conscious Fakemon for a double battle."
+			return false
 	if int(party[active_party_index].get("current_hp", party[active_party_index]["max_hp"])) <= 0:
 		var conscious_index := -1
 		for index in party.size():
@@ -827,22 +894,28 @@ func _open_battle(enemy_team: Array[Dictionary], wild_battle: bool, trainer_win_
 				break
 		if conscious_index == -1:
 			hint_label.text = "Every party member has fainted. Visit the cyan building entrance to heal."
-			return
+			return false
 		active_party_index = conscious_index
 		_update_follower_appearance()
 		_refresh_party_menu()
 	in_battle = true
 	active_battle_is_wild = wild_battle
 	active_trainer_win_flag = trainer_win_flag
+	active_trainer_reward = {}
 	_set_overworld_visuals_visible(false)
 	map_ui.visible = false
 	battle.set_battle_background(_map_type_for_location(_current_location()), active_battle_is_wild and swimming)
-	battle.begin_battle_with_enemy_party(party, active_party_index, enemy_team, wild_battle)
+	battle.begin_battle_with_enemy_party(party, active_party_index, enemy_team, wild_battle, doubles, companion_member)
+	return true
 
 
 func _begin_unpartnered_adventure() -> void:
+	trainer_companion.dismiss()
 	script_runner.stop(); npc_script_movement.clear(); script_host.hidden_objects.clear(); script_host.reset_sprites(); game_flags.restore({})
 	shop_purchase_influence.clear()
+	trainer_relationships.restore({})
+	trainer_personality_seed = randi()
+	trainer_personalities.clear()
 	cloud.clear()
 	party.clear(); active_party_index = 0
 	exhibits.restore([], {})
@@ -1185,6 +1258,20 @@ func _start_door_cooldown() -> void:
 
 
 func _on_battle_finished(player_won: bool, escaped: bool, captured_mon: Dictionary, experience_earned: int, experience_recipients: Array[int], _final_active_index: int, final_party_hp: Array[int], final_party_conditions: Array[Dictionary]) -> void:
+	var payout := 0
+	var shortfall := false
+	if not escaped and not active_trainer_reward.is_empty():
+		var promised := int(active_trainer_reward.payout)
+		if player_won:
+			payout = promised
+			trainer_relationships.reward_win(active_trainer_reward.recipient, active_trainer_reward.personality)
+		else:
+			payout = -mini(promised, item_inventory.tations)
+			shortfall = -payout < promised
+			if shortfall:
+				trainer_relationships.penalize_shortfall(active_trainer_reward.recipient)
+		item_inventory.tations += payout
+	active_trainer_reward = {}
 	if player_won and not escaped and not active_trainer_win_flag.is_empty():
 		game_flags.set_flag(active_trainer_win_flag, true)
 	active_trainer_win_flag = ""
@@ -1220,6 +1307,12 @@ func _on_battle_finished(player_won: bool, escaped: bool, captured_mon: Dictiona
 		hint_label.text = "Escaped from the wild encounter."
 	else:
 		hint_label.text = ("Victory in the %s! You remain where the battle began." % battle_kind if player_won else "Defeat! Returned to the most recently visited medical ward.")
+	if payout != 0:
+		hint_label.text += (" Earned %d Tations." if payout > 0 else " Paid %d Tations.") % absi(payout)
+		if bag_panel.visible:
+			_refresh_bag_items()
+	if shortfall:
+		hint_label.text += " You couldn't cover the full payout. Trainer reputation decreased by 2."
 	if not captured_mon.is_empty():
 		hint_label.text += " Captured %s." % captured_mon["name"]
 		if sent_to_cloud:
@@ -2389,14 +2482,25 @@ func _is_trainer_rematch(trainer: Dictionary, win_flag: String) -> bool:
 	return TrainerRematch.enabled(trainer) and game_flags.has_flag(win_flag)
 
 
-func _begin_trainer_battle(team: Array, win_flag: String, trainer: Dictionary) -> void:
+func _begin_trainer_battle(team: Array, win_flag: String, trainer: Dictionary, npc: Area3D = null) -> void:
 	if team.is_empty() or in_battle:
+		return
+	var recipient := _npc_influence_key(npc) if is_instance_valid(npc) else win_flag
+	var day := WorldClock.day
+	if trainer_relationships.battles_remaining(recipient, day) == 0:
+		if is_instance_valid(npc):
+			_trainer_reply(npc, trainer_relationships.BATTLE_COOLDOWN_RESPONSE)
 		return
 	var rematch := _is_trainer_rematch(trainer, win_flag)
 	var bonus := TrainerRematch.level_bonus(trainer) if rematch else 0
 	var enemies := _build_trainer_team(team, bonus, rematch and TrainerRematch.auto_evolve(trainer))
-	if not enemies.is_empty():
-		_open_battle(enemies, false, win_flag)
+	if not enemies.is_empty() and _open_battle(enemies, false, win_flag, trainer.get("battle_format", "single") == "double"):
+		trainer_relationships.record_battle(recipient, day)
+		active_trainer_reward = {
+			"recipient": recipient,
+			"personality": _effective_trainer_personality(trainer, recipient),
+			"payout": TrainerPayout.for_team(trainer, enemies),
+		}
 
 
 func _build_trainer_team(team: Array, bonus: int = 0, evolve: bool = false) -> Array[Dictionary]:
@@ -2411,6 +2515,23 @@ func _build_trainer_team(team: Array, bonus: int = 0, evolve: bool = false) -> A
 		enemy["current_hp"] = int(enemy["max_hp"])
 		enemies.append(enemy)
 	return enemies
+
+
+func _companion_battle_member() -> Dictionary:
+	var npc: Area3D = trainer_companion.home
+	if not is_instance_valid(npc):
+		return {}
+	var trainer: Variant = _trainer_for_npc(npc)
+	if not trainer is Dictionary:
+		return {}
+	var team: Variant = trainer.get("team", [])
+	if not team is Array or team.is_empty():
+		return {}
+	var lineup := _build_trainer_team([team[0]])
+	if lineup.is_empty():
+		return {}
+	lineup[0]["companion_name"] = _trainer_name(npc)
+	return lineup[0]
 
 
 func _heal_party_at_ward() -> void:
@@ -3856,6 +3977,12 @@ func _build_party_menu() -> void:
 	watch_button.tooltip_text = "Check the shared world clock."
 	watch_button.pressed.connect(_use_watch)
 	key_items_list.add_child(watch_button)
+	var phone_button := Button.new()
+	phone_button.name = "PhoneButton"
+	phone_button.text = "Phone"
+	phone_button.pressed.connect(_use_phone)
+	key_items_list.add_child(phone_button)
+	_build_phone()
 	var cloud_button := Button.new()
 	cloud_button.name = "CloudButton"
 	cloud_button.text = "Cloud"
@@ -3875,7 +4002,7 @@ func _build_party_menu() -> void:
 	_refresh_outfit_button()
 	bag_panel.hide()
 	map_ui.add_child(bag_panel)
-	_set_bottom_right_rect(bag_panel, Vector2(-326, -440), Vector2(302, 368))
+	_set_bottom_right_rect(bag_panel, Vector2(-326, -472), Vector2(302, 400))
 	party_panel = PanelContainer.new()
 	var party_margin := MarginContainer.new()
 	party_margin.add_theme_constant_override("margin_left", 12)
@@ -3943,6 +4070,15 @@ func _build_dialog_ui() -> void:
 	dialog_speaker.text = "RAINFOREST RESIDENT"
 	dialog_speaker.add_theme_font_size_override("font_size", 16)
 	dialog_speaker_frame.add_child(dialog_speaker)
+	var heart_sheet := load("res://assets/overworld/InfluenceState.png") as Texture2D
+	for x: int in [105, 52, 0]:
+		var texture := AtlasTexture.new()
+		texture.atlas = heart_sheet
+		texture.region = Rect2(x, 0, 50, 50)
+		texture.filter_clip = true
+		shop_heart_textures.append(texture)
+	dialog_trainer_header = _build_influence_hearts(heading, dialog_trainer_hearts)
+	dialog_trainer_header.hide()
 	var heading_space := Control.new()
 	heading_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3968,6 +4104,7 @@ func _build_dialog_ui() -> void:
 		if yes: dialog_yes_button = button
 		else: dialog_no_button = button
 	content.add_child(dialog_choice_row); dialog_choice_row.hide()
+	_build_trainer_dialogue_controls(content)
 	dialog_panel.hide()
 	map_ui.add_child(dialog_panel)
 
@@ -3982,25 +4119,7 @@ func _build_shop_status(heading: HBoxContainer) -> void:
 	var influence := Label.new()
 	influence.text = "Influence"
 	status_row.add_child(influence)
-	var hearts := HBoxContainer.new()
-	hearts.name = "InfluenceHearts"
-	hearts.add_theme_constant_override("separation", 1)
-	status_row.add_child(hearts)
-	var heart_sheet := load("res://assets/overworld/InfluenceState.png") as Texture2D
-	for x: int in [105, 52, 0]:
-		var texture := AtlasTexture.new()
-		texture.atlas = heart_sheet
-		texture.region = Rect2(x, 0, 50, 50)
-		texture.filter_clip = true
-		shop_heart_textures.append(texture)
-	for index in 5:
-		var heart := TextureRect.new()
-		heart.custom_minimum_size = Vector2(24, 24)
-		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		hearts.add_child(heart)
-		dialog_shop_hearts.append(heart)
+	_build_influence_hearts(status_row, dialog_shop_hearts)
 	var divider := ColorRect.new()
 	divider.color = Color("#ad884d")
 	divider.custom_minimum_size.x = 1.0
@@ -4008,6 +4127,22 @@ func _build_shop_status(heading: HBoxContainer) -> void:
 	status_row.add_child(divider)
 	dialog_shop_balance = _add_tation_balance(status_row)
 	dialog_shop_status.hide()
+
+
+func _build_influence_hearts(parent: Control, icons: Array[TextureRect]) -> HBoxContainer:
+	var hearts := HBoxContainer.new()
+	hearts.name = "InfluenceHearts"
+	hearts.add_theme_constant_override("separation", 1)
+	parent.add_child(hearts)
+	for index in 5:
+		var heart := TextureRect.new()
+		heart.custom_minimum_size = Vector2(24, 24)
+		heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		heart.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		hearts.add_child(heart)
+		icons.append(heart)
+	return hearts
 
 
 func _build_shop_panel(content: VBoxContainer) -> void:
@@ -4032,17 +4167,150 @@ func _build_shop_panel(content: VBoxContainer) -> void:
 	dialog_shop_panel.hide()
 
 
+func _build_trainer_dialogue_controls(content: VBoxContainer) -> void:
+	dialog_trainer_menu = GridContainer.new()
+	dialog_trainer_menu.name = "TrainerActions"
+	dialog_trainer_menu.columns = 2
+	dialog_trainer_menu.add_theme_constant_override("h_separation", 16)
+	content.add_child(dialog_trainer_menu)
+	_trainer_dialogue_button(dialog_trainer_menu, "Talk", _trainer_talk)
+	_trainer_dialogue_button(dialog_trainer_menu, "Goodbye", _close_trainer_dialogue)
+	dialog_trainer_battle = _trainer_dialogue_button(dialog_trainer_menu, "Battle", _trainer_battle)
+	_trainer_dialogue_button(dialog_trainer_menu, "Gift", _show_trainer_gifts)
+	dialog_trainer_menu.hide()
+
+	dialog_gift_panel = VBoxContainer.new()
+	dialog_gift_panel.name = "TrainerGiftPicker"
+	content.add_child(dialog_gift_panel)
+	dialog_gift_list = ItemList.new()
+	dialog_gift_list.custom_minimum_size.y = 110
+	dialog_gift_list.item_selected.connect(func(_index): dialog_gift_confirm.disabled = false)
+	dialog_gift_panel.add_child(dialog_gift_list)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	dialog_gift_panel.add_child(buttons)
+	dialog_gift_confirm = _trainer_dialogue_button(buttons, "Give Gift", _give_selected_trainer_gift)
+	_trainer_dialogue_button(buttons, "Back", func(): _show_trainer_menu(dialog_trainer))
+	dialog_gift_panel.hide()
+
+
+func _trainer_dialogue_button(parent: Container, label: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+
+func _show_trainer_menu(npc: Area3D) -> void:
+	if not is_instance_valid(npc):
+		return
+	var trainer: Dictionary = _trainer_for_npc(npc)
+	_start_dialogue(_trainer_name(npc), ["What would you like to do?"], Callable(), null, npc)
+	var team: Variant = trainer.get("team", [])
+	dialog_trainer_battle.disabled = not team is Array or team.is_empty()
+	dialog_trainer_battle.text = "Rematch" if _is_trainer_rematch(trainer, _npc_trainer_win_flag(npc)) else "Battle"
+	dialog_trainer_menu.show()
+	_update_dialogue()
+	(dialog_trainer_menu.get_child(0) as Button).grab_focus()
+
+
+func _trainer_talk() -> void:
+	var npc := dialog_trainer
+	if not _npc_interaction_block(npc).is_empty():
+		_close_trainer_dialogue()
+		_try_script_npc(npc)
+	elif npc_dialogues.has(npc.get_instance_id()):
+		_talk_to_npc(npc, _show_trainer_menu.bind(npc), npc)
+	else:
+		_trainer_reply(npc, "Good to see you.")
+
+
+func _trainer_battle() -> void:
+	var npc := dialog_trainer
+	if trainer_relationships.battles_remaining(_npc_influence_key(npc), WorldClock.day) == 0:
+		_trainer_reply(npc, trainer_relationships.BATTLE_COOLDOWN_RESPONSE)
+		return
+	var trainer: Dictionary = _trainer_for_npc(npc)
+	var team: Array = trainer.get("team", [])
+	var begin := _begin_trainer_battle.bind(team, _npc_trainer_win_flag(npc), trainer, npc)
+	var dialogue: Variant = trainer.get("dialogue", [])
+	if dialogue is Array and not dialogue.is_empty():
+		_start_dialogue(_trainer_name(npc), dialogue, begin, null, npc)
+	else:
+		_close_trainer_dialogue()
+		begin.call()
+
+
+func _close_trainer_dialogue() -> void:
+	dialog_open = false
+	dialogue_complete_action = Callable()
+	dialog_panel.hide()
+	_clear_dialogue_choice()
+
+
+func _trainer_reply(npc: Area3D, message: String) -> void:
+	_start_dialogue(_trainer_name(npc), [message], _show_trainer_menu.bind(npc), null, npc)
+
+
+func _show_trainer_gifts() -> void:
+	var npc := dialog_trainer
+	var remaining := trainer_relationships.gifts_remaining(_npc_influence_key(npc), WorldClock.day)
+	if remaining == 0:
+		_trainer_reply(npc, trainer_relationships.GIFT_COOLDOWN_RESPONSE)
+		return
+	var items: Array = item_inventory.quantities.keys().filter(func(id):
+		var item: Dictionary = item_inventory.catalog.get(id, {})
+		return item.get("gift_tags") is Array and int(item_inventory.quantities[id]) > 0)
+	if items.is_empty():
+		_trainer_reply(npc, "There are no gifts in your Bag.")
+		return
+	items.sort_custom(func(a, b): return item_inventory.catalog[a].name.nocasecmp_to(item_inventory.catalog[b].name) < 0)
+	_start_dialogue(_trainer_name(npc), ["Choose a gift from your Bag. %d left today." % remaining], Callable(), null, npc)
+	dialog_gift_list.clear()
+	for id: String in items:
+		var index := dialog_gift_list.add_item("%s  ×%d" % [item_inventory.catalog[id].name, item_inventory.quantities[id]])
+		dialog_gift_list.set_item_metadata(index, id)
+	dialog_gift_confirm.disabled = true
+	dialog_gift_panel.show()
+	_update_dialogue()
+	dialog_gift_list.grab_focus()
+
+
+func _give_selected_trainer_gift() -> void:
+	var selected := dialog_gift_list.get_selected_items()
+	if not dialog_open or not dialog_gift_panel.visible or selected.is_empty() or not is_instance_valid(dialog_trainer):
+		return
+	var npc := dialog_trainer
+	var trainer: Dictionary = _trainer_for_npc(npc)
+	var item_id := str(dialog_gift_list.get_item_metadata(selected[0]))
+	var recipient := _npc_influence_key(npc)
+	var result := trainer_relationships.give(item_inventory, item_id,
+		_effective_trainer_personality(trainer, recipient), recipient, WorldClock.day)
+	if result.points > 0:
+		if bag_panel.visible:
+			_refresh_bag_items()
+		_auto_save()
+	_trainer_reply(npc, result.response)
+
+
 func _start_burn_dialogue() -> void:
 	_start_dialogue("RAINFOREST RESIDENT", burn_dialogue)
 
 
 func _clear_dialogue_choice() -> void:
 	dialog_choosing = false; dialogue_choice_action = Callable()
+	dialog_trainer = null
+	if dialog_trainer_menu != null: dialog_trainer_menu.hide()
+	if dialog_gift_panel != null: dialog_gift_panel.hide()
 	if dialog_choice_row != null: dialog_choice_row.hide()
 	if dialog_button != null: dialog_button.show()
 
 
 func _start_yes_no_dialogue(text: String, answer: Callable) -> void:
+	dialog_yes_button.text = "Yes"
+	dialog_no_button.text = "No"
 	_start_dialogue("",[text])
 	dialog_choosing = true; dialogue_choice_action = answer
 	_update_dialogue()
@@ -4088,8 +4356,9 @@ func _paginate_dialogue_text(text: String) -> Array[String]:
 	return pages
 
 
-func _start_dialogue(speaker: String, pages: Array, after_dialogue := Callable(), shopkeeper: Area3D = null) -> void:
+func _start_dialogue(speaker: String, pages: Array, after_dialogue := Callable(), shopkeeper: Area3D = null, trainer: Area3D = null) -> void:
 	_clear_dialogue_choice()
+	dialog_trainer = trainer
 	var shop_items: Array = shopkeeper.get_meta("shop_items", []) if shopkeeper != null else []
 	_set_dialogue_shop_items(shop_items)
 	dialog_shopkeeper = null
@@ -4109,7 +4378,7 @@ func _start_dialogue(speaker: String, pages: Array, after_dialogue := Callable()
 
 
 func _advance_dialogue() -> void:
-	if not dialog_open or (dialog_choosing and dialog_page == active_dialogue.size() - 1): return
+	if not dialog_open or dialog_trainer_menu.visible or dialog_gift_panel.visible or (dialog_choosing and dialog_page == active_dialogue.size() - 1): return
 	dialog_page += 1
 	if dialog_page >= active_dialogue.size():
 		dialog_open = false
@@ -4128,12 +4397,16 @@ func _update_dialogue() -> void:
 	dialog_label.text = active_dialogue[dialog_page]
 	var final_page := dialog_page == active_dialogue.size() - 1
 	var show_shop := final_page and dialog_shop_grid.get_child_count() > 0
-	dialog_button.text = "Close" if final_page else "Next (%d/%d)" % [dialog_page + 1, active_dialogue.size()]
-	dialog_button.visible = not show_shop and not (dialog_choosing and final_page)
+	dialog_button.text = "Next" if final_page and is_instance_valid(dialog_trainer) and dialogue_complete_action.is_valid() else (
+		"Close" if final_page else "Next (%d/%d)" % [dialog_page + 1, active_dialogue.size()])
+	dialog_button.visible = not show_shop and not dialog_trainer_menu.visible and not dialog_gift_panel.visible and not (dialog_choosing and final_page)
 	dialog_choice_row.visible = dialog_choosing and final_page
 	dialog_shop_panel.visible = show_shop
 	dialog_shop_status.visible = show_shop
-	dialog_panel.offset_top = -288.0 if show_shop else -240.0
+	dialog_trainer_header.visible = not show_shop and is_instance_valid(dialog_trainer)
+	if dialog_trainer_header.visible:
+		_refresh_influence_hearts(dialog_trainer, dialog_trainer_hearts)
+	dialog_panel.offset_top = -300.0 if dialog_gift_panel.visible else (-288.0 if show_shop else -240.0)
 	dialog_speaker.add_theme_font_size_override("font_size", 20 if show_shop else 16)
 	if show_shop:
 		dialog_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -4148,16 +4421,21 @@ func _update_dialogue() -> void:
 
 
 func _refresh_shop_influence() -> void:
-	var points := npc_reputation(dialog_shopkeeper)
-	var half_hearts := NpcReputation.half_hearts(points)
-	for index in dialog_shop_hearts.size():
-		var heart := dialog_shop_hearts[index]
-		heart.texture = shop_heart_textures[clampi(half_hearts - index * 2, 0, 2)]
-		heart.tooltip_text = "Influence: %d / %d" % [points, NpcReputation.MAX_SCORE]
+	var half_hearts := _refresh_influence_hearts(dialog_shopkeeper, dialog_shop_hearts)
 	for button: Button in dialog_shop_grid.get_children():
 		var item_id: String = button.get_meta("shop_item_id")
 		var price := item_inventory.shop_price(item_id, half_hearts)
 		button.text = "%s  ·  %s" % [item_inventory.catalog[item_id].name, _format_tations(price)]
+
+
+func _refresh_influence_hearts(npc: Area3D, hearts: Array[TextureRect]) -> int:
+	var points := npc_reputation(npc)
+	var half_hearts := NpcReputation.half_hearts(points)
+	for index in hearts.size():
+		var heart := hearts[index]
+		heart.texture = shop_heart_textures[clampi(half_hearts - index * 2, 0, 2)]
+		heart.tooltip_text = "Influence: %d / %d" % [points, NpcReputation.MAX_SCORE]
+	return half_hearts
 
 
 func _set_dialogue_shop_items(shop_items: Array) -> void:
@@ -4414,6 +4692,88 @@ func _use_cloud() -> void:
 		return
 	bag_panel.hide()
 	cloud_dialog.open()
+
+
+func _build_phone() -> void:
+	phone_dialog = AcceptDialog.new()
+	phone_dialog.name = "Phone"
+	phone_dialog.title = "Phone"
+	phone_dialog.ok_button_text = "Call"
+	phone_dialog.exclusive = true
+	phone_dialog.confirmed.connect(_call_phone_friend)
+	map_ui.add_child(phone_dialog)
+	var content := VBoxContainer.new()
+	phone_dialog.add_child(content)
+	phone_empty = Label.new()
+	phone_empty.text = "No trainer friends yet."
+	content.add_child(phone_empty)
+	phone_roster = ItemList.new()
+	phone_roster.custom_minimum_size = Vector2(280, 150)
+	phone_roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	phone_roster.item_selected.connect(func(index: int):
+		phone_dialog.get_ok_button().disabled = phone_roster.is_item_disabled(index))
+	content.add_child(phone_roster)
+
+
+func _use_phone() -> void:
+	if not adventure_started or in_battle or dialog_open or script_runner.running or swimming or swim_transitioning or phone_transition:
+		hint_label.text = "Use the Phone while exploring on dry land."
+		return
+	bag_panel.hide()
+	phone_roster.clear()
+	var friends: Array[Area3D] = []
+	for instances: Dictionary in runtime_npcs.values():
+		for npc: Area3D in instances.values():
+			if npc_is_friend(npc):
+				friends.append(npc)
+	friends.sort_custom(func(a: Area3D, b: Area3D): return _trainer_name(a).nocasecmp_to(_trainer_name(b)) < 0)
+	for npc in friends:
+		var travelling := npc == trainer_companion.home
+		var index := phone_roster.add_item(_trainer_name(npc) + (" (With you)" if travelling else ""))
+		phone_roster.set_item_metadata(index, npc)
+		phone_roster.set_item_disabled(index, travelling)
+	phone_empty.visible = friends.is_empty()
+	phone_roster.visible = not friends.is_empty()
+	phone_dialog.get_ok_button().disabled = true
+	phone_dialog.popup_centered()
+	if phone_roster.visible:
+		phone_roster.grab_focus()
+
+
+func _call_phone_friend() -> void:
+	var selected := phone_roster.get_selected_items()
+	if selected.is_empty() or phone_transition or script_runner.running or in_battle or dialog_open:
+		return
+	var npc := phone_roster.get_item_metadata(selected[0]) as Area3D
+	if not npc_is_friend(npc) or npc == trainer_companion.home:
+		return
+	phone_dialog.hide()
+	phone_transition = true
+	var fade := script_host.fade_to(1.0)
+	script_host.fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	await fade.finished
+	trainer_companion.join(npc)
+	await script_host.fade_to(0.0).finished
+	script_host.clear_fade()
+	phone_transition = false
+	hint_label.text = "%s joined you." % _trainer_name(npc)
+	_auto_save()
+
+
+func _open_companion_dialogue() -> void:
+	_face_npc_toward_player(trainer_companion.actor)
+	_start_dialogue(_trainer_name(trainer_companion.home), ["Ready?"], Callable(), null, trainer_companion.home)
+	dialog_yes_button.text = "Yes"
+	dialog_no_button.text = "Goodbye"
+	dialog_choosing = true
+	dialogue_choice_action = func(ready: bool):
+		if not ready:
+			var name := _trainer_name(trainer_companion.home)
+			trainer_companion.dismiss()
+			hint_label.text = "%s headed home." % name
+			_auto_save()
+	_update_dialogue()
+	dialog_yes_button.grab_focus()
 
 
 func _on_fakemon_transferred(removed_index: int) -> void:
@@ -4837,14 +5197,21 @@ func _place_follower_behind_player() -> void:
 		return
 	follower.position = player.position + Vector3(0, 0, 1.25)
 	follower_target = follower.position
+	trainer_companion.place_near_player()
 
 
 func _input(event: InputEvent) -> void:
+	if phone_transition or (phone_dialog != null and phone_dialog.visible): return
 	if exhibit_transition or (exhibit_menu != null and exhibit_menu.visible): return
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE: npc_script_movement.release_player()
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		var was_following := npc_script_movement.release_player()
+		if was_following and script_runner.running and not dialog_open:
+			script_runner.stop()
+			get_viewport().set_input_as_handled()
+			return
 	if dialog_open and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
-			if dialog_shop_panel.visible:
+			if dialog_shop_panel.visible or dialog_trainer_menu.visible or dialog_gift_panel.visible:
 				return
 			if dialog_choosing and dialog_page == active_dialogue.size() - 1:
 				_answer_dialogue_choice(dialog_yes_button.has_focus())
@@ -5231,6 +5598,11 @@ func _write_save(path: String, show_feedback: bool, success_message: String) -> 
 		"version": SAVE_VERSION,
 		"game_flags": game_flags.values,
 		"shop_purchase_influence": shop_purchase_influence,
+		"trainer_relationships": trainer_relationships.recipients,
+		"trainer_companion": trainer_companion.snapshot(),
+		"trainer_personality_seed": trainer_personality_seed,
+		"world_day": WorldClock.day,
+		"world_minutes": WorldClock.world_minutes,
 		"bag_items": item_inventory.quantities,
 		"tations": item_inventory.tations,
 		"collected_item_pickups": item_inventory.collected.keys(),
@@ -5285,6 +5657,7 @@ func _restore_save(path: String) -> bool:
 		if save_status_label != null:
 			save_status_label.text = "Save party or Cloud data is invalid."
 		return false
+	trainer_companion.dismiss()
 	player_gender = String(data.get("player_gender", "Male"))
 	equipped_outfit = preload("res://world/outfit_catalog.gd").find(String(data.get("equipped_outfit_id", "")))
 	player_style = String(data.get("player_style", "Medium"))
@@ -5293,6 +5666,11 @@ func _restore_save(path: String) -> bool:
 	player_color = Color(String(data.get("player_color", "173f73")))
 	_apply_player_appearance()
 	game_flags.restore(data.get("game_flags", {}))
+	WorldClock.day = int(data.get("world_day", 0))
+	WorldClock.world_minutes = float(data.get("world_minutes", 480.0))
+	trainer_relationships.restore(data.get("trainer_relationships", data.get("trainer_gifts", {})))
+	trainer_personality_seed = int(data.get("trainer_personality_seed", hash(path)))
+	trainer_personalities.clear()
 	shop_purchase_influence.clear()
 	var saved_shop_influence: Variant = data.get("shop_purchase_influence", {})
 	if saved_shop_influence is Dictionary:
@@ -5335,6 +5713,7 @@ func _restore_save(path: String) -> bool:
 	dialog_open = false
 	dialog_shopkeeper = null
 	dialog_panel.hide()
+	_clear_dialogue_choice()
 	if player_selection_panel != null: player_selection_panel.hide()
 	party_panel.hide()
 	settings_panel.hide()
@@ -5353,6 +5732,7 @@ func _restore_save(path: String) -> bool:
 	_update_follower_appearance()
 	follower.visible = not party.is_empty()
 	_place_follower_behind_player()
+	trainer_companion.restore(data.get("trainer_companion", {}))
 	_refresh_party_menu()
 	if save_status_label != null:
 		save_status_label.text = ""
@@ -5729,11 +6109,14 @@ func _spawn_placed_npc(region_data: Dictionary, origin: Vector3, record: Diction
 	npc.set_meta("authored_hidden", bool(record.get("hidden", false)))
 	npc.set_meta("sprite_id", String(record.sprite))
 	npc.set_meta("npc_definition", {"type":record.type,"sprite":record.sprite,"interaction_text":record.get("interaction_text", "")})
+	if record.get("auto_step_aside", false):
+		npc.set_meta("auto_step_aside", true)
 	if record.get("trainer_id") is String and trainer_catalog.get(record.trainer_id) is Dictionary:
 		npc.set_meta("trainer_id", record.trainer_id)
 	if record.get("shop_items") is Array:
 		npc.set_meta("shop_items", record.shop_items)
 	if record.has("reputation_changes"): npc.set_meta("reputation_changes", record.reputation_changes)
+	if record.has("starting_influence"): npc.set_meta("starting_influence", record.starting_influence)
 	npc.set_meta("movement_mode", "swimming" if record.type == "vehicle" else String(record.get("movement_mode","ground")))
 	npc.set_meta("base_elevation", origin.y + float(record.position[1]))
 	npc.set_meta("water_grid", region_data.get("_terrain_grid",{}))
