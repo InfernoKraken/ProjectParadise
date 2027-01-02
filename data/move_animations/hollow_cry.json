@@ -1,0 +1,98 @@
+{
+  "duration": 2.4,
+  "events": [
+    {
+      "asset": "res://assets/move_effects/Particle_Ghost_Mists.png",
+      "instance_id": "effect",
+      "is_behind": false,
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "user",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 1.0,
+      "sprite_sheet": null,
+      "time": 0.5,
+      "tint": "#FFFFFF",
+      "type": "spawn_sprite"
+    },
+    {
+      "duration": 0.3,
+      "easing": "linear",
+      "instance_id": "effect",
+      "time": 0.5,
+      "to": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "type": "move_sprite"
+    },
+    {
+      "battler": "target",
+      "loop_duration": 0.4,
+      "loops": 2,
+      "mode": "shrink",
+      "scale_delta_percent": 25.01,
+      "time": 1.0,
+      "type": "scale_battler"
+    },
+    {
+      "instance_id": "effect",
+      "time": 1.0,
+      "type": "destroy_sprite"
+    },
+    {
+      "asset": "res://assets/move_effects/Particle_Ghost_Ribbon.png",
+      "duration": 0.3,
+      "instance_id": "impactS",
+      "is_behind": false,
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 1.0,
+      "sprite_sheet": null,
+      "time": 1.1,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    },
+    {
+      "asset": "res://assets/move_effects/Attack_Particle_Nerf.png",
+      "duration": 0.3,
+      "instance_id": "impact",
+      "is_behind": false,
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 1.0,
+      "sprite_sheet": null,
+      "time": 1.8,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    }
+  ],
+  "format_version": 1,
+  "id": "hollow_cry"
+}

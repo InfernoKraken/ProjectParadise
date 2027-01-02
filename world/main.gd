@@ -916,7 +916,12 @@ func _open_battle(enemy_team: Array[Dictionary], wild_battle: bool, trainer_win_
 	active_trainer_reward = {}
 	_set_overworld_visuals_visible(false)
 	map_ui.visible = false
-	battle.set_battle_background(_map_type_for_location(_current_location()), active_battle_is_wild and swimming)
+	var water_encounter := wild_battle and swimming
+	var ocean_map := false
+	if water_encounter:
+		var region: Dictionary = _terrain_context().get("data", {})
+		ocean_map = region.get("is_water_ocean", false) == true
+	battle.set_battle_background(_map_type_for_location(_current_location()), water_encounter, ocean_map)
 	var companion_battlers: Array[Dictionary] = []
 	if not companion_member.is_empty():
 		var home: Area3D = trainer_companion.home

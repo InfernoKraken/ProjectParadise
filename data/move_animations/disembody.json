@@ -1,0 +1,18 @@
+{
+  "duration": 2.0,
+  "events": [
+    {
+      "battler": "user",
+      "color": "979797",
+      "duration": 1.5,
+      "max_opacity": 0.25,
+      "min_opacity": 0.15,
+      "mode": "fade",
+      "pulse": true,
+      "time": 0.5,
+      "type": "color_battler"
+    }
+  ],
+  "format_version": 1,
+  "id": "disembody"
+}

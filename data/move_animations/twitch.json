@@ -1,0 +1,63 @@
+{
+  "duration": 2.0,
+  "events": [
+    {
+      "battler": "user",
+      "duration": 0.2,
+      "magnitude": 8.0,
+      "time": 0.5,
+      "type": "shake_battler"
+    },
+    {
+      "asset": "res://assets/move_effects/Impact_Electric_Generic.png",
+      "duration": 0.05,
+      "instance_id": "impact",
+      "is_behind": false,
+      "opacity": 0.8,
+      "position": {
+        "anchor": "origin",
+        "battler": "user",
+        "offset": [
+          0,
+          0.0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 0.5,
+      "sprite_sheet": null,
+      "time": 0.55,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    },
+    {
+      "battler": "user",
+      "duration": 0.2,
+      "magnitude": 8.0,
+      "time": 0.8,
+      "type": "shake_battler"
+    },
+    {
+      "asset": "res://assets/move_effects/Impact_Electric_Generic.png",
+      "duration": 0.05,
+      "instance_id": "impact",
+      "is_behind": false,
+      "opacity": 0.8,
+      "position": {
+        "anchor": "origin",
+        "battler": "user",
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 0.75,
+      "sprite_sheet": null,
+      "time": 0.85,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    }
+  ],
+  "format_version": 1.0,
+  "id": "twitch"
+}

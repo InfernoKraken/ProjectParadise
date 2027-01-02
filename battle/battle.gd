@@ -13,6 +13,7 @@ const EGG_GROUP_DATA_PATH := "res://data/egg_groups.json"
 const BATTLE_BACKGROUND := preload("res://assets/battle/battle_background.png")
 const DEFAULT_BATTLE_BACKGROUND_PATH := "res://assets/battle/battle_background.png"
 const SWIMMING_BATTLE_BACKGROUND_PATH := "res://assets/battle/battle_background_swimming.png"
+const SALTWATER_BATTLE_BACKGROUND_PATH := "res://assets/battle/battle_background_swimming_saltwater.png"
 const BATTLE_BACKGROUND_PATHS := {
 	"Rainforest": DEFAULT_BATTLE_BACKGROUND_PATH,
 	"Indoor": "res://assets/battle/battle_background_indoor.png",
@@ -610,8 +611,10 @@ func _fit_battle_background(texture: Texture2D) -> void:
 		_place_battle_art(art)
 
 
-func set_battle_background(map_type: String, is_water_encounter: bool = false) -> String:
-	var requested_path := SWIMMING_BATTLE_BACKGROUND_PATH if is_water_encounter else String(BATTLE_BACKGROUND_PATHS.get(map_type, DEFAULT_BATTLE_BACKGROUND_PATH))
+func set_battle_background(map_type: String, is_water_encounter: bool = false, is_ocean_map: bool = false) -> String:
+	var requested_path := String(BATTLE_BACKGROUND_PATHS.get(map_type, DEFAULT_BATTLE_BACKGROUND_PATH))
+	if is_water_encounter:
+		requested_path = SALTWATER_BATTLE_BACKGROUND_PATH if is_ocean_map else SWIMMING_BATTLE_BACKGROUND_PATH
 	var resolved_path := requested_path
 	var texture := load(requested_path) as Texture2D if ResourceLoader.exists(requested_path) else null
 	if texture == null:
@@ -1433,7 +1436,7 @@ func _perform_player_attack(move: Dictionary, move_id: String = "") -> bool:
 		if randf() < float(move.get("target_stat_change_chance", 1.0)):
 			_apply_target_stat_changes(opponent, move.get("target_stat_changes", []))
 	_apply_after_damage_effects(player, opponent, move, true, int(result["damage"]))
-	_create_scheduled_effect_from_move(move, player, opponent, true)
+	_create_scheduled_effect_from_move(move, player, opponent, true, int(result["damage"]))
 	if bool(move.get("cleanse_user_party", false)):
 		_cleanse_party(battle_party)
 	_apply_condemned_backlash(player, true, move)
@@ -1530,6 +1533,8 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 		_create_scheduled_effect_from_move(move, opponent, player, false)
 		_apply_burn_after_move(false)
 		_update_hp_ui()
+		if not is_double_battle and opponent_hp == 0:
+			return _finish_turn_conditions()
 		if is_double_battle and bool(move.get("random_party_switch", false)) and opponent_hp > 0:
 			_switch_double_battler(false, bool(move.get("passes_stat_modifiers", false)))
 		if end_turn:
@@ -1552,7 +1557,7 @@ func _perform_enemy_attack(end_turn: bool = true, selected_move_id: String = "")
 		if randf() < float(move.get("target_stat_change_chance", 1.0)):
 			_apply_target_stat_changes(player, move.get("target_stat_changes", []))
 	_apply_after_damage_effects(opponent, player, move, false, int(result["damage"]))
-	_create_scheduled_effect_from_move(move, opponent, player, false)
+	_create_scheduled_effect_from_move(move, opponent, player, false, int(result["damage"]))
 	if bool(move.get("cleanse_user_party", false)):
 		_cleanse_party(opponent_party if is_double_battle else [opponent])
 	_apply_condemned_backlash(opponent, false, move)
@@ -1612,6 +1617,7 @@ func _ensure_condition_fields(mon: Dictionary) -> void:
 	mon["weakness_suppressions"] = {}
 	mon["last_received_damage"] = 0
 	mon["last_received_damage_class"] = ""
+	mon.erase("damage_sources_this_turn")
 	mon["tormented"] = false
 	mon["charged_type"] = ""
 	mon["charge_multiplier"] = 1.0
@@ -1648,6 +1654,10 @@ func _apply_status_move(user: Dictionary, target: Dictionary, move: Dictionary, 
 		_inflict_self_condition(user, String(move["self_condition"]), user_is_player)
 	if move.has("stat_changes"):
 		_apply_stat_changes(user, move["stat_changes"])
+	var recoil_fraction := float(move.get("recoil_max_hp_fraction", 0.0))
+	if recoil_fraction > 0.0:
+		_apply_max_hp_recoil(user, user_is_player, recoil_fraction)
+		user["ignore_next_move_self_damage"] = false
 	if move.has("target_stat_changes"):
 		var conditional_egg: Dictionary = move.get("target_egg_group_condition", {})
 		if conditional_egg.is_empty() or not target.get("egg_groups", []).has(String(conditional_egg.get("egg_group", ""))) or not bool(conditional_egg.get("replaces_target_stat_changes", false)):
@@ -1761,6 +1771,10 @@ func _apply_counter(user: Dictionary, target: Dictionary, user_is_player: bool) 
 
 
 func _record_received_move(target: Dictionary, source: Dictionary, move: Dictionary, damage: int) -> void:
+	if damage > 0:
+		var sources: Array = target.get("damage_sources_this_turn", [])
+		sources.append(_battler_effect_key(source, is_same(source, player)))
+		target["damage_sources_this_turn"] = sources
 	target["last_received_damage_class"] = _resolved_damage_class(source, move)
 	target["last_received_damage"] = damage
 
@@ -2385,6 +2399,11 @@ func _apply_max_hp_recoil(mon: Dictionary, player_side: bool, fraction: float) -
 
 func _apply_after_damage_effects(user: Dictionary, target: Dictionary, move: Dictionary, user_is_player: bool, actual_damage: int = 1) -> void:
 	var dealt_damage := actual_damage > 0
+	if dealt_damage and bool(move.get("clear_target_positive_stats", false)):
+		var modifiers: Dictionary = target.get("stat_modifiers", {})
+		for stat: String in COMBAT_STATS:
+			if float(modifiers.get(stat, NEUTRAL_STAT_MODIFIER)) > NEUTRAL_STAT_MODIFIER:
+				modifiers[stat] = NEUTRAL_STAT_MODIFIER
 	if dealt_damage and int(target.get("reactive_poison_turns", 0)) > 0 and String(target.get("reactive_poison_damage_class", "")) == _resolved_damage_class(user, move):
 		_try_inflict_condition(user, {"condition": "Poisoned", "condition_chance": 1.0}, target, not user_is_player)
 	if move.has("stat_changes"):
@@ -2507,20 +2526,23 @@ func _apply_end_turn_effects() -> void:
 				message_label.text += " %s lost %d HP from %s. " % [mon["name"], damage, condition.to_lower()]
 	for mon: Dictionary in _field_members(true) + _field_members(false):
 		mon["protected"] = false
-		if is_double_battle:
-			mon["flinched"] = false
+		mon.erase("damage_sources_this_turn")
+		mon["flinched"] = false
 		_tick_temporary_state(mon)
 	_advance_weather()
 	_update_hp_ui()
 
 
-func _create_scheduled_effect_from_move(move: Dictionary, source: Dictionary, target: Dictionary, source_is_player: bool) -> Variant:
+func _create_scheduled_effect_from_move(move: Dictionary, source: Dictionary, target: Dictionary, source_is_player: bool, damage := 0) -> Variant:
 	var recipe_value: Variant = move.get("scheduled_effect")
 	if not recipe_value is Dictionary:
 		return null
 	if is_double_battle and not _move_targets_foe(move):
 		target = source
 	var recipe := recipe_value as Dictionary
+	var repeat_damage := bool(recipe.get("payload", {}).get("repeat_hit_damage", false))
+	if repeat_damage and damage <= 0:
+		return null
 	var owner_kind := String(recipe.get("owner", ""))
 	var owner_key := "battle"
 	if owner_kind == "user_battler":
@@ -2530,6 +2552,8 @@ func _create_scheduled_effect_from_move(move: Dictionary, source: Dictionary, ta
 	var effect: Variant = BATTLE_EFFECT_INSTANCE.from_recipe(recipe, _move_id_for(move), source, target, owner_key)
 	if effect == null:
 		return null
+	if repeat_damage:
+		effect.payload["flat_damage"] = damage
 	if effect.stacking == &"replace_group":
 		for existing: Variant in battle_effects.duplicate():
 			if existing.owner_key == effect.owner_key and existing.effect_group == effect.effect_group:
@@ -2615,7 +2639,12 @@ func _execute_scheduled_payload(effect: Variant) -> void:
 		source_is_player = _party_index_of(effect.source_battler, true) >= 0
 	match String(effect.payload.get("kind", "")):
 		"heal": _heal_mon(recipient, _scheduled_hp_amount(recipient, effect.payload), recipient_is_player)
-		"damage": _apply_hp_damage(recipient, _scheduled_hp_amount(recipient, effect.payload), recipient_is_player)
+		"damage":
+			if effect.payload.has("flat_damage"):
+				var dealt := _apply_hp_damage(recipient, int(effect.payload["flat_damage"]), recipient_is_player)
+				message_label.text += " %s took %d damage from Echo. " % [recipient["name"], dealt]
+			else:
+				_apply_hp_damage(recipient, _scheduled_hp_amount(recipient, effect.payload), recipient_is_player)
 		"condition": _try_inflict_condition(recipient, {"condition": String(effect.payload.get("condition", "")), "condition_chance": float(effect.payload.get("chance", 1.0))}, effect.source_battler, source_is_player)
 		"stat_change":
 			var changes: Array = effect.payload.get("changes", [])
@@ -2990,6 +3019,15 @@ func _calculate_damage(attacker: Dictionary, defender: Dictionary, move: Diction
 		attack = defense
 	defense = maxf(1.0, defense)
 	var power := _move_effect_float(move, "power", float(move["power"]))
+	if move.has("target_current_hp_damage_fraction"):
+		var target_hp := _mon_hp(defender, is_same(defender, player))
+		var damage := maxi(1, floori(target_hp * float(move["target_current_hp_damage_fraction"]))) if target_hp > 0 else 0
+		return {"damage": damage, "effectiveness": 1.0, "power": power}
+	if move.has("power_if_faster") and _effective_stat(attacker, "speed") > _effective_stat(defender, "speed"):
+		power = float(move["power_if_faster"])
+	if bool(move.get("double_power_after_target_hit", false)):
+		if attacker.get("damage_sources_this_turn", []).has(_battler_effect_key(defender, is_same(defender, player))):
+			power *= 2.0
 	var size_power: Dictionary = move.get("power_from_user_size", {})
 	if not size_power.is_empty():
 		var size_text := String(attacker.get("size", "0"))

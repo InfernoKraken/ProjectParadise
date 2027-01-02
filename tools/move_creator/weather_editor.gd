@@ -2,6 +2,7 @@ class_name WeatherEditor
 extends VBoxContainer
 
 const RENDERER_SCRIPT := preload("res://battle/weather_visual_renderer.gd")
+const EFFECT_ASSET_BROWSER := preload("res://tools/move_creator/effect_asset_browser.gd")
 var model := WeatherEditorModel.new()
 var weather_select: OptionButton
 var duration_spin: SpinBox
@@ -18,10 +19,15 @@ var field_effect_list: ItemList
 var field_effect_json: TextEdit
 var selected_field_effect := ""
 var current_turn := 1
+var asset_browser := EFFECT_ASSET_BROWSER.new()
+var _browsed_asset_field := ""
+var _browsed_element: Dictionary
 
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL; size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if model.load_data() != OK: return
+	add_child(asset_browser)
+	asset_browser.asset_chosen.connect(_choose_weather_asset)
 	_build_ui(); _refresh_weathers()
 
 func _build_ui() -> void:
@@ -145,7 +151,7 @@ func _rebuild_properties() -> void:
 	if model.selected_category != "thought_sequence": _text("Turns (all, 2, or [1, 3])", WeatherEditorModel.turns_text(element.get("turns", "all")), func(value): model.set_element_field("turns", value); _changed())
 	match model.selected_category:
 		"background_overlay":
-			_searchable_choice("Weather overlay asset", model.overlay_assets(), element.get("asset", ""), func(value): model.set_element_field("asset", value); _changed()); _color("Modulate", element.get("modulate", "#ffffff"), func(value): model.set_element_field("modulate", value); _changed()); _number("Opacity", element.get("opacity", 1.0), 0, 1, 0.01, func(value): model.set_element_field("opacity", value); _changed()); _number("Scale", element.get("scale", 1.0), 0.01, 20, 0.05, func(value): model.set_element_field("scale", value); _changed()); _check("Mirror horizontally", element.get("mirror_x", false), func(value): model.set_element_field("mirror_x", value); _changed()); _check("Mirror vertically", element.get("mirror_y", false), func(value): model.set_element_field("mirror_y", value); _changed()); _offsets(element)
+			_browse_asset("Weather overlay asset", "asset", element); _color("Modulate", element.get("modulate", "#ffffff"), func(value): model.set_element_field("modulate", value); _changed()); _number("Opacity", element.get("opacity", 1.0), 0, 1, 0.01, func(value): model.set_element_field("opacity", value); _changed()); _number("Scale", element.get("scale", 1.0), 0.01, 20, 0.05, func(value): model.set_element_field("scale", value); _changed()); _check("Mirror horizontally", element.get("mirror_x", false), func(value): model.set_element_field("mirror_x", value); _changed()); _check("Mirror vertically", element.get("mirror_y", false), func(value): model.set_element_field("mirror_y", value); _changed()); _offsets(element)
 		"sprite_effect":
 			_build_sprite_properties(element)
 		"lighting_effect":
@@ -159,7 +165,7 @@ func _rebuild_properties() -> void:
 			_json_field("Sequences", element.get("sequences", []), func(value): model.set_element_field("sequences", value); _changed())
 		"turn_effect":
 			_choice("Effect type", ["pulse", "sprite_burst"], element.get("type", "pulse"), func(value): model.set_element_field("type", value); _rebuild_properties(); _changed()); if String(element.get("type", "pulse")) == "pulse": _color("Color", element.get("color", "#ffffff"), func(value): model.set_element_field("color", value); _changed()); _number("Opacity", element.get("opacity", .15), 0, 1, .01, func(value): model.set_element_field("opacity", value); _changed()); _number("Duration", element.get("duration", .5), .1, 10, .1, func(value): model.set_element_field("duration", value); _changed()); _check("Loop", element.get("loop", false), func(value): model.set_element_field("loop", value); _changed()); if bool(element.get("loop", false)): _number("Interval", element.get("interval", 1.0), .05, 30, .05, func(value): model.set_element_field("interval", value); _changed())
-			else: _searchable_choice("Weather asset family", model.sprite_families(), element.get("asset_family", ""), func(value): model.set_element_field("asset_family", value); _changed()); _choice("Anchor", WeatherEditorModel.ANCHORS, element.get("anchor", "RANDOM_GROUND"), func(value): model.set_element_field("anchor", value); _changed()); _offsets(element); _number("Scale", element.get("scale", 1.0), .01, 20, .05, func(value): model.set_element_field("scale", value); _changed()); _number("Spawn count", element.get("spawn_count", 1), 1, 99, 1, func(value): model.set_element_field("spawn_count", int(value)); _changed()); _number("Lifetime", element.get("lifetime", 1.5), .1, 30, .1, func(value): model.set_element_field("lifetime", value); _changed())
+			else: _browse_asset("Weather asset family", "asset_family", element); _choice("Anchor", WeatherEditorModel.ANCHORS, element.get("anchor", "RANDOM_GROUND"), func(value): model.set_element_field("anchor", value); _changed()); _offsets(element); _number("Scale", element.get("scale", 1.0), .01, 20, .05, func(value): model.set_element_field("scale", value); _changed()); _number("Spawn count", element.get("spawn_count", 1), 1, 99, 1, func(value): model.set_element_field("spawn_count", int(value)); _changed()); _number("Lifetime", element.get("lifetime", 1.5), .1, 30, .1, func(value): model.set_element_field("lifetime", value); _changed())
 
 func _changed() -> void:
 	_update_selected_list_item()
@@ -176,7 +182,7 @@ func _offsets(element: Dictionary) -> void:
 	_number("Y Offset", element.get("y_offset", 0.0), -4096, 4096, 1, func(value): model.set_element_field("y_offset", value); _changed())
 
 func _build_sprite_properties(element: Dictionary) -> void:
-	_searchable_choice("Weather asset family", model.sprite_families(), element.get("asset_family", ""), func(value): model.set_element_field("asset_family", value); _changed())
+	_browse_asset("Weather asset family", "asset_family", element)
 	_choice("Sprite mode", WeatherEditorModel.SPRITE_MODES, element.get("sprite_mode", "static"), func(value): model.set_element_field("sprite_mode", value); _rebuild_properties(); _changed())
 	_choice("Anchor", WeatherEditorModel.ANCHORS, element.get("anchor", "SCREEN_CENTER"), func(value): model.set_element_field("anchor", value); _changed())
 	_offsets(element)
@@ -246,7 +252,7 @@ func _build_light_properties(element: Dictionary) -> void:
 		if bool(element.get("flicker_enabled", false)): _number("Flicker Min Alpha", element.get("flicker_min_alpha", float(element.get("opacity", .2)) * .7), 0, 1, .01, func(value): model.set_element_field("flicker_min_alpha", value); _changed()); _number("Flicker Max Alpha", element.get("flicker_max_alpha", element.get("opacity", .2)), 0, 1, .01, func(value): model.set_element_field("flicker_max_alpha", value); _changed()); _number("Flicker Interval", element.get("flicker_interval", .8), .025, 30, .025, func(value): model.set_element_field("flicker_interval", value); _changed())
 
 func _build_particle_properties(element: Dictionary) -> void:
-	_searchable_choice("Particle Sprite Family", model.sprite_families(), element.get("particle_sprite", ""), func(value): model.set_element_field("particle_sprite", value); _changed())
+	_browse_asset("Particle Sprite Family", "particle_sprite", element)
 	_number("Emit Rate", element.get("emit_rate", 1.0), 0, 10000, .1, func(value): model.set_element_field("emit_rate", value); _changed())
 	_number("Maximum Live Count", element.get("emit_max_count", 32), 0, 10000, 1, func(value): model.set_element_field("emit_max_count", int(value)); _changed())
 	_number("Particle Lifetime", element.get("particle_lifetime", 1.0), .01, 300, .05, func(value): model.set_element_field("particle_lifetime", value); _changed())
@@ -315,18 +321,31 @@ func _json_field(label_text: String, value: Variant, callback: Callable) -> void
 		else:
 			_status("Sequences must be valid JSON containing an array.", true)
 	)
-func _searchable_choice(label_text: String, values: PackedStringArray, current: Variant, callback: Callable) -> void:
+func _browse_asset(label_text: String, field: String, element: Dictionary) -> void:
 	var row := _row(label_text)
-	var search := LineEdit.new(); search.text = String(current); search.placeholder_text = "Type to filter assets"; search.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(search)
-	var menu := MenuButton.new(); menu.text = "Select…"; row.add_child(menu)
-	var popup := menu.get_popup()
-	var rebuild := func(filter_text: String):
-		popup.clear()
-		for item: String in values:
-			if filter_text.is_empty() or filter_text.to_lower() in item.to_lower(): popup.add_item(item); popup.set_item_metadata(popup.item_count - 1, item)
-	rebuild.call("")
-	search.text_changed.connect(func(text): rebuild.call(text); callback.call(text))
-	popup.id_pressed.connect(func(id): var value := String(popup.get_item_metadata(popup.get_item_index(id))); search.set_text(value); search.caret_column = value.length(); callback.call(value))
+	var current := String(element.get(field, ""))
+	var filename := _label(current.get_file() if not current.is_empty() else "No asset selected")
+	filename.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filename.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	filename.tooltip_text = current
+	row.add_child(filename)
+	_button(row, "Browse…", func():
+		_browsed_asset_field = field
+		_browsed_element = element
+		if field == "asset":
+			asset_browser.open_assets(model.overlay_assets(), current, {}, {}, "Browse Weather Overlays")
+		else:
+			var previews := model.sprite_family_previews()
+			var dialog_title := "Browse Weather Particles" if field == "particle_sprite" else "Browse Weather Sprites"
+			asset_browser.open_assets(PackedStringArray(previews.keys()), current, {}, previews, dialog_title)
+	)
+
+func _choose_weather_asset(reference: String) -> void:
+	if not is_same(model.selected_element, _browsed_element):
+		return
+	model.set_element_field(_browsed_asset_field, reference)
+	_rebuild_properties()
+	_changed()
 func _number(label_text: String, value: Variant, minimum: float, maximum: float, step: float, callback: Callable) -> void: var row := _row(label_text); var spin := SpinBox.new(); spin.min_value = minimum; spin.max_value = maximum; spin.step = step; spin.value = float(value); spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL; spin.value_changed.connect(callback); row.add_child(spin)
 func _check(label_text: String, value: bool, callback: Callable) -> void: var row := _row(label_text); var check := CheckBox.new(); check.button_pressed = value; check.toggled.connect(callback); row.add_child(check)
 func _choice(label_text: String, values: Array, current: Variant, callback: Callable) -> void:

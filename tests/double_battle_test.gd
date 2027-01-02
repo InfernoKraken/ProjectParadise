@@ -38,11 +38,7 @@ func _run() -> void:
 	var fitted: Vector2 = battle.battlefield.size * battle.battlefield.scale
 	assert(is_equal_approx(fitted.x / fitted.y, 320.0 / 480.0))
 	assert(fitted.x <= battle.BATTLEFIELD_RECT.size.x and fitted.y <= battle.BATTLEFIELD_RECT.size.y)
-	battle.set_battle_background("City")
-	assert(_sprite_foot(battle.double_panels[0]["square"]).is_equal_approx(Vector2(420, 378)))
-	assert(_sprite_foot(battle.double_panels[1]["square"]).is_equal_approx(Vector2(275, 350)))
-	assert(_sprite_foot(battle.double_panels[2]["square"]).is_equal_approx(Vector2(616, 238)))
-	assert(_sprite_foot(battle.double_panels[3]["square"]).is_equal_approx(Vector2(725, 235)))
+	_check_battler_alignment()
 	_press_key(KEY_2)
 	assert(battle.double_input_slot == 1 and battle.move_menu.visible)
 	battle._on_move_selected("test_double_strike")
@@ -119,9 +115,6 @@ func _run() -> void:
 	assert(not battle.single_panels[0]["panel"].has_node("CombatantHotkey"))
 	assert(_sprite_foot(battle.player_square).is_equal_approx(Vector2(320, 353)))
 	assert(_sprite_foot(battle.opponent_square).is_equal_approx(Vector2(660, 243)))
-	battle.set_battle_background("Rainforest")
-	assert(_sprite_foot(battle.player_square).is_equal_approx(Vector2(288, 432)))
-	assert(_sprite_foot(battle.opponent_square).is_equal_approx(Vector2(672, 351)))
 	_choose_move("test_double_strike")
 	await process_frame
 	assert(battle.player_won and battle.opponent_hp == 0)
@@ -130,6 +123,23 @@ func _run() -> void:
 		return
 	print("DOUBLE_BATTLE_PASSED")
 	quit()
+
+
+func _check_battler_alignment() -> void:
+	var arena_positions := {
+		"Rainforest": [Vector2(327, 368), Vector2(673, 224), Vector2(411, 388), Vector2(264, 359), Vector2(613, 227), Vector2(737, 219)],
+		"Lush_Cave": [Vector2(335, 376), Vector2(681, 221), Vector2(420, 392), Vector2(272, 357), Vector2(625, 227), Vector2(741, 224)],
+		"Swimming": [Vector2(344, 357), Vector2(684, 225), Vector2(428, 372), Vector2(272, 344), Vector2(625, 229), Vector2(748, 221)],
+		"Saltwater": [Vector2(315, 374), Vector2(692, 248), Vector2(403, 386), Vector2(224, 356), Vector2(623, 251), Vector2(769, 245)],
+		"City": [Vector2(320, 353), Vector2(660, 243), Vector2(420, 378), Vector2(275, 350), Vector2(616, 238), Vector2(725, 235)],
+	}
+	var cards: Array[Dictionary] = battle.single_panels + battle.double_panels
+	for arena: String in arena_positions:
+		battle.set_battle_background(arena, arena in ["Swimming", "Saltwater"], arena == "Saltwater")
+		var reference_scale: Vector2 = battle.battlefield.size / Vector2(960, 540)
+		for slot in cards.size():
+			assert(_sprite_foot(cards[slot]["square"]).is_equal_approx(arena_positions[arena][slot] * reference_scale),
+				"%s battler slot %d missed its platform anchor." % [arena, slot])
 
 
 func _check_trainer_entry(allies: Array[Dictionary]) -> bool:
@@ -171,6 +181,9 @@ func _check_trainer_entry(allies: Array[Dictionary]) -> bool:
 	var guest: Dictionary = battle.battle_party[1]
 	guest["moves"] = ["test_double_priority", "test_double_weather"]
 	guest["move_cooldowns"]["test_double_weather"] = 1
+	# Keep the companion's action independent of the trainer species' learnsets.
+	for enemy: Dictionary in battle.opponent_party:
+		enemy["moves"] = ["test_double_weather"]
 	battle.opponent_party_hp.assign([1, 1])
 	var targets: Array[int] = [1]
 	var ai_command: Dictionary = battle._double_ai_command(true, 1, targets)
@@ -179,7 +192,7 @@ func _check_trainer_entry(allies: Array[Dictionary]) -> bool:
 	_press_key(KEY_3)
 	await _wait_for_turn()
 	assert(battle.player_won and battle.opponent_party_hp == [0, 0])
-	assert(guest.last_successful_move == "test_double_priority")
+	assert(guest.last_successful_move == "test_double_priority", battle.double_log)
 	var result := {}
 	battle.battle_finished.connect(func(_won, _escaped, _captured, _exp, recipients, _active, hp, conditions):
 		result.assign({"recipients": recipients, "hp": hp, "conditions": conditions}), CONNECT_ONE_SHOT)
@@ -219,6 +232,22 @@ func _check_trainer_entry(allies: Array[Dictionary]) -> bool:
 	var single_enemy: Array[Dictionary] = [allies[1]]
 	game._open_battle(single_enemy, false)
 	assert(not battle.is_double_battle and battle.battle_party.size() == game.party.size())
+
+	game.map_data["authored_maps"] = {
+		"ocean": {"map_type": "City", "is_water_ocean": true},
+		"freshwater": {"map_type": "Rainforest"},
+	}
+	game.active_authored_map_id = "ocean"
+	game.swimming = true
+	assert(game._open_battle(single_enemy, true))
+	assert(battle.battle_background.texture.resource_path == battle.SALTWATER_BATTLE_BACKGROUND_PATH)
+	game.swimming = false
+	assert(game._open_battle(single_enemy, true))
+	assert(battle.battle_background.texture.resource_path == battle.BATTLE_BACKGROUND_PATHS["City"])
+	game.active_authored_map_id = "freshwater"
+	game.swimming = true
+	assert(game._open_battle(single_enemy, true))
+	assert(battle.battle_background.texture.resource_path == battle.SWIMMING_BATTLE_BACKGROUND_PATH)
 	game.free()
 	return true
 

@@ -3,6 +3,7 @@ extends Control
 @export var embedded_mode := false
 
 const ANIMATION_DIR := "res://data/move_animations"
+const EFFECT_ASSET_BROWSER := preload("res://tools/move_creator/effect_asset_browser.gd")
 const BASE_ANCHORS := ["origin", "head", "mouth", "neck", "left_wing", "right_wing", "tail"]
 var model := MoveAnimationEditorModel.new()
 var repository := GeneratedAnchorRepository.new()
@@ -12,6 +13,7 @@ var player: MoveAnimationPlayer; var effect_layer: Node2D; var overlay: ColorRec
 var raw_dialog: AcceptDialog; var raw_text: TextEdit; var help_dialog: AcceptDialog; var import_dialog: FileDialog; var _updating := false; var _discovery_warnings := PackedStringArray()
 var main_split: HSplitContainer; var left_split: VSplitContainer; var right_split: VSplitContainer; var property_scroll: ScrollContainer
 var species_effect_data := {}
+var effect_asset_browser := EFFECT_ASSET_BROWSER.new()
 
 func _ready() -> void:
 	if not embedded_mode: get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -45,6 +47,8 @@ func _build_ui() -> void:
 	);add_child(player);_build_dialogs();_refresh_animations()
 
 func _build_dialogs()->void:
+	add_child(effect_asset_browser)
+	effect_asset_browser.asset_chosen.connect(_choose_effect_asset)
 	raw_dialog=AcceptDialog.new();raw_dialog.title="Raw Definition (read-only)";raw_dialog.size=Vector2i(700,520);add_child(raw_dialog);raw_text=TextEdit.new();raw_text.editable=false;raw_text.custom_minimum_size=Vector2(660,440);raw_dialog.add_child(raw_text)
 	import_dialog=FileDialog.new();import_dialog.title="Import Move-Effect PNG";import_dialog.file_mode=FileDialog.FILE_MODE_OPEN_FILE;import_dialog.access=FileDialog.ACCESS_FILESYSTEM;import_dialog.filters=PackedStringArray(["*.png ; PNG Images"]);import_dialog.use_native_dialog=true;import_dialog.file_selected.connect(_import_png);add_child(import_dialog)
 	help_dialog=AcceptDialog.new();help_dialog.title="Move Animation Reference";help_dialog.size=Vector2i(620,540);add_child(help_dialog);var help:=RichTextLabel.new();help.bbcode_enabled=true;help.custom_minimum_size=Vector2(580,460);help.text="[b]Animation IDs[/b]\nThe lowercase snake_case ID is the value a move can later reference through animation_id. Loaded IDs are read-only; use New to create a copy under another ID.\n\n[b]Anchors[/b]\nExisting requested anchors are used directly. A missing requested anchor uses Origin; a missing Origin uses the processed sprite center with a warning. Offsets remain relative to the requested semantic anchor.\n\n[b]Beam[/b]\nStretches one PNG from the From anchor to the To anchor. Width is perpendicular thickness in battle-space pixels and never changes endpoint distance. Angle, length, and direction are automatic. Duration -1 persists until Destroy Sprite; zero follows the existing immediate-duration convention. Player-side textures mirror without changing endpoint geometry.\n\n[b]Scale Battler[/b]\nTemporarily stretches or shrinks User or Target by a percentage. Each loop moves out during its first half and restores the exact original scale during its second half.\n\n[b]Vertical Sprite[/b]\nFall To Anchor starts Distance pixels above an anchor and descends to it. Rise From Anchor starts at the anchor and travels upward. Both remove the effect after Duration.\n\n[b]Sprite Tint[/b]\nWhite (#FFFFFF) preserves the PNG. Other colors use standard modulation on Spawn, Impact, Beam, and Vertical Sprite.\n\n[b]Move Battler directions[/b]\nToward Target, Away From Target, Vertical. Vertical preserves X: negative distance moves upward and positive distance moves downward. Legacy Baseline data is treated as Vertical.\n\n[b]Impact Sprite[/b]\nDisplays an image or sprite-sheet over User or Target and automatically removes it after Duration. Its Instance ID lets Fade Sprite or Destroy Sprite target it; fading to zero removes it when the fade completes.\n\n[b]Effect Instance ID[/b]\nNames a spawned sprite, Impact Sprite, Beam, or Vertical Sprite so later Move, Fade, and Destroy events can reference it while active.\n\n[b]Layout[/b]\nThe authoring tools use actual window dimensions in maximized and fullscreen modes. Drag either divider to balance events, properties, preview, and playback controls.\n\n[b]Markers[/b]\nCommon names: impact, release, cast, end. Markers emit runtime synchronization signals.";help_dialog.add_child(help)
@@ -109,16 +113,16 @@ func _build_properties()->void:
 		"marker":_add_text("Marker Name",event.get("name","impact"),func(v):_set_event(event,"name",v))
 
 func _spawn_form(event:Dictionary)->void:
-	_add_text("Instance ID",event.get("instance_id","effect"),func(v):_set_event(event,"instance_id",v,true));var assets:=model.effect_assets();var labels:=PackedStringArray();for path in assets:labels.append(path.get_file())
-	_add_choice("Asset",labels,assets,event.get("asset",""),func(v):_set_event(event,"asset",v);_build_properties());properties.add_child(_label(MoveEffectAssetRules.authoring_note(String(event.get("asset","")))));_add_asset_controls();_position_form(event,"position","Attachment");_add_number("Scale",event.get("scale",1),0.01,20,0.01,func(v):_set_event(event,"scale",v));_add_number("Rotation (degrees)",event.get("rotation",0),-3600,3600,1,func(v):_set_event(event,"rotation",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event);_add_bool("Is Behind",bool(event.get("is_behind",false)),func(v):_set_event(event,"is_behind",v))
+	_add_text("Instance ID",event.get("instance_id","effect"),func(v):_set_event(event,"instance_id",v,true))
+	_add_effect_asset("Asset", event);properties.add_child(_label(MoveEffectAssetRules.authoring_note(String(event.get("asset","")))));_add_asset_controls();_position_form(event,"position","Attachment");_add_number("Scale",event.get("scale",1),0.01,20,0.01,func(v):_set_event(event,"scale",v));_add_number("Rotation (degrees)",event.get("rotation",0),-3600,3600,1,func(v):_set_event(event,"rotation",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event);_add_bool("Is Behind",bool(event.get("is_behind",false)),func(v):_set_event(event,"is_behind",v))
 	var is_sheet:=event.get("sprite_sheet") is Dictionary;_add_choice("Sprite Mode",["Single Image","Sprite Sheet"],["single","sheet"],"sheet" if is_sheet else "single",func(v):event["sprite_sheet"]={"columns":1,"rows":1,"frame_count":1,"fps":10.0,"loop":false} if v=="sheet" else null;_build_properties();_changed())
 	if event.get("sprite_sheet") is Dictionary:
 		var sheet:Dictionary=event["sprite_sheet"];_add_number("Columns",sheet.get("columns",1),1,128,1,func(v):sheet["columns"]=int(v);_changed());_add_number("Rows",sheet.get("rows",1),1,128,1,func(v):sheet["rows"]=int(v);_changed());_add_number("Frame Count",sheet.get("frame_count",1),1,16384,1,func(v):sheet["frame_count"]=int(v);_changed());_add_number("FPS",sheet.get("fps",10),0.01,240,0.1,func(v):sheet["fps"]=v;_changed());_add_bool("Loop",sheet.get("loop",false),func(v):sheet["loop"]=v;_changed())
 
 func _impact_form(event:Dictionary)->void:
 	_add_section("Lifetime");_add_text("Instance ID",event.get("instance_id","impact"),func(v):_set_event(event,"instance_id",v,true));_add_number("Duration",event.get("duration",0.3),0,99,0.01,func(v):_set_event(event,"duration",v));properties.add_child(_label("Fade Sprite and Destroy Sprite can target this ID. A fade to 0 removes it safely."))
-	_add_section("Placement");_position_form(event,"position","Target");var assets:=model.effect_assets();var labels:=PackedStringArray();for path in assets:labels.append(path.get_file())
-	_add_choice("Asset",labels,assets,event.get("asset",""),func(v):_set_event(event,"asset",v);_build_properties());properties.add_child(_label(MoveEffectAssetRules.authoring_note(String(event.get("asset","")))));_add_asset_controls();_add_number("Scale",event.get("scale",1),0.01,20,0.01,func(v):_set_event(event,"scale",v));_add_number("Rotation (degrees)",event.get("rotation",0),-3600,3600,1,func(v):_set_event(event,"rotation",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event);_add_bool("Is Behind",bool(event.get("is_behind",false)),func(v):_set_event(event,"is_behind",v))
+	_add_section("Placement");_position_form(event,"position","Target")
+	_add_effect_asset("Asset", event);properties.add_child(_label(MoveEffectAssetRules.authoring_note(String(event.get("asset","")))));_add_asset_controls();_add_number("Scale",event.get("scale",1),0.01,20,0.01,func(v):_set_event(event,"scale",v));_add_number("Rotation (degrees)",event.get("rotation",0),-3600,3600,1,func(v):_set_event(event,"rotation",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event);_add_bool("Is Behind",bool(event.get("is_behind",false)),func(v):_set_event(event,"is_behind",v))
 	var is_sheet:=event.get("sprite_sheet") is Dictionary;_add_choice("Sprite Mode",["Single Image","Sprite Sheet"],["single","sheet"],"sheet" if is_sheet else "single",func(v):event["sprite_sheet"]={"columns":1,"rows":1,"frame_count":1,"fps":10.0,"loop":false} if v=="sheet" else null;_build_properties();_changed())
 	if event.get("sprite_sheet") is Dictionary:
 		var sheet:Dictionary=event["sprite_sheet"];_add_number("Columns",sheet.get("columns",1),1,128,1,func(v):sheet["columns"]=int(v);_changed());_add_number("Rows",sheet.get("rows",1),1,128,1,func(v):sheet["rows"]=int(v);_changed());_add_number("Frame Count",sheet.get("frame_count",1),1,16384,1,func(v):sheet["frame_count"]=int(v);_changed());_add_number("FPS",sheet.get("fps",10),0.01,240,0.1,func(v):sheet["fps"]=v;_changed());_add_bool("Loop",sheet.get("loop",false),func(v):sheet["loop"]=v;_changed())
@@ -127,14 +131,14 @@ func _beam_form(event: Dictionary) -> void:
 	_add_section("Identity"); _add_text("Instance ID",event.get("instance_id","beam"),func(v):_set_event(event,"instance_id",v,true))
 	_add_section("Start"); _position_form(event,"from","From")
 	_add_section("End"); _position_form(event,"to","To")
-	_add_section("Appearance"); var assets:=model.effect_assets();var labels:=PackedStringArray();for path in assets:labels.append(path.get_file())
-	_add_choice("Texture",labels,assets,event.get("asset",""),func(v):_set_event(event,"asset",v));_add_asset_controls();_add_number("Width (pixels)",event.get("width",20),0.01,999,1,func(v):_set_event(event,"width",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event)
+	_add_section("Appearance")
+	_add_effect_asset("Texture", event);_add_asset_controls();_add_number("Width (pixels)",event.get("width",20),0.01,999,1,func(v):_set_event(event,"width",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event)
 	_add_section("Lifetime"); _add_number("Duration",event.get("duration",0.5),-1,99,0.01,func(v):_set_event(event,"duration",v));properties.add_child(_label("-1 persists until Destroy Sprite; 0 removes immediately."))
 	_add_section("Layering"); _add_choice("Layer",["Behind Battlers","Between Battlers","Above Battlers","Below User / Above Target"],["behind_battlers","between_battlers","above_battlers","below_user_above_target"],event.get("layer","above_battlers"),func(v):_set_event(event,"layer",v))
 
 func _vertical_sprite_form(event: Dictionary) -> void:
-	_add_section("Instance / Asset");_add_text("Instance ID",event.get("instance_id","vertical_effect"),func(v):_set_event(event,"instance_id",v,true));var assets:=model.effect_assets();var labels:=PackedStringArray();for path in assets:labels.append(path.get_file())
-	_add_choice("Asset",labels,assets,event.get("asset",""),func(v):_set_event(event,"asset",v));_add_asset_controls()
+	_add_section("Instance / Asset");_add_text("Instance ID",event.get("instance_id","vertical_effect"),func(v):_set_event(event,"instance_id",v,true))
+	_add_effect_asset("Asset", event);_add_asset_controls()
 	_add_section("Placement");_position_form(event,"position","Anchor");_add_choice("Mode",["Fall To Anchor","Rise From Anchor"],["fall_to_anchor","rise_from_anchor"],event.get("mode","fall_to_anchor"),func(v):_set_event(event,"mode",v));_add_number("Distance (pixels)",event.get("distance",120),0.01,9999,1,func(v):_set_event(event,"distance",v));_add_number("Duration",event.get("duration",0.6),0,99,0.01,func(v):_set_event(event,"duration",v))
 	_add_section("Appearance");_add_number("Scale",event.get("scale",1),0.01,20,0.01,func(v):_set_event(event,"scale",v));_add_number("Rotation (degrees)",event.get("rotation",0),-3600,3600,1,func(v):_set_event(event,"rotation",v));_add_number("Opacity",event.get("opacity",1),0,1,0.01,func(v):_set_event(event,"opacity",v));_add_tint(event);_add_bool("Is Behind",bool(event.get("is_behind",false)),func(v):_set_event(event,"is_behind",v))
 
@@ -154,13 +158,38 @@ func _color_battler_form(event: Dictionary) -> void:
 func _add_section(text: String) -> void:
 	var heading:=Label.new();heading.text=text;heading.add_theme_font_size_override("font_size",16);properties.add_child(heading)
 
+func _add_effect_asset(label: String, event: Dictionary) -> void:
+	var row := _field_row(label)
+	var current := String(event.get("asset", ""))
+	var filename := _label(current.get_file() if not current.is_empty() else "No asset selected")
+	filename.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	filename.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filename.tooltip_text = current
+	row.add_child(filename)
+	_add_button(row, "Browse…", func():
+		var preview_species: Dictionary = species_effect_data.get(user_select.get_item_text(user_select.selected), {})
+		effect_asset_browser.open_assets(model.effect_assets(), current, preview_species)
+	)
+
+func _choose_effect_asset(reference: String) -> void:
+	var event := model.selected_event
+	if not event.is_empty() and event.get("asset", "") != reference:
+		_set_event(event, "asset", reference)
+		_build_properties()
+
 func _add_asset_controls() -> void:
-	var row:=HBoxContainer.new();properties.add_child(row);_add_button(row,"Refresh Assets",_build_properties);_add_button(row,"Import PNG…",func():import_dialog.popup_centered_ratio(0.8))
+	var row := HBoxContainer.new()
+	properties.add_child(row)
+	_add_button(row, "Refresh Assets", func():
+		effect_asset_browser.clear_thumbnails()
+		_build_properties()
+	)
+	_add_button(row, "Import PNG…", func(): import_dialog.popup_centered_ratio(0.8))
 
 func _import_png(source_path: String) -> void:
 	var result:=model.import_effect_asset(source_path)
 	if int(result.get("error",FAILED))!=OK:_status("Import error: %s"%result.get("message","Unknown error"),true);return
-	var import_result:=model.trigger_godot_import();_build_properties()
+	var import_result:=model.trigger_godot_import();effect_asset_browser.clear_thumbnails();_build_properties()
 	if int(import_result.get("error",FAILED))!=OK:_status("%s, but Godot could not generate import metadata."%result["message"],true);return
 	_status("%s and generated Godot import metadata."%result["message"])
 

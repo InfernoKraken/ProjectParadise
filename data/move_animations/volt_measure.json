@@ -1,0 +1,104 @@
+{
+  "duration": 2.25,
+  "events": [
+    {
+      "asset": "res://assets/move_effects/Attack_Base_Electric.png",
+      "instance_id": "effect",
+      "is_behind": false,
+      "opacity": 0.9,
+      "position": {
+        "anchor": "origin",
+        "battler": "user",
+        "offset": [
+          0,
+          50.0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 2.0,
+      "sprite_sheet": null,
+      "time": 0.5,
+      "tint": "#FFFFFF",
+      "type": "spawn_sprite"
+    },
+    {
+      "duration": 0.3,
+      "easing": "linear",
+      "instance_id": "effect",
+      "time": 0.5,
+      "to": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "type": "move_sprite"
+    },
+    {
+      "color": "000000",
+      "duration": 0.15,
+      "opacity": 0.4,
+      "time": 0.8,
+      "type": "background_tint"
+    },
+    {
+      "asset": "res://assets/move_effects/Attack_Projectile_Lightning_Bolt_00.png",
+      "distance": 120.0,
+      "duration": 0.2,
+      "instance_id": "vertical_effect",
+      "is_behind": false,
+      "mode": "fall_to_anchor",
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 1.0,
+      "time": 0.95,
+      "tint": "#FFFFFF",
+      "type": "vertical_sprite"
+    },
+    {
+      "asset": "res://assets/move_effects/Impact_Electric_Volt_Large.png",
+      "duration": 0.3,
+      "instance_id": "impact",
+      "is_behind": false,
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 2.0,
+      "sprite_sheet": null,
+      "time": 1.55,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    },
+    {
+      "battler": "target",
+      "duration": 0.5,
+      "magnitude": 80.0,
+      "time": 1.55,
+      "type": "shake_battler"
+    },
+    {
+      "duration": 0.2,
+      "time": 1.85,
+      "type": "restore_background"
+    }
+  ],
+  "format_version": 1,
+  "id": "volt_measure"
+}

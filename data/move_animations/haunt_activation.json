@@ -1,0 +1,44 @@
+{
+  "duration": 1.55,
+  "events": [
+    {
+      "color": "000000",
+      "duration": 0.15,
+      "opacity": 0.8,
+      "time": 0.5,
+      "type": "background_tint"
+    },
+    {
+      "battler": "target",
+      "loop_duration": 0.4,
+      "loops": 1.0,
+      "mode": "shrink",
+      "scale_delta_percent": 25.01,
+      "time": 0.65,
+      "type": "scale_battler"
+    },
+    {
+      "asset": "res://assets/move_effects/Attack_Particle_Nerf.png",
+      "duration": 0.5,
+      "instance_id": "impact",
+      "is_behind": false,
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0.0,
+          0.0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 1.0,
+      "sprite_sheet": null,
+      "time": 1.05,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    }
+  ],
+  "format_version": 1.0,
+  "id": "haunt_activation"
+}

@@ -71,7 +71,15 @@ func _spawn(event: Dictionary) -> void:
 
 func _create_sprite(event: Dictionary) -> Sprite2D:
 	var asset_path: String = CONTEXTUAL_ASSETS.resolve_asset(String(event["asset"]), _context.user_effect_data)
-	var sprite := Sprite2D.new(); sprite.texture = MoveEffectAssetRules.load_texture(asset_path); sprite.position = _context.resolve(event["position"])
+	var sprite := Sprite2D.new()
+	sprite.texture = MoveEffectAssetRules.load_texture(asset_path)
+	var base_battler: Control
+	if asset_path.get_file().begins_with("Attack_Base_"):
+		base_battler = _context.battler(String(event["position"].get("battler", "user"))) as Control
+	if base_battler != null:
+		sprite.position = base_battler.position + Vector2(base_battler.size.x * 0.5, base_battler.size.y)
+	else:
+		sprite.position = _context.resolve(event["position"])
 	sprite.set_meta("resolved_asset_path", asset_path)
 	sprite.flip_h = MoveEffectAssetRules.should_flip_h(asset_path, _context.user_side)
 	sprite.scale = Vector2.ONE * float(event.get("scale", 1.0)); sprite.rotation_degrees = float(event.get("rotation", 0.0)); sprite.modulate = Color(String(event.get("tint", "#FFFFFF"))); sprite.modulate.a *= float(event.get("opacity", 1.0))

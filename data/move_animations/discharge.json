@@ -1,0 +1,57 @@
+{
+  "duration": 1.55,
+  "events": [
+    {
+      "color": "696969",
+      "duration": 0.15,
+      "opacity": 0.4,
+      "time": 0.45,
+      "type": "background_tint"
+    },
+    {
+      "asset": "res://assets/move_effects/Attack_Projectile_Lightning_Bolt_01.png",
+      "distance": 120.0,
+      "duration": 0.6,
+      "instance_id": "vertical_effect",
+      "is_behind": false,
+      "mode": "fall_to_anchor",
+      "opacity": 1.0,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 0.7,
+      "time": 0.5,
+      "tint": "#FFFFFF",
+      "type": "vertical_sprite"
+    },
+    {
+      "asset": "res://assets/move_effects/Attack_Impact_Lightning.png",
+      "duration": 0.3,
+      "instance_id": "impact",
+      "is_behind": false,
+      "opacity": 0.9,
+      "position": {
+        "anchor": "origin",
+        "battler": "target",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "rotation": 0.0,
+      "scale": 1.5,
+      "sprite_sheet": null,
+      "time": 1.1,
+      "tint": "#FFFFFF",
+      "type": "impact_sprite"
+    }
+  ],
+  "format_version": 1,
+  "id": "discharge"
+}

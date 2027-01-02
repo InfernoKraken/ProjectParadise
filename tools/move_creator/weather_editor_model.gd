@@ -342,16 +342,17 @@ func overlay_assets() -> PackedStringArray:
 		if filename.to_lower().ends_with(".png"): result.append("%s/%s" % [WEATHER_ASSET_DIR, filename])
 	result.sort(); return result
 
-func sprite_families() -> PackedStringArray:
-	var result := PackedStringArray(); var directory := DirAccess.open(WEATHER_ASSET_DIR)
-	if directory == null: return result
-	var regex := RegEx.new(); regex.compile("^(.+)_([0-9][0-9])\\.png$")
-	for filename: String in directory.get_files():
-		var matched := regex.search(filename)
+func sprite_family_previews() -> Dictionary:
+	var result := {}
+	var regex := RegEx.new()
+	regex.compile("^(.+)_[0-9][0-9]\\.png$")
+	for path in overlay_assets():
+		var matched := regex.search(path.get_file())
 		if matched != null:
 			var family := matched.get_string(1)
-			if not result.has(family): result.append(family)
-	result.sort(); return result
+			if not result.has(family):
+				result[family] = path
+	return result
 
 func eligible_move_ids() -> PackedStringArray:
 	var result := PackedStringArray()

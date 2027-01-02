@@ -34,6 +34,7 @@ The current development milestone is the capital city, a large coastal hub desig
 
 - Starter selection, wild encounters, creature followers, a party system, and a species encyclopedia.
 - Turn-based battles with moves, types, gender and species stats, special conditions, and foundational trainer encounters.
+- [Special conditions reference](SPECIAL_CONDITIONS.md)
 - Habitat and encounter data for grass and water, evolution data, and medical wards.
 - Inventory, persistent quest flags, scripted NPC interactions, and save/load support.
 - A day/night world clock and shared overworld lighting, including light-emitting creatures.

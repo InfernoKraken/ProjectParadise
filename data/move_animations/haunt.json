@@ -1,0 +1,23 @@
+{
+  "duration": 1.85,
+  "events": [
+    {
+      "color": "000000",
+      "duration": 0.15,
+      "opacity": 1.0,
+      "time": 0.5,
+      "type": "background_tint"
+    },
+    {
+      "battler": "user",
+      "loop_duration": 0.4,
+      "loops": 3,
+      "mode": "stretch",
+      "scale_delta_percent": 50.0,
+      "time": 0.65,
+      "type": "scale_battler"
+    }
+  ],
+  "format_version": 1,
+  "id": "haunt"
+}
